@@ -11,7 +11,6 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { MatPaginatorIntl, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import {
@@ -27,7 +26,7 @@ import {
 import { AuthService } from '@core/auth';
 import { ResultHandler } from '@core/http';
 import { MedicalCondition, MedicalConditionsStore } from '@core/lookups';
-import { ArabicPaginatorIntl } from '@shared/ui/arabic-paginator-intl';
+import { Pager, PagerChange } from '@shared/ui/pager/pager';
 import { PatientDialog, PatientDialogData } from '../patient-dialog/patient-dialog';
 import { PatientsApi } from '../patients-api';
 import { Patient } from '../patients.models';
@@ -53,11 +52,10 @@ export function calculateAgeYears(birthDateIso: string, today = new Date()): num
     ReactiveFormsModule,
     MatButtonModule,
     MatIconModule,
-    MatPaginatorModule,
+    Pager,
     MatProgressBarModule,
     MatTableModule,
   ],
-  providers: [{ provide: MatPaginatorIntl, useClass: ArabicPaginatorIntl }],
   templateUrl: './patients-list.html',
   styleUrl: './patients-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -142,7 +140,7 @@ export class PatientsList {
     this.refresh.next();
   }
 
-  onPage(event: PageEvent): void {
+  onPage(event: PagerChange): void {
     this.pageIndex.set(event.pageIndex);
     this.pageSize.set(event.pageSize);
     this.loadPatients();

@@ -213,9 +213,8 @@ tr:hover .actions-col button,
   color: var(--teal);
 }
 
-mat-paginator {
+app-pager {
   margin-top: 8px;
-  border-top: 1px solid var(--line);
 }
 
 .skeleton-list {

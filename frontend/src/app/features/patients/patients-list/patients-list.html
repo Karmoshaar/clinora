@@ -139,14 +139,12 @@
         </table>
       </div>
 
-      <mat-paginator
-        [length]="total()"
+      <app-pager
+        [total]="total()"
         [pageIndex]="pageIndex()"
         [pageSize]="pageSize()"
-        [pageSizeOptions]="[10, 25, 50]"
-        (page)="onPage($event)"
-        showFirstLastButtons
-      ></mat-paginator>
+        (changed)="onPage($event)"
+      />
     }
   </div>
 </section>

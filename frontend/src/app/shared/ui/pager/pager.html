@@ -1,0 +1,70 @@
+@if (visible()) {
+  <nav class="pager" aria-label="التنقل بين الصفحات">
+    <p class="range">
+      <span class="num">{{ from() }} – {{ to() }}</span> من <span class="num">{{ total() }}</span>
+    </p>
+
+    <div class="pages">
+      <button
+        type="button"
+        class="step"
+        aria-label="الصفحة السابقة"
+        [disabled]="isFirst()"
+        (click)="goTo(pageIndex() - 1)"
+      >
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+
+      <span class="numbers">
+        @for (item of items(); track $index) {
+          @if (item === 'gap') {
+            <span class="gap" aria-hidden="true">…</span>
+          } @else {
+            <button
+              type="button"
+              class="page num"
+              [class.current]="item === pageIndex()"
+              [attr.aria-label]="'الصفحة ' + (item + 1)"
+              [attr.aria-current]="item === pageIndex() ? 'page' : null"
+              (click)="goTo(item)"
+            >
+              {{ item + 1 }}
+            </button>
+          }
+        }
+      </span>
+
+      <span class="compact num">{{ pageIndex() + 1 }} / {{ pageCount() }}</span>
+
+      <button
+        type="button"
+        class="step"
+        aria-label="الصفحة التالية"
+        [disabled]="isLast()"
+        (click)="goTo(pageIndex() + 1)"
+      >
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+    </div>
+
+    <button
+      type="button"
+      class="size"
+      [matMenuTriggerFor]="sizeMenu"
+      aria-label="عدد الصفوف في الصفحة"
+    >
+      <span class="num">{{ pageSize() }}</span> في الصفحة
+      <mat-icon>arrow_drop_down</mat-icon>
+    </button>
+    <mat-menu #sizeMenu="matMenu">
+      @for (option of pageSizeOptions(); track option) {
+        <button mat-menu-item type="button" (click)="setSize(option)">
+          <mat-icon>{{ option === pageSize() ? 'check' : '' }}</mat-icon>
+          <span
+            ><span class="num">{{ option }}</span> في الصفحة</span
+          >
+        </button>
+      }
+    </mat-menu>
+  </nav>
+}
