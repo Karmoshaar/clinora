@@ -10,8 +10,10 @@ import {
 } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
@@ -20,6 +22,7 @@ import { EMPTY, catchError, debounceTime, filter, of, switchMap } from 'rxjs';
 import { ResultHandler } from '@core/http';
 import { DoctorOption } from '@core/lookups';
 import { UnsavedWorkService } from '@core/unsaved-work';
+import { provideIsoDates } from '@shared/date/iso-date-adapter';
 import { Patient, PatientsApi } from '@features/patients';
 import { AppointmentsApi } from '../appointments-api';
 import { Appointment } from '../appointments.models';
@@ -52,12 +55,15 @@ function endAfterStart(group: AbstractControl): ValidationErrors | null {
     ReactiveFormsModule,
     MatAutocompleteModule,
     MatButtonModule,
+    MatDatepickerModule,
     MatDialogModule,
     MatFormFieldModule,
+    MatIconModule,
     MatInputModule,
     MatProgressSpinnerModule,
     MatSelectModule,
   ],
+  providers: provideIsoDates(),
   templateUrl: './appointment-dialog.html',
   styleUrl: './appointment-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -10,7 +10,7 @@
         >
           <mat-icon>chevron_right</mat-icon>
         </button>
-        <label class="date-pick">
+        <div class="date-pick">
           @if (view() === 'day') {
             <span class="day">{{ dayName(date()) }}</span>
             <span class="num when">{{ date() }}</span>
@@ -19,13 +19,21 @@
             <span class="num when">{{ days()[0].slice(5) }} – {{ days()[6].slice(5) }}</span>
           }
           <input
-            type="date"
-            aria-label="اختيار التاريخ"
+            class="picker-anchor"
+            tabindex="-1"
+            aria-hidden="true"
+            [matDatepicker]="dayPicker"
             [ngModel]="date()"
             (ngModelChange)="setDate($event)"
-            (click)="openPicker($event)"
           />
-        </label>
+          <button
+            type="button"
+            class="open-picker"
+            aria-label="اختيار التاريخ من التقويم"
+            (click)="dayPicker.open()"
+          ></button>
+          <mat-datepicker #dayPicker />
+        </div>
         <button
           mat-icon-button
           type="button"

@@ -40,8 +40,22 @@
 
       <mat-form-field appearance="outline">
         <mat-label>التاريخ</mat-label>
-        <input matInput formControlName="date" type="date" required />
-        @if (form.controls.date.hasError('required')) {
+        <input
+          matInput
+          formControlName="date"
+          [matDatepicker]="datePicker"
+          class="date-input"
+          placeholder="يوم/شهر/سنة"
+          autocomplete="off"
+          required
+        />
+        <mat-datepicker-toggle matSuffix [for]="datePicker">
+          <mat-icon matDatepickerToggleIcon>calendar_month</mat-icon>
+        </mat-datepicker-toggle>
+        <mat-datepicker #datePicker />
+        @if (form.controls.date.hasError('matDatepickerParse')) {
+          <mat-error>اكتب التاريخ بالشكل يوم/شهر/سنة.</mat-error>
+        } @else if (form.controls.date.hasError('required')) {
           <mat-error>اختر التاريخ.</mat-error>
         }
       </mat-form-field>

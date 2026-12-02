@@ -17,8 +17,10 @@ import {
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
@@ -27,6 +29,8 @@ import { filter } from 'rxjs';
 import { ResultHandler } from '@core/http';
 import { MedicalCondition } from '@core/lookups';
 import { UnsavedWorkService } from '@core/unsaved-work';
+import { normalizeDigits } from '@shared/date/digits';
+import { provideIsoDates } from '@shared/date/iso-date-adapter';
 import { PatientsApi } from '../patients-api';
 import { Gender, Patient, PatientUpsertRequest } from '../patients.models';
 
@@ -46,12 +50,6 @@ export function nonBlankValidator(control: AbstractControl<string>): ValidationE
   return control.value.trim().length > 0 ? null : { blank: true };
 }
 
-export function normalizeDigits(value: string): string {
-  return value
-    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
-}
-
 export function notFutureDateValidator(control: AbstractControl<string>): ValidationErrors | null {
   const value = control.value;
   if (!value) return null;
@@ -67,9 +65,12 @@ export function notFutureDateValidator(control: AbstractControl<string>): Valida
     MatInputModule,
     MatSelectModule,
     MatCheckboxModule,
+    MatDatepickerModule,
+    MatIconModule,
     MatButtonModule,
     MatProgressSpinnerModule,
   ],
+  providers: provideIsoDates(),
   templateUrl: './patient-dialog.html',
   styleUrl: './patient-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

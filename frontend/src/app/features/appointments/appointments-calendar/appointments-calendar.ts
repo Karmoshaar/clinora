@@ -11,6 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
@@ -20,6 +21,7 @@ import { EMPTY, Subject, catchError, switchMap } from 'rxjs';
 import { AuthService } from '@core/auth';
 import { ResultHandler } from '@core/http';
 import { DoctorOption, LookupsApi } from '@core/lookups';
+import { provideIsoDates } from '@shared/date/iso-date-adapter';
 import {
   AppointmentDetails,
   AppointmentDetailsData,
@@ -46,10 +48,12 @@ type View = 'day' | 'week';
     FormsModule,
     MatButtonModule,
     MatButtonToggleModule,
+    MatDatepickerModule,
     MatIconModule,
     MatMenuModule,
     MatProgressBarModule,
   ],
+  providers: provideIsoDates(),
   templateUrl: './appointments-calendar.html',
   styleUrl: './appointments-calendar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -210,11 +214,6 @@ export class AppointmentsCalendar {
   });
 
   readonly isToday = computed(() => this.date() === todayIso());
-
-  /** The date input is invisible and covers the label, so a click anywhere opens the picker. */
-  openPicker(event: Event): void {
-    (event.target as HTMLInputElement).showPicker?.();
-  }
 
   forDoctor(doctor: DoctorOption): Appointment[] {
     return this.visible().filter((a) => a.doctorId === doctor.id && a.date === this.date());

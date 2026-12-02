@@ -33,10 +33,6 @@
   cursor: pointer;
 }
 
-.date-pick:focus-within {
-  outline: 2px solid var(--teal);
-}
-
 .date-pick .day {
   font-family: var(--head);
   font-size: var(--text-lg);
@@ -50,13 +46,30 @@
   color: var(--muted);
 }
 
-.date-pick input {
+/* The input only anchors the calendar popup; the button over the title opens it. */
+.picker-anchor {
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 100%;
   opacity: 0;
+  pointer-events: none;
+}
+
+.open-picker {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: var(--r-s);
+  background: transparent;
   cursor: pointer;
+}
+
+.date-pick:hover {
+  background: var(--enamel);
+}
+
+.open-picker:focus-visible {
+  outline: 2px solid var(--teal);
 }
 
 /* A stroked button, like "اليوم": same pill shape and height as the other controls in the bar. */

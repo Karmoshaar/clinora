@@ -191,6 +191,38 @@ input:-webkit-autofill:focus {
   }
 }
 
+/* Datepicker: the popup lives in an overlay, so its look is set here. */
+.mat-datepicker-content {
+  --mat-datepicker-calendar-container-background-color: var(--white);
+  --mat-datepicker-calendar-container-shape: var(--r-m);
+  --mat-datepicker-calendar-text-font: var(--body);
+  --mat-datepicker-calendar-date-selected-state-background-color: var(--teal);
+  --mat-datepicker-calendar-date-selected-state-text-color: var(--white);
+  --mat-datepicker-calendar-date-today-outline-color: var(--teal);
+  --mat-datepicker-calendar-date-today-selected-state-outline-color: var(--mint);
+  --mat-datepicker-calendar-date-hover-state-background-color: var(--mint);
+  --mat-datepicker-calendar-date-focus-state-background-color: var(--mint);
+  --mat-datepicker-calendar-header-text-color: var(--muted);
+  --mat-datepicker-calendar-period-button-text-color: var(--ink);
+  --mat-datepicker-calendar-header-divider-color: var(--line);
+  border: 1px solid var(--line);
+}
+
+.mat-datepicker-content .mat-calendar-period-button {
+  font-family: var(--head);
+  font-weight: 700;
+}
+
+.mat-datepicker-content .mat-calendar-body-cell-content {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Digits and slashes read left to right, aligned with the Arabic text around them. */
+input.date-input:not(:placeholder-shown) {
+  direction: ltr;
+  text-align: right;
+}
+
 /* A number that just changed slides into place. */
 .tick {
   animation: tick var(--dur-mid) var(--ease-out);
