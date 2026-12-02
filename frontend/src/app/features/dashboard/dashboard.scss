@@ -1,0 +1,260 @@
+:host {
+  display: grid;
+  gap: 16px;
+}
+
+/* The day's schedule is the first thing seen, on the clinic's dark ink. */
+.hero {
+  display: grid;
+  gap: 20px;
+  padding: 24px;
+  border-radius: var(--r-l);
+  background: var(--ink);
+  color: var(--white);
+}
+
+.hero header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.hero p {
+  margin: 0;
+  color: #a9cfcb;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.light {
+  --mat-button-filled-container-color: var(--mint);
+  --mat-button-filled-label-text-color: var(--ink);
+}
+
+.ghost {
+  --mat-button-outlined-label-text-color: var(--mint);
+  --mat-button-outlined-outline-color: #59c9b9;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.stats li,
+.panel {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+}
+
+.stats li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.stats mat-icon {
+  flex: none;
+  padding: 10px;
+  border-radius: 50%;
+  background: var(--mint);
+  color: var(--teal-d);
+}
+
+.stats span span,
+.stats b,
+.stats small {
+  display: block;
+}
+
+.stats b {
+  font-family: var(--head);
+  font-size: var(--text-xl);
+  color: var(--ink);
+  text-align: right;
+}
+
+.stats small,
+.muted {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.panel {
+  padding: 16px;
+  min-width: 0;
+}
+
+.panel h2 {
+  margin-bottom: 8px;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.who {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.chip {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--mint);
+  color: var(--ink);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chip[data-tone='due'] {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.chip[data-tone='late'] {
+  background: var(--coral-bg);
+  color: var(--coral);
+}
+
+.meter {
+  height: 5px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: var(--enamel);
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--teal);
+}
+
+.donut {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.donut svg {
+  width: 150px;
+}
+
+.donut circle {
+  fill: none;
+  stroke-width: 6;
+}
+
+.donut .track {
+  stroke: var(--enamel);
+}
+
+.donut text {
+  fill: var(--ink);
+  font: 700 9px var(--head);
+  text-anchor: middle;
+}
+
+[data-status='Scheduled'] {
+  --tone: #59c9b9;
+}
+
+[data-status='CheckedIn'] {
+  --tone: #e2a63b;
+}
+
+[data-status='InProgress'] {
+  --tone: var(--ink);
+}
+
+[data-status='Completed'] {
+  --tone: #b4c6c8;
+}
+
+circle[data-status] {
+  stroke: var(--tone);
+}
+
+.legend {
+  width: 100%;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+
+.legend li::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--tone);
+}
+
+.legend span {
+  flex: 1;
+}
+
+.state {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 48px 16px;
+  text-align: center;
+}
+
+.skeleton {
+  height: 300px;
+  border-radius: var(--r-l);
+  background: linear-gradient(90deg, var(--enamel) 25%, var(--mint) 50%, var(--enamel) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite linear;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

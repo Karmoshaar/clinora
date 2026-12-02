@@ -1,23 +1,36 @@
-<h2 mat-dialog-title>{{ appointment.patientName }}</h2>
+<header class="head">
+  <div class="who">
+    <h2 mat-dialog-title>{{ appointment.patientName }}</h2>
+    <span class="status" [attr.data-status]="appointment.status">{{ statusLabel }}</span>
+  </div>
+  <button mat-icon-button type="button" aria-label="إغلاق" mat-dialog-close [disabled]="busy()">
+    <mat-icon>close</mat-icon>
+  </button>
+</header>
 
 <mat-dialog-content>
-  <dl class="info">
-    <dt>الطبيب</dt>
-    <dd>{{ appointment.doctorName }}</dd>
-    <dt>الموعد</dt>
-    <dd>
-      <span class="num">{{ appointment.date }}</span>،
-      <span class="num">{{ appointment.startTime }} – {{ appointment.endTime }}</span>
-    </dd>
-    <dt>الحالة</dt>
-    <dd>
-      <span class="status" [attr.data-status]="appointment.status">{{ statusLabel }}</span>
-    </dd>
+  <!-- The time is what the front desk reads out, so it leads. -->
+  <div class="slot-card">
+    <p class="time">
+      <span class="num">{{ appointment.startTime }}</span>
+      <span class="to">إلى</span>
+      <span class="num">{{ appointment.endTime }}</span>
+    </p>
+    <p class="date">{{ dateLabel }}</p>
+  </div>
+
+  <ul class="facts">
+    <li>
+      <mat-icon aria-hidden="true">medical_services</mat-icon>
+      <span>د. {{ appointment.doctorName }}</span>
+    </li>
     @if (appointment.note) {
-      <dt>سبب الزيارة</dt>
-      <dd>{{ appointment.note }}</dd>
+      <li>
+        <mat-icon aria-hidden="true">sticky_note_2</mat-icon>
+        <span>{{ appointment.note }}</span>
+      </li>
     }
-  </dl>
+  </ul>
 
   @if (appointment.status === 'InProgress') {
     <p class="hint">الكشف جارٍ الآن. يوثّق الطبيب الزيارة من شاشة الزيارة.</p>
@@ -28,22 +41,65 @@
   }
 </mat-dialog-content>
 
-<mat-dialog-actions align="end">
-  <button mat-button type="button" mat-dialog-close [disabled]="busy()">إغلاق</button>
-  @if (canEdit()) {
-    <button mat-stroked-button type="button" (click)="edit()" [disabled]="busy()">
-      تعديل الموعد
-    </button>
-  }
-  @for (action of actions(); track action.to) {
-    @if (action.primary) {
-      <button mat-flat-button type="button" [disabled]="busy()" (click)="change(action)">
-        {{ action.label }}
-      </button>
+@if (primary() || secondary().length || canEdit()) {
+  <mat-dialog-actions class="actions">
+    @if (confirming(); as pending) {
+      <div class="confirm" role="alertdialog" aria-live="assertive">
+        <p>{{ pending.warning }}</p>
+        <div class="row">
+          <button mat-button type="button" [disabled]="busy()" (click)="confirming.set(null)">
+            تراجع
+          </button>
+          <button
+            mat-flat-button
+            type="button"
+            class="danger-fill"
+            [disabled]="busy()"
+            (click)="change(pending)"
+          >
+            {{ pending.confirmLabel }}
+          </button>
+        </div>
+      </div>
     } @else {
-      <button mat-stroked-button type="button" [disabled]="busy()" (click)="change(action)">
-        {{ action.label }}
-      </button>
+      @if (primary(); as action) {
+        <button
+          mat-flat-button
+          type="button"
+          class="primary"
+          [disabled]="busy()"
+          (click)="change(action)"
+        >
+          <mat-icon>{{ action.icon }}</mat-icon>
+          <span>{{ action.label }}</span>
+        </button>
+      }
+      <div class="row">
+        @if (canEdit()) {
+          <button
+            mat-stroked-button
+            type="button"
+            class="edit"
+            [disabled]="busy()"
+            (click)="edit()"
+          >
+            <mat-icon>edit_calendar</mat-icon>
+            <span>تعديل الموعد</span>
+          </button>
+        }
+        <span class="spacer"></span>
+        @for (action of secondary(); track action.to) {
+          <button
+            mat-button
+            type="button"
+            class="danger"
+            [disabled]="busy()"
+            (click)="confirming.set(action)"
+          >
+            {{ action.label }}
+          </button>
+        }
+      </div>
     }
-  }
-</mat-dialog-actions>
+  </mat-dialog-actions>
+}

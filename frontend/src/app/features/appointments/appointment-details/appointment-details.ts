@@ -1,11 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
 
 import { AuthService } from '@core/auth';
 import { ResultHandler } from '@core/http';
+import { MONTH_NAMES } from '@shared/date/iso-date-adapter';
 import { AppointmentsApi } from '../appointments-api';
 import { Appointment, AppointmentStatus, STATUS_LABELS } from '../appointments.models';
+import { dayName } from '../appointments.time';
 
 export interface AppointmentDetailsData {
   appointment: Appointment;
@@ -18,28 +21,59 @@ interface StatusAction {
   to: AppointmentStatus;
   label: string;
   done: string;
-  primary: boolean;
+  icon: string;
+  /** Set on moves that cannot be undone: they ask first. */
+  warning?: string;
+  confirmLabel?: string;
 }
 
+const CHECK_IN: StatusAction = {
+  to: 'CheckedIn',
+  label: 'تسجيل الحضور',
+  done: 'تم تسجيل الحضور.',
+  icon: 'how_to_reg',
+};
+const START_EXAM: StatusAction = {
+  to: 'InProgress',
+  label: 'بدء الكشف',
+  done: 'تم بدء الكشف.',
+  icon: 'play_arrow',
+};
+const NO_SHOW: StatusAction = {
+  to: 'NoShow',
+  label: 'لم يحضر',
+  done: 'تم تسجيل عدم الحضور.',
+  icon: 'person_off',
+  warning: 'سيُسجَّل أن المريض لم يحضر وتتحرر الخانة. لا يمكن التراجع بعدها.',
+  confirmLabel: 'تأكيد عدم الحضور',
+};
+const CANCEL: StatusAction = {
+  to: 'Cancelled',
+  label: 'إلغاء الموعد',
+  done: 'تم إلغاء الموعد.',
+  icon: 'event_busy',
+  warning: 'سيُلغى الموعد وتتحرر خانته. لا يمكن التراجع بعدها.',
+  confirmLabel: 'تأكيد الإلغاء',
+};
+
 const ACTIONS: Record<AppointmentStatus, StatusAction[]> = {
-  Scheduled: [
-    { to: 'CheckedIn', label: 'تسجيل الحضور', done: 'تم تسجيل الحضور.', primary: true },
-    { to: 'NoShow', label: 'لم يحضر', done: 'تم تسجيل عدم الحضور.', primary: false },
-    { to: 'Cancelled', label: 'إلغاء الموعد', done: 'تم إلغاء الموعد.', primary: false },
-  ],
-  CheckedIn: [
-    { to: 'InProgress', label: 'بدء الكشف', done: 'تم بدء الكشف.', primary: true },
-    { to: 'Cancelled', label: 'إلغاء الموعد', done: 'تم إلغاء الموعد.', primary: false },
-  ],
+  Scheduled: [CHECK_IN, NO_SHOW, CANCEL],
+  CheckedIn: [START_EXAM, CANCEL],
   InProgress: [],
   Completed: [],
   Cancelled: [],
   NoShow: [],
 };
 
+/** "الإثنين 4 كانون الثاني 2027": words cannot be reordered by the text direction. */
+export function formatDayLabel(iso: string): string {
+  const [year, month, day] = iso.split('-').map(Number);
+  return `${dayName(iso)} ${day} ${MONTH_NAMES[month - 1]} ${year}`;
+}
+
 @Component({
   selector: 'app-appointment-details',
-  imports: [MatDialogModule, MatButtonModule],
+  imports: [MatDialogModule, MatButtonModule, MatIconModule],
   templateUrl: './appointment-details.html',
   styleUrl: './appointment-details.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,6 +88,8 @@ export class AppointmentDetails {
   readonly statusLabel = STATUS_LABELS[this.appointment.status];
   readonly busy = signal(false);
   readonly error = signal('');
+  readonly confirming = signal<StatusAction | null>(null);
+  readonly dateLabel = formatDayLabel(this.appointment.date);
 
   /** Buttons depend on the status and on what the signed-in role may do. */
   readonly actions = computed(() =>
@@ -63,6 +99,9 @@ export class AppointmentDetails {
         : this.auth.can('appointments.manage'),
     ),
   );
+  /** The one expected next step: it gets the full width. The rest cannot be undone. */
+  readonly primary = computed(() => this.actions().find((a) => !a.warning) ?? null);
+  readonly secondary = computed(() => this.actions().filter((a) => a.warning));
   readonly canEdit = computed(
     () => this.appointment.status === 'Scheduled' && this.auth.can('appointments.manage'),
   );

@@ -264,7 +264,12 @@ export class AppointmentsCalendar {
       AppointmentDetails,
       AppointmentDetailsData,
       AppointmentDetailsResult
-    >(AppointmentDetails, { width: '440px', maxWidth: '95vw', data: { appointment } });
+    >(AppointmentDetails, {
+      width: '420px',
+      maxWidth: '95vw',
+      autoFocus: 'dialog',
+      data: { appointment },
+    });
     ref.afterClosed().subscribe((result) => {
       if (result === 'changed') {
         this.changedId = appointment.id;

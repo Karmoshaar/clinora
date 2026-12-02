@@ -7,6 +7,7 @@ import { routes } from './app.routes';
 import { AuthApi, HttpAuthApi, MockAuthApi, errorInterceptor, jwtInterceptor } from '@core/auth';
 import { HttpLookupsApi, LookupsApi, MockLookupsApi } from '@core/lookups';
 import { AppointmentsApi, HttpAppointmentsApi, MockAppointmentsApi } from '@features/appointments';
+import { DashboardApi, HttpDashboardApi, MockDashboardApi } from '@features/dashboard';
 import { HttpPatientsApi, MockPatientsApi, PatientsApi } from '@features/patients';
 
 /** True when the route is the login page or sits under it. */
@@ -36,6 +37,7 @@ export const appConfig: ApplicationConfig = {
     { provide: AuthApi, useClass: environment.useMock ? MockAuthApi : HttpAuthApi },
     { provide: LookupsApi, useClass: environment.useMock ? MockLookupsApi : HttpLookupsApi },
     { provide: PatientsApi, useClass: environment.useMock ? MockPatientsApi : HttpPatientsApi },
+    { provide: DashboardApi, useClass: environment.useMock ? MockDashboardApi : HttpDashboardApi },
     {
       provide: AppointmentsApi,
       useClass: environment.useMock ? MockAppointmentsApi : HttpAppointmentsApi,
