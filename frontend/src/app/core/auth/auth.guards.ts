@@ -1,7 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 
-import { Role } from './auth.models';
 import { AuthService } from './auth.service';
 import { Capability, hasCapability } from './permissions';
 
@@ -22,13 +21,3 @@ export function capabilityGuard(capability: Capability): CanActivateFn {
       : router.createUrlTree(['/dashboard']);
   };
 }
-
-/** Use with route data: { roles: ['Admin'] }. The server still enforces the same rule. */
-export const roleGuard: CanActivateFn = (route) => {
-  const router = inject(Router);
-  const roles = (route.data['roles'] ?? []) as Role[];
-  const role = inject(AuthService).role();
-  return role !== null && (roles.length === 0 || roles.includes(role))
-    ? true
-    : router.createUrlTree(['/dashboard']);
-};

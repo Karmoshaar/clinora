@@ -2,6 +2,7 @@
 //  1. Only Toast / ResultHandler may import or use MatSnackBar.
 //  2. Templates must not display raw internal IDs or label fields as "معرّف".
 //  3. Typography scale tokens must be defined in src/styles.scss and no component uses tiny (<12px) text.
+//  4. Role names live only in core/auth: pages and the shell ask can('capability'), never compare roles.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -72,6 +73,18 @@ for (const file of tsFiles) {
   }
 }
 
+// 4. Role names only inside core/auth (the single permissions map).
+const roleLiteral = /['"`](?:Admin|Receptionist|Doctor)['"`]/;
+for (const file of tsFiles) {
+  if (file.endsWith('.spec.ts') || file.includes(`${path.sep}core${path.sep}auth${path.sep}`))
+    continue;
+  if (roleLiteral.test(fs.readFileSync(file, 'utf8'))) {
+    problems.push(
+      `${rel(file)}: do not compare role names here. Use a capability (auth.can / capabilityGuard).`,
+    );
+  }
+}
+
 // 3. Typography scale in src/styles.scss + no sub-12px font sizes in component styles.
 const globalStyles = fs.readFileSync(path.join(srcDir, 'styles.scss'), 'utf8');
 for (const token of ['--text-xs', '--text-sm', '--text-base', '--text-lg', '--text-xl']) {
@@ -94,4 +107,6 @@ if (problems.length) {
   console.error(`UI check failed (${problems.length}):\n- ${problems.join('\n- ')}`);
   process.exit(1);
 }
-console.log(`UI check passed (${tsFiles.length} ts, ${htmlFiles.length} html, ${scssFiles.length} scss).`);
+console.log(
+  `UI check passed (${tsFiles.length} ts, ${htmlFiles.length} html, ${scssFiles.length} scss).`,
+);

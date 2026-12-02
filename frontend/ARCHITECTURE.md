@@ -6,14 +6,17 @@
 src/app/
 ├─ app.config.ts, app.routes.ts      ربط الطبقات والميزات فقط، بلا منطق
 ├─ core/                             بنية التطبيق التحتية (تُستورد عبر @core/<area>)
-│  └─ auth/                          الدخول والجلسة والحراس والاعتراضات
-│     ├─ index.ts                    الواجهة العامة (@core/auth)
-│     ├─ auth.service.ts, auth.guards.ts, auth.models.ts
-│     ├─ auth-api.ts, mock-auth-api.ts
-│     └─ jwt.interceptor.ts, error.interceptor.ts
+│  ├─ auth/                          الدخول والجلسة والحراس والاعتراضات والصلاحيات (@core/auth)
+│  │  ├─ auth.service.ts, auth.guards.ts (authGuard, capabilityGuard), auth.models.ts
+│  │  ├─ permissions.ts              جدول الصلاحيات الوحيد: capability ← الأدوار
+│  │  ├─ auth-api.ts, mock-auth-api.ts
+│  │  └─ jwt.interceptor.ts, error.interceptor.ts
+│  ├─ http/                          معالجة الأخطاء: ProblemDetails وResultHandler (@core/http)
+│  ├─ lookups/                       القوائم المرجعية: LookupsApi وmock ومخزن التنبيهات الطبية (@core/lookups)
+│  └─ unsaved-work/                  تأكيد ترك عمل غير محفوظ: ConfirmDialog وUnsavedWorkService وunsavedWorkGuard (@core/unsaved-work)
 ├─ shell/                            إطار التطبيق: الشريط الجانبي والعلوي (يُستورد عبر @shell)
 │  ├─ index.ts                       الواجهة العامة (@shell)
-│  ├─ nav.ts                         nav(...) لتعريف عنصر القائمة، وnavItems لبنائها حسب الدور
+│  ├─ nav.ts                         nav(label, icon, capability) لتعريف عنصر القائمة، وnavItems لبنائها
 │  ├─ shell.routes.ts                shellRoutes(children): يغلّف الشاشات المحمية بالهيكل
 │  └─ shell.ts, shell.html, shell.scss, shell.spec.ts
 ├─ features/                         ميزات الأعمال (تُستورد عبر @features/<name>)
@@ -22,7 +25,7 @@ src/app/
 │  └─ patients/                      المرضى (قائمة + نافذة إضافة/تعديل + API وMock)
 └─ shared/                           أدوات ومكونات صغيرة لأي طبقة (تُستورد عبر @shared/...)
    ├─ logo/
-   └─ ui/ (toast ...)
+   └─ ui/                           toast وترجمة المرقّم العربية وحقل كلمة المرور
 ```
 
 ## جدول الطبقات (من يعتمد على من)
@@ -63,6 +66,34 @@ npm run check:arch
 3. اكتب `patients-api.ts` و`mock-patients-api.ts` وسجّلهما في `app.config.ts` بمفتاح `useMock`.
 4. شغّل `npm run verify`.
 
+## الصلاحيات: آلية واحدة
+
+الأدوار ثلاثة فقط (Admin وReceptionist وDoctor)، ولا تُقارَن أسماؤها خارج `core/auth`. كل شيء يمر عبر **القدرة (capability)**، مثل `patients.manage`.
+
+- **الجدول الوحيد** في `core/auth/permissions.ts` (`CAPABILITY_ROLES`): سطر لكل قدرة مع الأدوار التي تملكها، بنفس ترتيب مصفوفة الصلاحيات في وثيقة المتطلبات (SRS القسم 2.2.1). منه تُشتق `ROLE_CAPABILITIES` و`hasCapability`.
+- **في القالب والمكوّن:** `auth.can('patients.manage')`.
+- **على المسار:** `canActivate: [capabilityGuard('patients.view')]`. غير المخوَّل يعود إلى `/dashboard`.
+- **في القائمة:** `data: nav('المرضى', 'people', 'patients.view')`، فالعنصر يظهر لمن يملك القدرة فقط.
+- **الخادم هو المرجع.** الواجهة تخفي وتمنع فتح الرابط للتجربة الأفضل فقط، والخادم يفرض نفس القواعد وما لا يُعبَّر عنه بدور (طبيب يرى مواعيده فقط، خصم الاستقبال حتى 10%).
+- **ملاحظة:** الإدارة (Admin) تعرض الزيارات ولا تنشئها: `visits.manage` للطبيب وحده.
+
+### إضافة قدرة جديدة
+
+1. أضف سطراً في `CAPABILITY_ROLES` بأدوارها.
+2. أضف الصف نفسه في `SRS_MATRIX` داخل `permissions.spec.ts`، وحدّث الـ SRS إن تغيّر المقصود. اختبار يفشل يعني أن الكود والمتطلبات تخالفا.
+3. استعملها بـ `capabilityGuard` على المسار وبـ `auth.can` في الشاشة.
+
+الفحص `npm run check:ui` يرفض أي نص `'Admin'` أو `'Receptionist'` أو `'Doctor'` خارج `core/auth` والاختبارات.
+
 ## القائمة الجانبية تُبنى من المسارات
 
-لا تُكتب القائمة يدوياً. كل ميزة تعلن عن نفسها في `app.routes.ts` بإضافة `data: nav('المرضى', 'people', ['Admin', 'Receptionist'])` على مسارها العلوي، فتظهر في القائمة لمن يحق له فقط. اترك الأدوار فارغة لتظهر للجميع. لا تكتفِ بإخفاء العنصر: استعمل `roleGuard` على المسار نفسه، فالإخفاء لا يمنع فتح الرابط.
+لا تُكتب القائمة يدوياً. كل ميزة تعلن عن نفسها في `app.routes.ts` بإضافة `data: nav('المرضى', 'people', 'patients.view')` على مسارها العلوي، فتظهر لمن يملك القدرة فقط. استعمل `capabilityGuard` بالقدرة نفسها على المسار، فالإخفاء لا يمنع فتح الرابط. اختبار `app.routes.spec.ts` يقارن القائمة بالحراس لكل دور ويفشل إن اختلفا.
+
+## أين أضع...؟
+
+| أحتاج | المكان |
+|---|---|
+| عرض رسالة خطأ الخادم أو نجاح | `ResultHandler` من `@core/http` (وحده يستعمل Toast) |
+| قائمة مرجعية من الخادم | `core/lookups` |
+| تأكيد قبل ترك نموذج غير محفوظ | `UnsavedWorkService` من `@core/unsaved-work` |
+| مكوّن صغير لا يعرف الأعمال | `shared/ui` |

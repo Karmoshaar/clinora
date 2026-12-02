@@ -20,8 +20,8 @@ async function open(role: Role) {
           path: '',
           component: Shell,
           children: [
-            { path: 'dashboard', component: Page, data: nav('الرئيسية', 'home') },
-            { path: 'users', component: Page, data: nav('المستخدمون', 'group', ['Admin']) },
+            { path: 'dashboard', component: Page, data: nav('الرئيسية', 'home', 'dashboard.view') },
+            { path: 'users', component: Page, data: nav('المستخدمون', 'group', 'users.manage') },
           ],
         },
       ]),
