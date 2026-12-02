@@ -1,0 +1,57 @@
+.info {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+
+dt {
+  color: var(--muted);
+}
+
+dd {
+  margin: 0;
+  color: var(--text);
+}
+
+.status {
+  display: inline-flex;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  background: var(--mint);
+  color: var(--ink);
+}
+
+.status[data-status='CheckedIn'] {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.status[data-status='InProgress'] {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.status[data-status='Completed'],
+.status[data-status='Cancelled'],
+.status[data-status='NoShow'] {
+  background: var(--enamel);
+  color: var(--muted);
+}
+
+.hint {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.submit-error {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--r-s);
+  background: var(--coral-bg);
+  color: var(--coral);
+  font-size: var(--text-sm);
+}

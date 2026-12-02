@@ -39,6 +39,7 @@ function setup(role: Role, apiOverrides: Partial<PatientsApi> = {}) {
 
   const lookupsApi: LookupsApi = {
     medicalConditions: vi.fn().mockReturnValue(of(CONDITIONS)),
+    doctors: vi.fn().mockReturnValue(of([])),
   };
 
   const authStub = {

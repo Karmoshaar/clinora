@@ -1,0 +1,101 @@
+<h2 mat-dialog-title>{{ isEdit ? 'تعديل الموعد' : 'حجز موعد' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-dialog-content class="dialog-content">
+    <div class="form-grid">
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>المريض</mat-label>
+        <input
+          matInput
+          formControlName="patient"
+          [matAutocomplete]="patientAuto"
+          autocomplete="off"
+          placeholder="ابحث بالاسم أو الهاتف"
+          required
+        />
+        <mat-autocomplete #patientAuto="matAutocomplete" [displayWith]="displayPatient">
+          @for (patient of patientOptions(); track patient.id) {
+            <mat-option [value]="patient">
+              {{ patient.fullName }}
+              <span class="option-phone num">{{ patient.phone }}</span>
+            </mat-option>
+          }
+        </mat-autocomplete>
+        @if (form.controls.patient.hasError('patient')) {
+          <mat-error>اختر مريضاً مسجلاً من القائمة.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>الطبيب</mat-label>
+        <mat-select formControlName="doctorId" required>
+          @for (doctor of data.doctors; track doctor.id) {
+            <mat-option [value]="doctor.id">{{ doctor.fullName }}</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.doctorId.hasError('required')) {
+          <mat-error>اختر الطبيب.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>التاريخ</mat-label>
+        <input matInput formControlName="date" type="date" required />
+        @if (form.controls.date.hasError('required')) {
+          <mat-error>اختر التاريخ.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>من</mat-label>
+        <mat-select formControlName="startTime" required>
+          @for (time of startTimes; track time) {
+            <mat-option [value]="time"
+              ><span class="num">{{ time }}</span></mat-option
+            >
+          }
+        </mat-select>
+        @if (form.controls.startTime.hasError('required')) {
+          <mat-error>اختر وقت البداية.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>إلى</mat-label>
+        <mat-select formControlName="endTime" required>
+          @for (time of endTimes; track time) {
+            <mat-option [value]="time"
+              ><span class="num">{{ time }}</span></mat-option
+            >
+          }
+        </mat-select>
+        @if (form.controls.endTime.hasError('required')) {
+          <mat-error>اختر وقت النهاية.</mat-error>
+        } @else if (form.hasError('endBeforeStart') && form.controls.endTime.touched) {
+          <mat-error>وقت النهاية يجب أن يكون بعد وقت البداية.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>سبب الزيارة (اختياري)</mat-label>
+        <input matInput formControlName="note" />
+      </mat-form-field>
+    </div>
+
+    @if (submitError()) {
+      <p class="submit-error" role="alert">{{ submitError() }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="requestClose()" [disabled]="saving()">إلغاء</button>
+    <button mat-flat-button type="submit" [disabled]="saving()">
+      @if (saving()) {
+        <mat-spinner diameter="18"></mat-spinner>
+        <span>جاري الحفظ...</span>
+      } @else {
+        <span>{{ isEdit ? 'حفظ التعديلات' : 'حجز الموعد' }}</span>
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

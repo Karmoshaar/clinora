@@ -18,6 +18,13 @@ export const routes: Routes = [
         import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
     },
     {
+      path: 'appointments',
+      data: nav('المواعيد', 'event', 'appointments.view'),
+      canActivate: [capabilityGuard('appointments.view')],
+      loadChildren: () =>
+        import('./features/appointments/appointments.routes').then((m) => m.APPOINTMENTS_ROUTES),
+    },
+    {
       path: 'patients',
       data: nav('المرضى', 'people', 'patients.view'),
       canActivate: [capabilityGuard('patients.view')],
