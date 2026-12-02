@@ -30,7 +30,20 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.scss"]
+            "styles": [
+              "node_modules/@fontsource/alexandria/arabic-500.css",
+              "node_modules/@fontsource/alexandria/latin-500.css",
+              "node_modules/@fontsource/alexandria/arabic-700.css",
+              "node_modules/@fontsource/alexandria/latin-700.css",
+              "node_modules/@fontsource/ibm-plex-sans-arabic/arabic-400.css",
+              "node_modules/@fontsource/ibm-plex-sans-arabic/latin-400.css",
+              "node_modules/@fontsource/ibm-plex-sans-arabic/arabic-500.css",
+              "node_modules/@fontsource/ibm-plex-sans-arabic/latin-500.css",
+              "node_modules/@fontsource/ibm-plex-sans-arabic/arabic-600.css",
+              "node_modules/@fontsource/ibm-plex-sans-arabic/latin-600.css",
+              "node_modules/material-icons/iconfont/filled.css",
+              "src/styles.scss"
+            ]
           },
           "configurations": {
             "production": {
@@ -46,7 +59,12 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "optimization": {
+                "scripts": true,
+                "styles": { "minify": true, "inlineCritical": false },
+                "fonts": false
+              }
             },
             "development": {
               "optimization": false,
