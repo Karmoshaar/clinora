@@ -38,42 +38,73 @@ function setup(role: Role, status: AppointmentStatus) {
   });
   const fixture = TestBed.createComponent(AppointmentDetails);
   fixture.detectChanges();
-  const labels = () =>
-    Array.from(fixture.nativeElement.querySelectorAll('mat-dialog-actions button')).map((b) =>
-      (b as HTMLElement).textContent!.trim(),
+  const buttons = () =>
+    Array.from<HTMLButtonElement>(
+      fixture.nativeElement.querySelectorAll('mat-dialog-actions button'),
     );
-  return { fixture, labels, changeStatus, close, success };
+  // Icon names are text inside mat-icon, so they are left out of the label.
+  const label = (button: HTMLButtonElement) => {
+    const copy = button.cloneNode(true) as HTMLElement;
+    copy.querySelectorAll('mat-icon').forEach((icon) => icon.remove());
+    return copy.textContent!.trim();
+  };
+  const labels = () => buttons().map(label);
+  const press = (name: string) => {
+    buttons()
+      .find((b) => label(b) === name)!
+      .click();
+    fixture.detectChanges();
+  };
+  return { fixture, labels, press, changeStatus, close, success };
 }
 
 describe('AppointmentDetails', () => {
-  it('offers check-in, no-show, cancel and edit to reception for a scheduled appointment', () => {
-    const { labels } = setup('Receptionist', 'Scheduled');
-    expect(labels()).toEqual(['إغلاق', 'تعديل الموعد', 'تسجيل الحضور', 'لم يحضر', 'إلغاء الموعد']);
+  it('puts the expected step first, then edit, then the moves that cannot be undone', () => {
+    const { labels, fixture } = setup('Receptionist', 'Scheduled');
+    expect(labels()).toEqual(['تسجيل الحضور', 'تعديل الموعد', 'لم يحضر', 'إلغاء الموعد']);
+    expect(fixture.nativeElement.querySelector('[aria-label="إغلاق"]')).not.toBeNull();
   });
 
   it('gives a doctor nothing to change on a scheduled appointment', () => {
     const { labels } = setup('Doctor', 'Scheduled');
-    expect(labels()).toEqual(['إغلاق']);
+    expect(labels()).toEqual([]);
   });
 
   it('lets a doctor start the exam once the patient has checked in', () => {
     const { labels } = setup('Doctor', 'CheckedIn');
-    expect(labels()).toEqual(['إغلاق', 'بدء الكشف']);
+    expect(labels()).toEqual(['بدء الكشف']);
   });
 
   it('shows no actions for a finished appointment', () => {
     const { labels } = setup('Admin', 'Completed');
-    expect(labels()).toEqual(['إغلاق']);
+    expect(labels()).toEqual([]);
   });
 
-  it('sends the new status, says what happened and closes', () => {
-    const { fixture, changeStatus, close, success } = setup('Receptionist', 'Scheduled');
-    const button = Array.from<HTMLButtonElement>(
-      fixture.nativeElement.querySelectorAll('mat-dialog-actions button'),
-    ).find((b) => b.textContent!.includes('تسجيل الحضور'))!;
-    button.click();
+  it('writes the day and date in words', () => {
+    const { fixture } = setup('Admin', 'Completed');
+    expect(fixture.nativeElement.querySelector('.date').textContent.trim()).toBe(
+      'الأربعاء 2 كانون الأول 2026',
+    );
+  });
+
+  it('sends the expected step at once, says what happened and closes', () => {
+    const { press, changeStatus, close, success } = setup('Receptionist', 'Scheduled');
+    press('تسجيل الحضور');
     expect(changeStatus).toHaveBeenCalledWith(9, 'CheckedIn');
     expect(success).toHaveBeenCalledWith('تم تسجيل الحضور.');
     expect(close).toHaveBeenCalledWith('changed');
+  });
+
+  it('asks before cancelling, and stepping back sends nothing', () => {
+    const { press, labels, changeStatus } = setup('Receptionist', 'Scheduled');
+    press('إلغاء الموعد');
+    expect(changeStatus).not.toHaveBeenCalled();
+    expect(labels()).toEqual(['تراجع', 'تأكيد الإلغاء']);
+
+    press('تراجع');
+    expect(labels()).toContain('تسجيل الحضور');
+    press('إلغاء الموعد');
+    press('تأكيد الإلغاء');
+    expect(changeStatus).toHaveBeenCalledWith(9, 'Cancelled');
   });
 });

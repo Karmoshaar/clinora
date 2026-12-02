@@ -1,17 +1,83 @@
-.info {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 8px 16px;
+/* Name and status on one side, close on the other. */
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 0 24px;
+  padding-inline: 24px 12px;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+
+.who h2 {
+  margin: 0;
+  padding: 0;
+}
+
+.who h2::before {
+  display: none;
+}
+
+.slot-card {
+  padding: 12px 16px;
+  border-radius: var(--r-m);
+  background: var(--enamel);
+}
+
+.slot-card p {
   margin: 0;
 }
 
-dt {
+.time {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--ink);
+  font-family: var(--head);
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.time .to {
   color: var(--muted);
+  font-family: var(--body);
+  font-size: var(--text-sm);
+  font-weight: 400;
 }
 
-dd {
-  margin: 0;
+.date {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.facts {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
   color: var(--text);
+}
+
+.facts li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.facts mat-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  color: var(--teal);
 }
 
 .status {
@@ -54,4 +120,72 @@ dd {
   background: var(--coral-bg);
   color: var(--coral);
   font-size: var(--text-sm);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  gap: 10px;
+  padding: 8px 24px 20px;
+}
+
+.actions button {
+  margin: 0;
+}
+
+.primary {
+  width: 100%;
+  height: 44px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.danger {
+  --mat-button-text-label-text-color: var(--coral);
+}
+
+.danger-fill {
+  --mat-button-filled-container-color: var(--coral);
+  --mat-button-filled-label-text-color: var(--white);
+}
+
+.confirm {
+  padding: 12px 14px;
+  border-radius: var(--r-m);
+  background: var(--coral-bg);
+}
+
+.confirm p {
+  margin: 0 0 8px;
+  color: var(--coral);
+  font-size: var(--text-sm);
+}
+
+.confirm .row {
+  justify-content: flex-end;
+}
+
+/* On a narrow phone: edit on its own line, the two destructive moves side by side under it. */
+@media (max-width: 420px) {
+  .row {
+    justify-content: space-between;
+  }
+
+  .row .edit {
+    flex-basis: 100%;
+  }
+
+  .row .spacer {
+    display: none;
+  }
 }
