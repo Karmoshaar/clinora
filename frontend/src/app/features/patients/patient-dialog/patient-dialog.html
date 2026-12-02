@@ -1,0 +1,119 @@
+<h2 mat-dialog-title>{{ isEdit ? 'تعديل بيانات المريض' : 'إضافة مريض' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-dialog-content class="dialog-content">
+    <div class="form-grid">
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>الاسم الكامل</mat-label>
+        <input matInput formControlName="fullName" required />
+        @if (
+          form.controls.fullName.hasError('required') || form.controls.fullName.hasError('blank')
+        ) {
+          <mat-error>أدخل الاسم الكامل للمريض.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>رقم الهوية (اختياري)</mat-label>
+        <input matInput formControlName="nationalId" inputmode="numeric" class="num" />
+        @if (form.controls.nationalId.hasError('duplicate')) {
+          <mat-error>{{ form.controls.nationalId.getError('duplicate') }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>الهاتف</mat-label>
+        <input
+          matInput
+          formControlName="phone"
+          type="tel"
+          inputmode="numeric"
+          class="num"
+          required
+        />
+        @if (form.controls.phone.hasError('required')) {
+          <mat-error>أدخل رقم الهاتف.</mat-error>
+        } @else if (form.controls.phone.hasError('pattern')) {
+          <mat-error>أدخل أرقاماً فقط من 7 إلى 15 خانة.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>تاريخ الميلاد</mat-label>
+        <input matInput formControlName="birthDate" type="date" [max]="maxDate" required />
+        @if (form.controls.birthDate.hasError('required')) {
+          <mat-error>اختر تاريخ الميلاد.</mat-error>
+        } @else if (form.controls.birthDate.hasError('futureDate')) {
+          <mat-error>لا يمكن أن يكون تاريخ الميلاد بعد اليوم.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>الجنس</mat-label>
+        <mat-select formControlName="gender" required>
+          <mat-option value="F">أنثى</mat-option>
+          <mat-option value="M">ذكر</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>العنوان (اختياري)</mat-label>
+        <input matInput formControlName="address" />
+      </mat-form-field>
+    </div>
+
+    @if (allergies().length || chronicConditions().length) {
+      <fieldset class="conditions-box">
+        <legend>التنبيهات والتاريخ الطبي</legend>
+
+        @if (allergies().length) {
+          <div class="condition-group">
+            <span class="group-label allergy">حساسية</span>
+            <div class="checkbox-grid">
+              @for (item of allergies(); track item.id) {
+                <mat-checkbox
+                  [checked]="isConditionSelected(item.id)"
+                  (change)="toggleCondition(item.id, $event.checked)"
+                >
+                  {{ item.nameAr }}
+                </mat-checkbox>
+              }
+            </div>
+          </div>
+        }
+
+        @if (chronicConditions().length) {
+          <div class="condition-group">
+            <span class="group-label chronic">أمراض مزمنة</span>
+            <div class="checkbox-grid">
+              @for (item of chronicConditions(); track item.id) {
+                <mat-checkbox
+                  [checked]="isConditionSelected(item.id)"
+                  (change)="toggleCondition(item.id, $event.checked)"
+                >
+                  {{ item.nameAr }}
+                </mat-checkbox>
+              }
+            </div>
+          </div>
+        }
+      </fieldset>
+    }
+
+    @if (submitError()) {
+      <p class="submit-error" role="alert">{{ submitError() }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="requestClose()" [disabled]="saving()">إلغاء</button>
+    <button mat-flat-button type="submit" [disabled]="saving()">
+      @if (saving()) {
+        <mat-spinner diameter="18"></mat-spinner>
+        <span>جاري الحفظ...</span>
+      } @else {
+        <span>{{ isEdit ? 'حفظ التعديلات' : 'إضافة المريض' }}</span>
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

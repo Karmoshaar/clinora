@@ -10,7 +10,13 @@
   </section>
 
   <section class="form-side">
-    <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate aria-labelledby="login-title">
+    <form
+      class="form"
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+      novalidate
+      aria-labelledby="login-title"
+    >
       <h1 id="login-title">تسجيل الدخول</h1>
 
       @if (error()) {
@@ -19,7 +25,14 @@
 
       <mat-form-field appearance="outline">
         <mat-label>البريد الإلكتروني</mat-label>
-        <input matInput type="email" formControlName="email" dir="ltr" autocomplete="username" inputmode="email" />
+        <input
+          matInput
+          type="email"
+          formControlName="email"
+          dir="ltr"
+          autocomplete="username"
+          inputmode="email"
+        />
         @if (form.controls.email.hasError('required')) {
           <mat-error>أدخل البريد الإلكتروني.</mat-error>
         } @else if (form.controls.email.hasError('email')) {
@@ -27,29 +40,7 @@
         }
       </mat-form-field>
 
-      <mat-form-field appearance="outline">
-        <mat-label>كلمة المرور</mat-label>
-        <input
-          matInput
-          formControlName="password"
-          dir="ltr"
-          autocomplete="current-password"
-          [type]="showPassword() ? 'text' : 'password'"
-        />
-        <button
-          mat-icon-button
-          matSuffix
-          type="button"
-          (click)="showPassword.set(!showPassword())"
-          [attr.aria-label]="showPassword() ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'"
-          [attr.aria-pressed]="showPassword()"
-        >
-          <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
-        </button>
-        @if (form.controls.password.hasError('required')) {
-          <mat-error>أدخل كلمة المرور.</mat-error>
-        }
-      </mat-form-field>
+      <app-password-field [control]="form.controls.password" />
 
       <button mat-flat-button type="submit" class="submit" [disabled]="loading()">
         {{ loading() ? 'جارٍ الدخول…' : 'دخول' }}
@@ -62,7 +53,9 @@
           <p>حسابات تجريبية لنسخة العرض فقط. اضغط حساباً لتعبئته.</p>
           <div class="chips">
             @for (account of demoAccounts; track account.email) {
-              <button type="button" mat-stroked-button (click)="fill(account)">{{ account.label }}</button>
+              <button type="button" mat-stroked-button (click)="fill(account)">
+                {{ account.label }}
+              </button>
             }
           </div>
         </div>

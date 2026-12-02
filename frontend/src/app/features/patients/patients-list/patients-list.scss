@@ -1,0 +1,163 @@
+.patients-page {
+  display: grid;
+  gap: 16px;
+}
+
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.page-head h1 {
+  font-size: 1.5rem;
+  color: var(--ink);
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.panel {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  padding: 16px;
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.search-field {
+  width: min(380px, 100%);
+}
+
+.total-badge {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.patients-table {
+  width: 100%;
+  min-width: 640px;
+}
+
+.name-cell {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.age-cell {
+  white-space: nowrap;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 0;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chip.allergy {
+  background: var(--coral-bg);
+  color: var(--coral);
+}
+
+.chip.chronic {
+  background: var(--amber-bg);
+  color: var(--amber);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.actions-col {
+  width: 56px;
+  text-align: end;
+}
+
+.skeleton-list {
+  display: grid;
+  gap: 10px;
+  padding: 16px 0;
+}
+
+.skeleton-row {
+  height: 44px;
+  border-radius: var(--r-s);
+  background: linear-gradient(90deg, var(--enamel) 25%, #e6f0ee 50%, var(--enamel) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite linear;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.state-box {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 40px 16px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.state-box mat-icon {
+  font-size: 40px;
+  width: 40px;
+  height: 40px;
+}
+
+.state-box p {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.error-box mat-icon {
+  color: var(--coral);
+}
+
+@media (max-width: 600px) {
+  .panel {
+    padding: 12px;
+  }
+
+  .search-field {
+    width: 100%;
+  }
+}

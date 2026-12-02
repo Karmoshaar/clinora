@@ -3,6 +3,7 @@ import { Observable, tap } from 'rxjs';
 
 import { AuthApi } from './auth-api';
 import { LoginRequest, Role, Session } from './auth.models';
+import { Capability, hasCapability } from './permissions';
 
 const STORAGE_KEY = 'clinora.session';
 
@@ -14,6 +15,10 @@ export class AuthService {
   readonly isLoggedIn = computed(() => this.session() !== null);
   readonly role = computed<Role | null>(() => this.session()?.role ?? null);
   readonly fullName = computed(() => this.session()?.fullName ?? '');
+
+  can(capability: Capability): boolean {
+    return hasCapability(this.role(), capability);
+  }
 
   login(request: LoginRequest): Observable<Session> {
     return this.api.login(request).pipe(

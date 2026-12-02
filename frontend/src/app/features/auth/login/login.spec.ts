@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
-import { AuthApi } from '../auth-api';
+import { AuthApi } from '@core/auth';
 import { Login, loginErrorMessage } from './login';
 
 function setup(api: Partial<AuthApi>) {
@@ -42,7 +42,7 @@ describe('Login', () => {
       login: () => throwError(() => new HttpErrorResponse({ status: 401 })),
     });
     type('input[type=email]', 'a@clinic.example');
-    type('input[formcontrolname=password]', 'wrong');
+    type('app-password-field input', 'wrong');
     await submit();
     expect(el.querySelector('[role=alert]')?.textContent).toContain('غير صحيحة');
   });
@@ -53,7 +53,7 @@ describe('Login', () => {
     });
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     type('input[type=email]', 'rana@clinic.example');
-    type('input[formcontrolname=password]', 'Clinora@123');
+    type('app-password-field input', 'Clinora@123');
     await submit();
     expect(navigate).toHaveBeenCalledWith('/dashboard');
   });

@@ -1,14 +1,32 @@
-// Feature-first rules. Run: npm run check:arch
-//  1. A feature imports another feature only through its public API:  '@features/<name>'
-//  2. shared/ never imports from features/
-//  3. No relative imports that cross into another feature's folder (use the alias)
-// Route files (*.routes) are the one deep import allowed: the app lazy-loads them.
+// Layer rules. Run: npm run check:arch
+//
+//   features/<name>   a business screen set (patients, appointments ...)
+//   shell/            app frame: sidebar, toolbar
+//   core/<area>       app-wide infrastructure (auth, http, services ...)
+//   shared/           small things any layer may use
+//   app (src/app/*.ts) wires everything together
+//
+// Who may import whom:
+//   app       -> everything
+//   features  -> core, shared, other features
+//   shell     -> core, shared
+//   core      -> other core areas, shared
+//   shared    -> nothing else
+//
+// Crossing a unit uses its public API only: '@features/<name>', '@core/<area>', '@shell'.
+// '@shared/...' may be imported by path. Route files (*.routes) are the one deep import
+// allowed, because the app and the shell lazy-load them. No relative imports across units.
 import fs from 'node:fs';
 import path from 'node:path';
 
 const appDir = path.resolve('src/app');
-const featuresDir = path.join(appDir, 'features');
-const sharedDir = path.join(appDir, 'shared');
+const LAYER_ALLOWS = {
+  app: ['app', 'features', 'shell', 'core', 'shared'],
+  features: ['features', 'core', 'shared'],
+  shell: ['shell', 'core', 'shared'],
+  core: ['core', 'shared'],
+  shared: ['shared'],
+};
 
 const files = [];
 (function walk(dir) {
@@ -19,41 +37,56 @@ const files = [];
   }
 })(appDir);
 
-const featureOf = (file) => {
-  const rel = path.relative(featuresDir, file);
-  return rel.startsWith('..') ? null : rel.split(path.sep)[0];
-};
-const inShared = (file) => !path.relative(sharedDir, file).startsWith('..');
+/** unit = the thing that owns a file, e.g. 'features/patients', 'core/auth', 'shell', 'shared', 'app' */
+function unitOfPath(file) {
+  const rel = path.relative(appDir, file).split(path.sep);
+  if (rel[0] === 'features' || rel[0] === 'core') return rel.length > 2 ? `${rel[0]}/${rel[1]}` : rel[0];
+  if (rel[0] === 'shell' || rel[0] === 'shared') return rel[0];
+  return 'app';
+}
+const layerOf = (unit) => unit.split('/')[0] === 'features' ? 'features' : unit.split('/')[0] === 'core' ? 'core' : unit;
 
+/** Where an import points: { unit, deep } or null for packages and unknown aliases. */
+function resolveImport(file, spec) {
+  let m;
+  if ((m = /^@features\/([^/]+)(?:\/(.+))?$/.exec(spec))) return { unit: `features/${m[1]}`, deep: m[2] ?? '' };
+  if ((m = /^@core\/([^/]+)(?:\/(.+))?$/.exec(spec))) return { unit: `core/${m[1]}`, deep: m[2] ?? '' };
+  if ((m = /^@shell(?:\/(.+))?$/.exec(spec))) return { unit: 'shell', deep: m[1] ?? '' };
+  if ((m = /^@shared\/(.+)$/.exec(spec))) return { unit: 'shared', deep: '' };
+  if (spec.startsWith('.')) {
+    const resolved = path.resolve(path.dirname(file), spec);
+    if (!resolved.startsWith(appDir)) return null;
+    const unit = unitOfPath(resolved);
+    const rel = path.relative(appDir, resolved).split(path.sep);
+    const depth = unit === 'app' ? 0 : unit.includes('/') ? 2 : 1;
+    return { unit, deep: rel.slice(depth).join('/'), relative: true };
+  }
+  return null;
+}
+
+const rel = (f) => path.relative(process.cwd(), f);
 const problems = [];
+
 for (const file of files) {
+  const from = unitOfPath(file);
   const source = fs.readFileSync(file, 'utf8');
-  const from = featureOf(file);
   for (const [, spec] of source.matchAll(/(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g)) {
-    let target = null;
-    let deep = '';
-    if (spec.startsWith('@features/')) {
-      const [name, ...rest] = spec.slice('@features/'.length).split('/');
-      target = name;
-      deep = rest.join('/');
-    } else if (spec.startsWith('.')) {
-      const resolved = path.resolve(path.dirname(file), spec);
-      target = featureOf(resolved);
-      if (target) deep = path.relative(path.join(featuresDir, target), resolved);
-      if (target && from && target !== from) {
-        problems.push(`${rel(file)}: cross-feature relative import '${spec}'. Use '@features/${target}'.`);
-        continue;
-      }
+    const target = resolveImport(file, spec);
+    if (!target || target.unit === from) continue;
+
+    const fromLayer = layerOf(from);
+    const toLayer = layerOf(target.unit);
+    if (!LAYER_ALLOWS[fromLayer].includes(toLayer)) {
+      problems.push(`${rel(file)}: ${fromLayer} must not depend on ${toLayer} ('${spec}').`);
+      continue;
     }
-    const rel2 = (f) => path.relative(process.cwd(), f);
-    if (target && target !== from) {
-      if (inShared(file)) problems.push(`${rel2(file)}: shared/ must not depend on features ('${spec}').`);
-      else if (deep && !/\.routes$/.test(deep)) problems.push(`${rel2(file)}: deep import '${spec}'. Import '@features/${target}' (its index.ts) instead.`);
+    const isRoutes = /\.routes$/.test(target.deep);
+    if (target.relative && !(fromLayer === 'app' && isRoutes)) {
+      problems.push(`${rel(file)}: relative import across units ('${spec}'). Use the alias of ${target.unit}.`);
+    } else if (target.deep && !isRoutes) {
+      problems.push(`${rel(file)}: deep import '${spec}'. Import the public API of ${target.unit} instead.`);
     }
   }
-}
-function rel(f) {
-  return path.relative(process.cwd(), f);
 }
 
 if (problems.length) {
