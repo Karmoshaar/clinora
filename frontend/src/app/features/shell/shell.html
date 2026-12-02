@@ -1,0 +1,55 @@
+<mat-sidenav-container class="shell">
+  <mat-sidenav
+    #drawer
+    class="side"
+    [mode]="mobile() ? 'over' : 'side'"
+    [opened]="!mobile()"
+    [attr.aria-label]="'القائمة الرئيسية'"
+  >
+    <div class="panel">
+      <a class="brand" routerLink="/dashboard" aria-label="CLINORA، الرئيسية">
+        <app-logo class="mark on-dark" />
+        <span class="word" dir="ltr">CLINORA</span>
+      </a>
+
+      <nav class="menu" aria-label="القائمة الرئيسية">
+        @for (item of items(); track item.path) {
+          <a
+            [routerLink]="item.path"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            (click)="mobile() && drawer.close()"
+          >
+            <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+            <span>{{ item.label }}</span>
+          </a>
+        }
+      </nav>
+
+      <div class="me">
+        <div class="who">
+          <strong>{{ fullName() }}</strong>
+          <span>{{ roleLabel() }}</span>
+        </div>
+        <button type="button" class="logout" (click)="logout()">
+          <mat-icon aria-hidden="true">logout</mat-icon>
+          <span>تسجيل الخروج</span>
+        </button>
+      </div>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="content">
+    <header class="top">
+      @if (mobile()) {
+        <button mat-icon-button type="button" (click)="drawer.toggle()" aria-label="فتح القائمة">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+      <h1 class="title">{{ pageTitle() }}</h1>
+    </header>
+    <main class="page">
+      <router-outlet />
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

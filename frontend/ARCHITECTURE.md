@@ -13,6 +13,9 @@ src/app/
 │  │  ├─ auth-api.ts, mock-auth-api.ts   الاتصال بالخادم وبديله التجريبي
 │  │  ├─ jwt.interceptor.ts, error.interceptor.ts
 │  │  └─ login/                    شاشة الدخول (ts, html, scss, spec)
+│  ├─ shell/                       الهيكل: الشريط الجانبي والعلوي (الدرج على الهاتف)
+│  │  ├─ nav.ts                    nav(...) لتعريف عنصر القائمة، وnavItems لبنائها حسب الدور
+│  │  └─ shell.routes.ts           shellRoutes(children): يغلّف الشاشات المحمية بالهيكل
 │  └─ dashboard/ ...
 └─ shared/                         ما تستعمله أكثر من ميزة، بلا اعتماد على أي ميزة
    ├─ logo/   └─ ui/ (toast ...)
@@ -42,3 +45,7 @@ npm run check:arch
 2. أضف السطر في `app.routes.ts`: `loadChildren: () => import('./features/patients/patients.routes').then(m => m.PATIENTS_ROUTES)`.
 3. اكتب `patients-api.ts` و`mock-patients-api.ts` وسجّلهما في `app.config.ts` بمفتاح `useMock`.
 4. شغّل `npm test`.
+
+## القائمة الجانبية تُبنى من المسارات
+
+لا تُكتب القائمة يدوياً. كل ميزة تعلن عن نفسها في `app.routes.ts` بإضافة `data: nav('المرضى', 'people', ['Admin', 'Receptionist'])` على مسارها العلوي، فتظهر في القائمة لمن يحق له فقط. اترك الأدوار فارغة لتظهر للجميع. لا تكتفِ بإخفاء العنصر: استعمل `roleGuard` على المسار نفسه، فالإخفاء لا يمنع فتح الرابط.
