@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLINORA — نظام إدارة عيادات الأسنان</title>
+<link rel="icon" type="image/svg+xml" href="clinora-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dcms-ui.css">
+</head>
+<body data-role="R">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="cg1" gradientUnits="userSpaceOnUse" x1="370" y1="680" x2="620" y2="480"><stop offset="0" stop-color="#F4F9F8"/><stop offset="1" stop-color="#2FCBBA"/></linearGradient>
+<linearGradient id="cg2" gradientUnits="userSpaceOnUse" x1="610" y1="700" x2="730" y2="720"><stop offset="0" stop-color="#F4F9F8"/><stop offset="1" stop-color="#2FCBBA"/></linearGradient>
+<symbol id="clinora" viewBox="130 90 850 800">
+<path fill="#F4F9F8" d="M682 202C620 212 560 195 500 165C440 130 390 107 328 107C220 107 148 190 148 300C148 420 215 560 262 650C310 745 365 820 432 870C398 810 386 760 389 712L346 678C300 590 238 430 238 325C238 240 280 187 345 187C430 187 480 234 570 234C615 234 650 222 682 202Z"/>
+<path fill="url(#cg1)" d="M346 678C355 610 400 535 490 495C560 464 640 455 740 426C830 398 905 350 927 290C938 262 937 235 920 207C945 230 961 262 961 300C961 360 920 415 830 455C745 493 680 500 570 522C470 542 392 600 389 712C389 722 389 735 391 750Z"/>
+<path fill="#2FCBBA" d="M547 168C620 160 660 107 730 107C820 107 885 170 885 255C885 310 860 340 803 371C815 345 820 320 820 295C820 220 775 170 700 170C640 170 610 185 547 168Z"/>
+<path fill="url(#cg2)" d="M422 808C410 690 460 584 543 584C620 584 640 680 668 732C676 745 690 745 697 732C725 690 745 590 748 525L697 527C750 520 790 505 838 482L758 700C735 765 710 815 680 815C640 815 640 770 610 710C590 670 565 648 533 648C480 648 430 720 422 808Z"/>
+</symbol></defs></svg>
+
+<section class="screen" id="login">
+  <div class="hero"><svg class="logo" viewBox="130 90 850 800" role="img" aria-label="شعار CLINORA"><defs><mask id="rm0" maskUnits="userSpaceOnUse" x="100" y="60" width="900" height="860"><path class="pen pen0" pathLength="1" d="M705 200C600 235 500 150 345 147C220 140 190 230 193 320C200 450 300 690 445 885" stroke-width="150"/></mask><mask id="rm1" maskUnits="userSpaceOnUse" x="100" y="60" width="900" height="860"><path class="pen pen1" pathLength="1" d="M380 790C350 620 440 540 560 500C700 465 860 440 940 330C958 290 945 240 905 185" stroke-width="125"/></mask><mask id="rm2" maskUnits="userSpaceOnUse" x="100" y="60" width="900" height="860"><path class="pen pen2" pathLength="1" d="M530 172C620 170 660 138 730 138C820 140 855 200 852 270C850 320 830 350 780 395" stroke-width="120"/></mask><mask id="rm3" maskUnits="userSpaceOnUse" x="100" y="60" width="900" height="860"><path class="pen pen3" pathLength="1" d="M418 830C430 690 480 612 540 615C610 620 630 730 682 780C730 760 770 620 800 480L685 520" stroke-width="125"/></mask></defs><g mask="url(#rm0)"><path fill="#F4F9F8" d="M682 202C620 212 560 195 500 165C440 130 390 107 328 107C220 107 148 190 148 300C148 420 215 560 262 650C310 745 365 820 432 870C398 810 386 760 389 712L346 678C300 590 238 430 238 325C238 240 280 187 345 187C430 187 480 234 570 234C615 234 650 222 682 202Z"/></g><g mask="url(#rm1)"><path fill="url(#cg1)" d="M346 678C355 610 400 535 490 495C560 464 640 455 740 426C830 398 905 350 927 290C938 262 937 235 920 207C945 230 961 262 961 300C961 360 920 415 830 455C745 493 680 500 570 522C470 542 392 600 389 712C389 722 389 735 391 750Z"/></g><g mask="url(#rm2)"><path fill="#2FCBBA" d="M547 168C620 160 660 107 730 107C820 107 885 170 885 255C885 310 860 340 803 371C815 345 820 320 820 295C820 220 775 170 700 170C640 170 610 185 547 168Z"/></g><g mask="url(#rm3)"><path fill="url(#cg2)" d="M422 808C410 690 460 584 543 584C620 584 640 680 668 732C676 745 690 745 697 732C725 690 745 590 748 525L697 527C750 520 790 505 838 482L758 700C735 765 710 815 680 815C640 815 640 770 610 710C590 670 565 648 533 648C480 648 430 720 422 808Z"/></g></svg><h1 dir="ltr" class="word" aria-label="CLINORA"><span aria-hidden="true" style="--i:0">C</span><span aria-hidden="true" style="--i:1">L</span><span aria-hidden="true" style="--i:2">I</span><span aria-hidden="true" style="--i:3">N</span><span aria-hidden="true" style="--i:4">O</span><span aria-hidden="true" style="--i:5">R</span><span aria-hidden="true" style="--i:6">A</span></h1><p>مواعيد عيادتك وملفات مرضاك وفواتيرك في مكان واحد</p></div>
+  <form class="signin" id="loginForm">
+    <h1>تسجيل الدخول</h1>
+    <label>البريد الإلكتروني<input class="field" type="email" dir="ltr" placeholder="name@clinic.example" autocomplete="username" required></label>
+    <label>كلمة المرور<input class="field" type="password" dir="ltr" autocomplete="current-password" required></label>
+    <label>الدور (للعرض التجريبي فقط)<select class="field" id="loginRole"><option value="R">موظفة الاستقبال</option><option value="D">طبيبة</option><option value="A">مدير النظام</option></select></label>
+    <button class="btn">دخول</button>
+    <p class="muted">نسيت كلمة المرور؟ اطلب من مدير النظام إعادة تعيينها.</p>
+  </form>
+</section>
+
+<div class="app">
+<nav class="side" id="nav" aria-label="القائمة الرئيسية"></nav>
+<div style="min-width:0">
+<header class="top">
+  <input class="field" id="search" type="search" placeholder="ابحث عن مريض بالاسم أو الهاتف" aria-label="بحث عن مريض">
+  <span class="sp"></span>
+  <select class="field role" id="role" aria-label="تجربة دور آخر"><option value="R">استقبال</option><option value="D">طبيبة</option><option value="A">مدير</option></select>
+  <button class="btn ghost sm" data-open="password" type="button">كلمة المرور</button>
+  <button class="btn ghost sm" id="dirBtn" type="button">قلب الاتجاه</button>
+</header>
+<main>
+
+<section class="screen" id="dashboard">
+  <div class="today">
+    <div class="today-head">
+      <div><h1 id="hello"></h1><p>الثلاثاء 1 كانون الأول 2026، الساعة <span class="num">11:10</span></p></div>
+      <div class="tools" data-roles="A R"><button class="btn light" data-book>حجز موعد</button><button class="btn outline" data-open="patient">إضافة مريض</button></div>
+    </div>
+    <div class="today-body">
+      <div class="timeline-wrap"><div class="timeline" id="timeline"></div></div>
+      <div class="next" id="next"></div>
+    </div>
+  </div>
+  <div class="stats" id="kpis"></div>
+  <div class="board">
+    <div class="panel wide"><h2>في قاعة الانتظار</h2><ul class="waiting" id="queue"></ul></div>
+    <div class="panel"><h2>مواعيد اليوم حسب الحالة</h2><div class="donut-row" id="donut"></div></div>
+    <div class="panel wide" data-roles="A R"><h2>فواتير تنتظر التحصيل</h2><ul class="waiting" id="dues"></ul></div>
+    <div class="panel wide" data-roles="A"><h2>إيرادات آخر 7 أيام</h2><div id="area"></div></div>
+    <div class="panel" data-roles="A"><h2>أكثر العلاجات طلباً هذا الشهر</h2><div class="rank" id="rank"></div></div>
+  </div>
+</section>
+
+<section class="screen" id="appointments">
+  <div class="head"><h1>المواعيد</h1><div class="tools"><input class="field" type="date" value="2026-12-01" id="calDate" aria-label="التاريخ"><select class="field" id="calDoc" aria-label="الطبيب" data-roles="A R"></select><button class="btn" data-book data-roles="A R">حجز موعد</button></div></div>
+  <div class="tabs"><button type="button" data-view="day" aria-selected="true">يومي</button><button type="button" data-view="week" aria-selected="false">أسبوعي</button></div>
+  <div class="legend"><span class="chip">مجدول</span><span class="chip warn">حضر للعيادة</span><span class="chip now">قيد الكشف</span><span class="chip off">مكتمل</span></div>
+  <div class="panel scroll"><div id="cal"></div></div>
+</section>
+
+<section class="screen" id="patients">
+  <div class="head"><h1>المرضى</h1><button class="btn" data-open="patient" data-roles="A R">إضافة مريض</button></div>
+  <div class="panel"><div class="scroll"><table><thead><tr><th>الاسم</th><th>الهاتف</th><th>العمر</th><th>تنبيه طبي</th><th>آخر زيارة</th></tr></thead><tbody id="tPatients"></tbody></table></div><p class="muted" id="pCount" style="padding-top:12px"></p></div>
+</section>
+
+<section class="screen" id="profile">
+  <div class="head"><div><h1>سامر حداد</h1><p class="muted">34 سنة، <span class="num">0944 000 111</span></p></div><div class="tools"><button class="btn ghost" data-book data-roles="A R">حجز موعد</button><a class="btn" href="#visit">عرض الزيارة</a></div></div>
+  <div class="alert" role="alert"></div>
+  <div class="cols">
+    <div class="panel"><div class="tabs" id="ptabs"></div><div class="scroll" id="ptab"></div></div>
+    <div class="stack">
+      <div class="panel"><h2>البيانات</h2><dl><dt>رقم الهوية</dt><dd class="num">00000000000</dd><dt>الميلاد</dt><dd class="num">1992-04-18</dd><dt>الجنس</dt><dd>ذكر</dd><dt>العنوان</dt><dd>دمشق، المزة</dd></dl></div>
+      <div class="panel"><h2>التاريخ الطبي</h2><p id="condList"></p><button class="btn ghost sm" data-open="conditions">تعديل التاريخ الطبي</button></div>
+      <div class="panel"><h2>صور الأشعة</h2><ul class="queue" id="files"></ul><label>رفع صورة أو تقرير (JPG, PNG, PDF حتى 10 MB)<input class="field" id="upload" type="file" accept=".jpg,.jpeg,.png,.pdf"></label></div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="visit">
+  <div class="head"><div><h1>زيارة سامر حداد</h1><p class="muted">موعد 10:30 مع د. رنا الخطيب</p></div><button class="btn" id="saveVisit" data-roles="D">حفظ الزيارة</button></div>
+  <div class="alert"></div>
+  <p class="note" data-roles="A R">عرض فقط. توثيق الزيارة من صلاحية الطبيب.</p>
+  <div class="visit-grid">
+    <div class="panel"><div class="tabs"><button type="button" aria-selected="true" data-set="adult">أسنان دائمة</button><button type="button" aria-selected="false" data-set="child">أسنان لبنية</button></div>
+      <div class="mouth"><svg id="chart" viewBox="0 0 460 560" aria-label="مخطط الأسنان بنظام FDI"></svg></div>
+      <div class="keys"><span>بلا علاج</span><span class="k2">معالج سابقاً</span><span class="k3">محدد الآن</span></div></div>
+    <div class="stack">
+      <form class="panel" id="addForm" data-roles="D"><h2>إضافة علاج</h2><div class="form">
+        <label class="full">الخدمة<select class="field" id="svc"></select></label>
+        <label>رقم السن<select class="field num" id="tno"></select></label>
+        <label>الكمية<input class="field" id="qty" type="number" min="1" step="1" value="1" required></label>
+        <label class="full">سعر الوحدة<input class="field" id="price" type="number" min="0" step="0.01" required></label>
+        <button class="btn full">إضافة للزيارة</button></div></form>
+      <div class="panel"><h2>بنود الزيارة</h2><div class="scroll"><table><thead><tr><th>الخدمة</th><th>السن</th><th>المبلغ</th><th></th></tr></thead><tbody id="items"></tbody></table></div><div class="total"><span>الإجمالي مع الكشف</span><span class="num" id="sum"></span></div></div>
+      <form class="panel" id="diagForm"><label>التشخيص<textarea class="field" id="diag" rows="3" placeholder="اكتب التشخيص الرئيسي" required></textarea></label><label style="margin-top:12px">ملاحظات وخطة المتابعة<textarea class="field" id="notes" rows="3"></textarea></label></form>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="invoices">
+  <div class="head"><h1>الفواتير</h1><select class="field narrow" id="invFilter" aria-label="حالة الفاتورة"><option value="">كل الحالات</option><option>غير مدفوعة</option><option>مدفوعة جزئياً</option><option>مدفوعة</option></select></div>
+  <div class="panel scroll"><table><thead><tr><th>الرقم</th><th>المريض</th><th>الصافي</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th><th></th></tr></thead><tbody id="tInv"></tbody></table></div>
+</section>
+
+<section class="screen" id="reports">
+  <div class="head"><h1>التقارير</h1><button class="btn" data-toast="يتم تنزيل التقرير PDF" data-roles="A">تنزيل PDF</button></div>
+  <form class="panel range" id="range" data-roles="A"><label>من<input class="field" type="date" id="from" value="2026-11-01" required></label><label>إلى<input class="field" type="date" id="to" value="2026-12-01" required></label><button class="btn">عرض التقرير</button></form>
+  <p class="note" data-roles="R">يعرض الاستقبال أرقام اليوم فقط.</p>
+  <div class="kpis" id="rKpis" data-roles="R"></div>
+  <div class="visit-grid" data-roles="A D">
+    <div class="panel scroll"><h2>أداء الأطباء</h2><table id="rDoc"></table></div>
+    <div class="panel scroll" data-roles="A"><h2>أكثر العلاجات طلباً</h2><table id="rSvc"></table></div>
+  </div>
+</section>
+
+<section class="screen" id="doctors"><div class="head"><h1>الأطباء</h1><button class="btn" data-open="doctor" data-roles="A">إضافة طبيب</button></div><div class="panel scroll"><table id="tDoc"></table></div></section>
+<section class="screen" id="services"><div class="head"><h1>الخدمات</h1><button class="btn" data-open="service" data-roles="A">إضافة خدمة</button></div><div class="panel scroll"><table id="tSvc"></table></div></section>
+<section class="screen" id="users"><div class="head"><h1>المستخدمون</h1><button class="btn" data-open="user">إضافة مستخدم</button></div><div class="panel scroll"><table id="tUsr"></table></div></section>
+<section class="screen" id="audit"><div class="head"><h1>سجل التدقيق</h1><input class="field narrow" id="logSearch" type="search" placeholder="ابحث في السجل" aria-label="بحث في السجل"></div><div class="panel scroll"><table id="tLog"></table></div></section>
+</main></div></div>
+
+<dialog id="book"><form method="dialog"><h2>حجز موعد</h2><div class="form">
+  <label class="full">المريض<input class="field" name="p" list="plist" placeholder="اختر من القائمة" required></label><datalist id="plist"></datalist>
+  <label>الطبيب<select class="field" name="d"></select></label><label>التاريخ<input class="field" type="date" name="date" value="2026-12-01" min="2026-12-01" required></label>
+  <label>من<input class="field" type="time" name="from" min="09:00" max="14:30" step="1800" value="14:00" required></label><label>إلى<input class="field" type="time" name="to" min="09:30" max="15:00" step="1800" value="14:30" required></label>
+  <label class="full">ملاحظات<textarea class="field" rows="2" name="note"></textarea></label></div><p class="error" role="alert"></p>
+  <div class="actions"><button class="btn ghost" value="no" formnovalidate>إلغاء</button><button class="btn" value="ok">حفظ الموعد</button></div></form></dialog>
+
+<dialog id="appt"><form method="dialog"><h2 id="aTitle"></h2><p id="aInfo"></p><div class="actions wrap" id="aActions"></div></form></dialog>
+
+<dialog id="invoice"><div><h2 id="iTitle"></h2><div class="scroll"><table id="iItems"></table></div><dl class="sums" id="iSums"></dl>
+  <form id="discForm" class="inline" data-roles="A R"><label>الخصم<input class="field" id="disc" type="number" min="0" step="0.01" required></label><button class="btn ghost">تطبيق الخصم</button></form>
+  <h3>الدفعات</h3><div class="scroll"><table id="iPays"></table></div>
+  <form id="voidForm" class="inline" hidden><label>سبب إلغاء الدفعة<input class="field" id="reason" required></label><button class="btn">تأكيد الإلغاء</button></form>
+  <p class="error" id="iError" role="alert"></p>
+  <form method="dialog" class="actions"><button class="btn ghost" value="no">إغلاق</button><button type="button" class="btn ghost" data-toast="يتم تنزيل الفاتورة PDF" data-roles="A R">تنزيل PDF</button></form></div></dialog>
+
+<dialog id="pay"><form method="dialog"><h2>تسجيل دفعة</h2><p class="muted">المتبقي على الفاتورة <b class="num" id="rem"></b></p><div class="form">
+  <label>المبلغ<input class="field" id="amt" type="number" min="0.01" step="0.01" required></label><label>وسيلة الدفع<select class="field" id="method"><option>نقدي</option><option>بطاقة</option><option>تحويل مصرفي</option></select></label></div>
+  <div class="actions"><button class="btn ghost" value="no" formnovalidate>إلغاء</button><button class="btn" value="ok">تسجيل الدفعة</button></div></form></dialog>
+
+<dialog id="patient"><form method="dialog" data-msg="تمت إضافة المريض"><h2>إضافة مريض</h2><div class="form">
+  <label class="full">الاسم الكامل<input class="field" name="name" required pattern=".*\S.*"></label><label>رقم الهوية (اختياري)<input class="field" inputmode="numeric"></label><label>الهاتف<input class="field" name="phone" type="tel" required pattern="[0-9 +]{7,15}"></label>
+  <label>تاريخ الميلاد<input class="field" name="dob" type="date" max="2026-12-01" required></label><label>الجنس<select class="field"><option>أنثى</option><option>ذكر</option></select></label><label class="full">العنوان<input class="field"></label>
+  <fieldset class="full conds"></fieldset></div>
+  <div class="actions"><button class="btn ghost" value="no" formnovalidate>إلغاء</button><button class="btn" value="ok">إضافة المريض</button></div></form></dialog>
+
+<dialog id="conditions"><form method="dialog" data-msg="تم تحديث التاريخ الطبي"><h2>التاريخ الطبي</h2><fieldset class="conds"></fieldset>
+  <div class="actions"><button class="btn ghost" value="no" formnovalidate>إلغاء</button><button class="btn" value="ok">حفظ التاريخ الطبي</button></div></form></dialog>
+
+<dialog id="doctor"><form method="dialog" data-msg="تم حفظ الطبيب"><h2>بيانات الطبيب</h2><div class="form">
+  <label>الاسم بالعربية<input class="field" name="ar" required></label><label>الاسم بالإنجليزية<input class="field" name="en" dir="ltr" required></label>
+  <label>التخصص<select class="field" name="sp"><option>معالجة لبية</option><option>جراحة فموية</option><option>تقويم</option></select></label><label>رقم الترخيص<input class="field" name="lic" dir="ltr" required></label>
+  <label>رسوم الكشف<input class="field" name="fee" type="number" min="0" step="0.01" required></label><label>الهاتف<input class="field" type="tel" name="phone" required></label></div>
+  <div class="actions"><button class="btn ghost" value="no" formnovalidate>إلغاء</button><button class="btn" value="ok">حفظ الطبيب</button></div></form></dialog>
+
+<dialog id="schedule"><form method="dialog" data-msg="تم حفظ الدوام"><h2 id="sTitle">الدوام الأسبوعي</h2><div class="scroll"><table><thead><tr><th>اليوم</th><th>من</th><th>إلى</th><th>مدة الموعد</th></tr></thead><tbody id="sRows"></tbody></table></div><p class="error" role="alert"></p>
+  <div class="actions"><button class="btn ghost" value="no" formnovalidate>إلغاء</button><button class="btn" value="ok">حفظ الدوام</button></div></form></dialog>
+
+<dialog id="service"><form method="dialog" data-msg="تم حفظ الخدمة"><h2>بيانات الخدمة</h2><div class="form">
+  <label>الرمز<input class="field" name="code" dir="ltr" required></label><label>التصنيف<input class="field" name="cat" required></label>
+  <label>الاسم بالعربية<input class="field" name="ar" required></label><label>الاسم بالإنجليزية<input class="field" name="en" dir="ltr" required></label>
+  <label>السعر الافتراضي<input class="field" name="price" type="number" min="0" step="0.01" required></label><label>المدة بالدقائق<input class="field" name="dur" type="number" min="1" required></label></div>
+  <div class="actions"><button class="btn ghost" value="no" formnovalidate>إلغاء</button><button class="btn" value="ok">حفظ الخدمة</button></div></form></dialog>
+
+<dialog id="user"><form method="dialog" data-msg="تم حفظ المستخدم"><h2>بيانات المستخدم</h2><div class="form">
+  <label>الاسم بالعربية<input class="field" name="ar" required></label><label>الاسم بالإنجليزية<input class="field" name="en" dir="ltr" required></label>
+  <label class="full">البريد الإلكتروني<input class="field" name="mail" type="email" dir="ltr" required></label>
+  <label>الدور<select class="field" name="r"><option>استقبال</option><option>طبيب</option><option>مدير النظام</option></select></label><label>الحالة<select class="field" name="st"><option>فعّال</option><option>معطّل</option></select></label></div>
+  <div class="actions"><button class="btn ghost" value="no" formnovalidate>إلغاء</button><button class="btn" value="ok">حفظ المستخدم</button></div></form></dialog>
+
+<dialog id="password"><form method="dialog" data-msg="تم تغيير كلمة المرور"><h2>تغيير كلمة المرور</h2><div class="form">
+  <label class="full">كلمة المرور الحالية<input class="field" type="password" autocomplete="current-password" required></label>
+  <label class="full">كلمة المرور الجديدة (8 محارف على الأقل)<input class="field" type="password" name="n1" minlength="8" autocomplete="new-password" required></label>
+  <label class="full">تأكيد كلمة المرور<input class="field" type="password" name="n2" autocomplete="new-password" required></label></div><p class="error" role="alert"></p>
+  <div class="actions"><button class="btn ghost" value="no" formnovalidate>إلغاء</button><button class="btn" value="ok">تغيير كلمة المرور</button></div></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const CUR='$'; /* غيّر العملة من هنا */
+const money=v=>CUR+(Math.round(v*100)/100).toLocaleString('en-US');
+const chip=(t,c='')=>`<span class="chip ${c}">${t}</span>`, n=v=>`<span class="num">${v}</span>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rows=r=>r.map(x=>'<tr>'+x.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('');
+const table=(h,r)=>`<thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows(r)}</tbody>`;
+const empty=(cols,t)=>`<tr><td colspan="${cols}" class="muted">${t}</td></tr>`;
+let tt;function toast(m){const t=$('#toast');(document.querySelector('dialog[open]')||document.body).append(t);t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2600)}
+const role=()=>document.body.dataset.role, ME='د. رنا الخطيب';
+const USERS={A:['أحمد سليمان','مدير النظام'],R:['ليان مراد','موظفة الاستقبال'],D:['رنا الخطيب','طبيبة']};
+
+/* ---------- permissions (matches SRS section 2.2.1) ---------- */
+const NAV=[['dashboard','الرئيسية','ARD','M3 11l9-8 9 8M5 10v10h14V10'],['appointments','المواعيد','ARD','M4 6h16v15H4zM4 10h16M8 3v5M16 3v5'],['patients','المرضى','ARD','M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6'],['visit','الزيارة','ARD','M7 3c2 0 3 1 5 1s3-1 5-1c3 0 4 3 3 7-1 3-2 4-2 7-1 6-3 5-4 0-.5-3-3.5-3-4 0-1 5-3 6-4 0 0-3-1-4-2-7C3 6 4 3 7 3z'],['invoices','الفواتير','ARD','M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'],['reports','التقارير','ARD','M5 20V10M12 20V4M19 20v-7'],['doctors','الأطباء','ARD','M4 4h16v16H4zM12 8v8M8 12h8'],['services','الخدمات','ARD','M4 6h16M4 12h16M4 18h10'],['users','المستخدمون','A','M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-4 3-5 6-5s6 1 6 5M17 8v6M14 11h6'],['audit','سجل التدقيق','A','M12 8v5l3 2M12 21a9 9 0 100-18 9 9 0 000 18z'],['login','تسجيل الخروج','ARD','M15 4h5v16h-5M10 8l-4 4 4 4M6 12h10']];
+
+/* ---------- sample data (one source, so screens agree) ---------- */
+const DOCS=[ME,'د. عمر السيد','د. مايا درويش'];
+/* slot 0 = 09:00, each slot 30 minutes */
+const appts=[{d:0,s:0,l:2,k:'done',p:'منى شريف',w:'تنظيف'},{d:0,s:3,l:2,k:'now',p:'سامر حداد',w:'علاج عصب'},{d:0,s:5,l:2,k:'warn',p:'يوسف عيسى',w:'معاينة'},{d:0,s:7,l:2,k:'',p:'كريم صالح',w:'حشوة'},{d:1,s:1,l:2,k:'done',p:'طارق ديب',w:'قلع'},{d:1,s:4,l:2,k:'warn',p:'هبة النجار',w:'معاينة'},{d:2,s:3,l:3,k:'warn',p:'دانا قاسم',w:'تقويم'},{d:2,s:8,l:2,k:'',p:'رامي حسن',w:'معاينة'}];
+const STATUS={'':'مجدول',warn:'حضر للعيادة',now:'قيد الكشف',done:'مكتمل',cancel:'ملغى',noshow:'لم يحضر'};
+const time=s=>String(9+Math.floor(s/2)).padStart(2,'0')+':'+(s%2?'30':'00');
+const mine=()=>appts.filter(a=>a.k!=='cancel'&&a.k!=='noshow'&&(role()!=='D'||a.d===0));
+const invoices=[{no:'INV-1042',date:'2026-11-22',p:'سامر حداد',doc:0,fee:15,items:[['علاج عصب',36,90],['حشوة ضوئية',11,75]],disc:0,pays:[{a:100,m:'نقدي',d:'2026-11-22'}]},{no:'INV-1041',date:'2026-11-29',p:'هبة النجار',doc:1,fee:20,items:[['تنظيف وتلميع','',35]],disc:0,pays:[{a:55,m:'بطاقة',d:'2026-11-29'}]},{no:'INV-1040',date:'2026-10-30',p:'دانا قاسم',doc:2,fee:20,items:[['تاج خزفي',24,300]],disc:0,pays:[]},
+{no:'INV-1038',date:'2026-12-01',p:'منى شريف',doc:0,fee:15,items:[['تنظيف وتلميع','',25],['تبييض بالليزر','',300]],disc:0,pays:[{a:340,m:'بطاقة',d:'2026-12-01'}]},
+{no:'INV-1037',date:'2026-12-01',p:'طارق ديب',doc:1,fee:20,items:[['قلع بسيط',38,30],['خياطة وتثبيت','',250]],disc:0,pays:[{a:300,m:'نقدي',d:'2026-12-01'}]}];
+const total=i=>i.fee+i.items.reduce((s,x)=>s+x[2],0), net=i=>total(i)-i.disc, paid=i=>i.pays.reduce((s,x)=>s+(x.void?0:x.a),0), left=i=>Math.round((net(i)-paid(i))*100)/100;
+const state=i=>left(i)<=0?['مدفوعة','ok']:paid(i)>0?['مدفوعة جزئياً','warn']:['غير مدفوعة','bad'];
+const patients=[['سامر حداد','0944 000 111',34,'حساسية بنسلين','2026-11-22'],['هبة النجار','0933 000 222',27,'','2026-11-29'],['يوسف عيسى','0955 000 333',9,'ربو','2026-11-15'],['دانا قاسم','0988 000 444',52,'ضغط','2026-10-30'],['كريم صالح','0966 000 555',41,'','2026-10-12']];
+const SERVICES=[['FIL-01','حشوة ضوئية','Composite filling','ترميمية',40,30],['RCT-01','علاج عصب','Root canal','لبية',90,60],['CRW-01','تاج خزفي','Ceramic crown','تعويضات',150,45],['EXT-01','قلع بسيط','Extraction','جراحية',30,30],['CLN-01','تنظيف وتلميع','Scaling','وقائية',25,20]];
+const DOCDATA=[['رنا الخطيب','Rana Alkhatib','معالجة لبية','LIC-2041',15,'0944 100 001','فعّال'],['عمر السيد','Omar Alsayed','جراحة فموية','LIC-1877',20,'0944 100 002','فعّال'],['مايا درويش','Maya Darwish','تقويم','LIC-3310',20,'0944 100 003','فعّال']];
+const USERDATA=[['أحمد سليمان','Ahmad Sulaiman','admin@clinic.example','مدير النظام','فعّال'],['ليان مراد','Layan Murad','reception@clinic.example','استقبال','فعّال'],['رنا الخطيب','Rana Alkhatib','rana@clinic.example','طبيب','فعّال']];
+
+/* ---------- renderers ---------- */
+function kpi(l,v,s=''){return `<div class="kpi"><span class="muted">${l}</span><b>${v}</b><span>${s}</span></div>`}
+const NOW=4+1/3; /* demo clock: 11:10, in half-hour slots from 09:00 */
+const COLORS={'':'#59C9B9',warn:'#E2A63B',now:'#0F2E35',done:'#B4C6C8'};
+const initials=name=>name.trim()[0];
+const stat=(icon,label,value,hint='')=>`<div class="stat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg><div><span class="muted">${label}</span><b>${value}</b><small>${hint}</small></div></div>`;
+const TODAY='2026-12-01';
+const revIn=(a,b)=>invoices.reduce((s,i)=>s+i.pays.filter(p=>!p.void&&p.d>=a&&p.d<=b).reduce((t,p)=>t+p.a,0),0);
+const revToday=()=>revIn(TODAY,TODAY),revMonth=()=>revIn('2026-12-01','2026-12-31');
+function dashboard(){
+ const today=mine().filter(a=>(a.date||'2026-12-01')==='2026-12-01'),waiting=today.filter(a=>a.k==='warn').sort((a,b)=>a.s-b.s),done=today.filter(a=>a.k==='done').length,due=invoices.reduce((s,i)=>s+left(i),0),doctor=role()==='D';
+ $('#hello').textContent='صباح الخير، '+USERS[role()][0].split(' ')[0];
+
+ /* one lane per doctor, positions follow the page direction */
+ const lanes=doctor?[0]:DOCS.map((_,i)=>i),pct=v=>(v/12*100)+'%';
+ $('#timeline').innerHTML=`<div class="hours"><span></span><div>${[9,10,11,12,13,14].map(h=>`<span class="num">${String(h).padStart(2,'0')}:00</span>`).join('')}</div></div>`+lanes.map(d=>`<div class="lane"><span>${DOCS[d]}</span><div>${today.filter(a=>a.d===d).map(a=>`<button class="block ${a.k}" style="inset-inline-start:${pct(a.s)};width:${pct(a.l)}" data-appt="${appts.indexOf(a)}" title="${esc(a.p)}، ${time(a.s)}، ${STATUS[a.k]}">${esc(a.p.split(' ')[0])}</button>`).join('')}<i class="now-line" style="inset-inline-start:${pct(NOW)}"></i></div></div>`).join('');
+
+ const next=waiting[0];
+ $('#next').innerHTML=next?`<span>التالي في الانتظار</span><h2>${esc(next.p)}</h2><p>${esc(next.w)} عند ${DOCS[next.d]}</p><p>موعده ${n(time(next.s))}</p><button class="btn light" data-appt="${appts.indexOf(next)}">فتح الموعد</button>`:'<span>قاعة الانتظار</span><h2>لا أحد ينتظر الآن</h2><p>سيظهر هنا أول مريض يسجل حضوره.</p>';
+
+ const I={cal:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',check:'M5 12l5 5L20 7',people:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',cash:'M3 7h18v10H3zM12 15a3 3 0 100-6 3 3 0 000 6z',bill:'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'};
+ let h=stat(I.cal,doctor?'مواعيدي اليوم':'مواعيد اليوم',today.length,`المكتملة: ${done}`)+stat(I.people,'في الانتظار',waiting.length);
+ if(doctor)h+=stat(I.check,'زياراتي هذا الشهر',42)+stat(I.bill,'فواتير زياراتي',invoices.filter(i=>i.doc===0).length);
+ else{h+=stat(I.cash,'إيراد اليوم',money(revToday()),role()==='A'?'أمس: '+n(money(480)):'');if(role()==='A')h+=stat(I.check,'إيراد هذا الشهر',money(revMonth()))+stat(I.people,'المرضى',(1279+patients.length).toLocaleString('en-US'));h+=stat(I.bill,'مستحقات غير مدفوعة',money(due))}
+ $('#kpis').innerHTML=h;
+
+ $('#queue').innerHTML=waiting.map(a=>{const m=Math.round((NOW-a.s)*30);return `<li><i class="avatar">${esc(initials(a.p))}</i><span><b>${esc(a.p)}</b><br><span class="muted">${DOCS[a.d]}</span></span>${m>=0?chip(`ينتظر منذ ${m} د`,m>=30?'bad':'warn'):chip(`موعده بعد ${-m} د`)}<button class="btn ghost sm" data-appt="${appts.indexOf(a)}">فتح</button></li>`}).join('')||'<li class="muted">لا أحد في الانتظار الآن.</li>';
+
+ let at=0;const parts=Object.keys(COLORS).map(k=>({k,v:today.filter(a=>a.k===k).length}));
+ const rings=parts.filter(p=>p.v).map(p=>{const share=p.v/today.length*100,c=`<circle r="15.915" cx="21" cy="21" fill="none" stroke="${COLORS[p.k]}" stroke-width="6" stroke-dasharray="${share} ${100-share}" stroke-dashoffset="${25-at}"/>`;at+=share;return c}).join('');
+ $('#donut').innerHTML=`<svg viewBox="0 0 42 42" role="img" aria-label="توزيع مواعيد اليوم"><circle r="15.915" cx="21" cy="21" fill="none" stroke="#EDF3F2" stroke-width="6"/>${rings}<text x="21" y="24">${today.length}</text></svg><ul>${parts.map(p=>`<li><i style="background:${COLORS[p.k]}"></i>${STATUS[p.k]}<b>${p.v}</b></li>`).join('')}</ul>`;
+
+ $('#dues').innerHTML=invoices.filter(i=>left(i)>0).map(i=>`<li><span><b>${i.p}</b><br><span class="muted num">${i.no}</span><span class="meter"><i style="width:${paid(i)/net(i)*100}%"></i></span></span><b class="num">${money(left(i))}</b><button class="btn sm" data-pay="${i.no}" data-roles="A R">تسجيل دفعة</button></li>`).join('')||'<li class="muted">كل الفواتير محصلة.</li>';
+
+ const week=[['الأربعاء',420],['الخميس',610],['الجمعة',230],['السبت',540],['الأحد',720],['الاثنين',480],['الثلاثاء',revToday()]];
+ /* oldest day on the right, to read with the Arabic labels */
+ const pts=week.map(([,v],i)=>[650-i*100,170-Math.min(v/720,1)*140]),line=pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(' ');
+ $('#area').innerHTML=`<div class="chart" dir="ltr"><svg viewBox="0 0 700 180" aria-hidden="true"><path d="${line} L50 175 L650 175Z" fill="#D5F0EA"/><path d="${line}" fill="none" stroke="#0E7C7B" stroke-width="3" stroke-linejoin="round"/>${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${i===6?'#0F2E35':'#fff'}" stroke="#0E7C7B" stroke-width="3"/>`).join('')}</svg></div><div class="days">${week.map(([d,v])=>`<span><b class="num">${money(v)}</b>${d}</span>`).join('')}</div>`;
+
+ const top=[['حشوة ضوئية',51],['تنظيف وتلميع',33],['علاج عصب',21],['تاج خزفي',12]];
+ $('#rank').innerHTML=top.map(([name,v])=>`<div><span>${name}<b class="num">${v}</b></span><span class="meter"><i style="width:${v/51*100}%"></i></span></div>`).join('');
+
+ $('#rKpis').innerHTML=kpi('مواعيد اليوم',today.length)+kpi('إيراد اليوم',money(revToday()))+kpi('مستحقات غير مدفوعة',money(due))}
+let view='day';
+function calendar(){const day=$('#calDate').value||'2026-12-01',f=role()==='D'?0:$('#calDoc').value,docs=DOCS.map((_,i)=>i).filter(i=>f===''||i==f),list=mine().filter(a=>(a.date||'2026-12-01')===day&&docs.includes(a.d)),c=$('#cal');
+ if(view==='week'){c.className='week';const names=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],base=new Date(day+'T12:00:00Z');base.setUTCDate(base.getUTCDate()-base.getUTCDay());
+  c.innerHTML=names.map((nm,i)=>{const d=new Date(base);d.setUTCDate(d.getUTCDate()+i);const iso=d.toISOString().slice(0,10),l=mine().filter(a=>(a.date||'2026-12-01')===iso&&docs.includes(a.d)).sort((a,b)=>a.s-b.s);
+   return `<div><h3>${nm}<br>${n(iso.slice(5))}</h3>${l.map(a=>`<button class="ap ${a.k}" data-appt="${appts.indexOf(a)}">${n(time(a.s))} ${esc(a.p)}</button>`).join('')||'<p class="muted">لا مواعيد</p>'}</div>`}).join('');return}
+ c.className='cal';c.style.gridTemplateColumns=`70px repeat(${docs.length},minmax(170px,1fr))`;c.style.minWidth=(70+docs.length*170)+'px';
+ let h='<span style="grid-area:1/1"></span>'+docs.map((d,i)=>`<div class="doc" style="grid-area:1/${i+2}">${DOCS[d]}</div>`).join('');
+ for(let r=0;r<12;r++){h+=`<span class="time num" style="grid-area:${r+2}/1">${time(r)}</span>`;docs.forEach((d,i)=>h+=`<button class="slot" style="grid-area:${r+2}/${i+2}" ${role()==='D'?'disabled':`data-book data-d="${d}" data-s="${r}"`} aria-label="حجز ${time(r)} مع ${DOCS[d]}"></button>`)}
+ c.innerHTML=h+list.map(a=>`<button class="ap ${a.k}" style="grid-column:${docs.indexOf(a.d)+2};grid-row:${a.s+2}/span ${a.l}" data-appt="${appts.indexOf(a)}"><b>${esc(a.p)}</b><br>${esc(a.w)}</button>`).join('')}
+function patientList(){const q=$('#search').value.trim(),l=patients.filter(p=>!q||p[0].includes(q)||p[1].replace(/ /g,'').includes(q.replace(/ /g,'')));
+ $('#tPatients').innerHTML=l.length?rows(l.map(p=>[p[0]==='سامر حداد'?`<a href="#profile">${p[0]}</a>`:esc(p[0]),n(esc(p[1])),p[2],p[3]?chip(p[3],p[3].includes('حساسية')?'bad':'warn'):'',n(p[4])])):empty(5,'لا يوجد مريض بهذا الاسم أو الرقم.');
+ $('#pCount').textContent=`المعروض: ${l.length} من ${patients.length}`;$('#plist').innerHTML=patients.map(p=>`<option value="${esc(p[0])}">`).join('')}
+function invoiceList(){const f=$('#invFilter').value,l=invoices.filter(i=>(role()!=='D'||i.doc===0)&&(!f||state(i)[0]===f));
+ $('#tInv').innerHTML=l.length?rows(l.map(i=>[n(i.no),i.p,n(money(net(i))),n(money(paid(i))),n(money(left(i))),chip(...state(i)),`<button class="btn ghost sm" data-inv="${i.no}">التفاصيل</button> ${left(i)>0?`<button class="btn sm" data-pay="${i.no}" data-roles="A R">تسجيل دفعة</button>`:''}`])):empty(7,'لا توجد فواتير بهذه الحالة.')}
+const editBtn=(d,i)=>`<button class="btn ghost sm" data-open="${d}" data-i="${i}" data-roles="A">تعديل</button>`;
+const st=s=>chip(s,s==='فعّال'?'ok':'off');
+function adminTables(){
+ $('#tDoc').innerHTML=table(['الطبيب','التخصص','الترخيص','رسوم الكشف','الحالة',''],DOCDATA.map((d,i)=>['د. '+d[0],d[2],n(d[3]),n(money(d[4])),st(d[6]),editBtn('doctor',i)+` <button class="btn ghost sm" data-open="schedule" data-i="${i}" data-roles="A">الدوام</button>`]));
+ $('#tSvc').innerHTML=table(['الرمز','الخدمة','التصنيف','السعر','المدة',''],SERVICES.map((s,i)=>[n(s[0]),s[1],s[3],n(money(s[4])),s[5]+' دقيقة',editBtn('service',i)]));
+ $('#tUsr').innerHTML=table(['الاسم','البريد','الدور','الحالة',''],USERDATA.map((u,i)=>[u[0],n(u[2]),u[3],st(u[4]),editBtn('user',i)]))}
+const LOG=[['2026-12-01 10:12','ليان مراد','Payments','INSERT','#881'],['2026-12-01 09:47','ليان مراد','Appointments','UPDATE','#2310'],['2026-11-30 17:05','أحمد سليمان','Invoices','UPDATE','#1038']];
+function auditList(){const q=$('#logSearch').value.trim().toLowerCase(),l=LOG.filter(r=>r.join(' ').toLowerCase().includes(q));
+ $('#tLog').innerHTML=table(['الوقت','المستخدم','الجدول','العملية','السجل'],l.map(r=>[n(r[0]),r[1],n(r[2]),chip(r[3],r[3]==='INSERT'?'ok':'warn'),n(r[4])]))}
+function reports(){const d=[[ME,42,3150],[DOCS[1],37,4020],[DOCS[2],29,2670]].filter(x=>role()!=='D'||x[0]===ME);
+ $('#rDoc').innerHTML=table(['الطبيب','الزيارات','الإيراد'],d.map(x=>[x[0],x[1],n(money(x[2]))]));
+ $('#rSvc').innerHTML=table(['الخدمة','العدد','الإيراد'],[['حشوة ضوئية',51,2040],['تنظيف وتلميع',33,825],['علاج عصب',21,1890]].map(x=>[x[0],x[1],n(money(x[2]))]))}
+
+/* ---------- medical history + files ---------- */
+const CONDS=[['السكري','مرض مزمن'],['ارتفاع الضغط','مرض مزمن'],['أمراض القلب','مرض مزمن'],['حساسية البنسلين','حساسية'],['حساسية التخدير','حساسية']];
+let has=new Set([0,3]);
+function medical(){const l=[...has].map(i=>CONDS[i][0]);$('#condList').innerHTML=l.map(x=>chip(x,x.startsWith('حساسية')?'bad':'warn')).join(' ')||'<span class="muted">لا توجد حالات مسجلة.</span>';
+ $$('.alert').forEach(a=>{a.hidden=!l.length;a.textContent='⚠ '+l.join('، ')});patients[0][3]=l[0]||''}
+$$('.conds').forEach(f=>f.innerHTML='<legend>الأمراض المزمنة والحساسية</legend>'+CONDS.map((c,i)=>`<label class="check"><input type="checkbox" value="${i}">${c[0]}</label>`).join(''));
+const files=[];
+function fileList(){$('#files').innerHTML=files.map((f,i)=>`<li><span dir="ltr">${esc(f.name)}</span><span><a class="btn ghost sm" href="${f.url}" target="_blank" rel="noopener">عرض</a> <button class="btn ghost sm" data-delfile="${i}" data-roles="A">حذف</button></span></li>`).join('')||'<li class="muted">لا توجد صور بعد.</li>'}
+$('#upload').onchange=e=>{const f=e.target.files[0];if(!f)return;if(!/\.(jpe?g|png|pdf)$/i.test(f.name)||f.size>10485760)toast('الملف مرفوض: JPG أو PNG أو PDF بحجم لا يتجاوز 10 MB');else{files.push({name:f.name,url:URL.createObjectURL(f)});fileList();toast('تم رفع الملف')}e.target.value=''};
+
+/* ---------- dialogs ---------- */
+let editing=null,payInv=null,voidIdx=null;
+function open(id,i){const d=$('#'+id),f=d.querySelector('form');f.reset();editing=i??null;d.returnValue='';const e=d.querySelector('.error');if(e)e.textContent='';
+ if(id==='conditions')d.querySelectorAll('input').forEach(c=>c.checked=has.has(+c.value));
+ const set=(names,vals)=>names.forEach((nm,k)=>f.elements[nm].value=vals[k]);
+ if(i!=null&&id==='doctor'){const x=DOCDATA[i];set(['ar','en','sp','lic','fee','phone'],x)}
+ if(i!=null&&id==='service'){const x=SERVICES[i];set(['code','ar','en','cat','price','dur'],x)}
+ if(i!=null&&id==='user'){set(['ar','en','mail','r','st'],USERDATA[i])}
+ if(id==='schedule'){$('#sTitle').textContent='دوام د. '+DOCDATA[i][0];$('#sRows').innerHTML=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'].map((day,k)=>`<tr><td><label class="check"><input type="checkbox" ${k<5?'checked':''}>${day}</label></td><td><input class="field" type="time" value="09:00" aria-label="من"></td><td><input class="field" type="time" value="15:00" aria-label="إلى"></td><td><select class="field" aria-label="مدة الموعد"><option>15</option><option>20</option><option selected>30</option></select></td></tr>`).join('')}
+ d.showModal()}
+function book(d=0,s=10,idx=null){open('book');const f=$('#book form').elements;editing=idx;f.d.value=d;f.from.value=time(s);f.to.value=time(s+(idx!=null?appts[idx].l:1));f.date.value=$('#calDate').value||'2026-12-01';
+ if(idx!=null){f.p.value=appts[idx].p;f.note.value=appts[idx].w}}
+function apptDialog(i){const a=appts[i],r=role();editing=i;$('#aTitle').textContent=a.p;$('#aInfo').innerHTML=`${DOCS[a.d]}، ${n(time(a.s)+' – '+time(a.s+a.l))}<br>${chip(STATUS[a.k],a.k==='warn'?'warn':a.k==='now'?'now':a.k==='done'?'off':'')}`;
+ const b=(to,t,c='')=>`<button type="button" class="btn ${c}" data-to="${to}">${t}</button>`;let h='';
+ if(a.k===''&&r!=='D')h=b('warn','تسجيل الحضور')+b('noshow','لم يحضر','ghost')+b('cancel','إلغاء الموعد','ghost')+'<button type="button" class="btn ghost" data-edit>تعديل الموعد</button>';
+ if(a.k==='warn')h=b('now','بدء الكشف')+(r!=='D'?b('cancel','إلغاء الموعد','ghost'):'');
+ if(a.k==='now')h='<a class="btn" href="#visit" data-close>فتح الزيارة</a>';
+ $('#aActions').innerHTML=h+'<button class="btn ghost" value="no">إغلاق</button>';$('#appt').showModal()}
+function invoiceDialog(no){payInv=invoices.find(i=>i.no===no);voidIdx=null;$('#iError').textContent='';$('#voidForm').hidden=true;drawInvoice();$('#invoice').showModal()}
+function drawInvoice(){const i=payInv;$('#iTitle').textContent=`الفاتورة ${i.no} — ${i.p}`;
+ $('#iItems').innerHTML=table(['البند','السن','المبلغ'],[['رسوم الكشف','',n(money(i.fee))],...i.items.map(x=>[x[0],x[1],n(money(x[2]))])]);
+ $('#iSums').innerHTML=[['الإجمالي',total(i)],['الخصم',i.disc],['الصافي',net(i)],['المدفوع',paid(i)],['المتبقي',left(i)]].map(([a,b])=>`<dt>${a}</dt><dd>${n(money(b))}</dd>`).join('');
+ $('#disc').value=i.disc;
+ $('#iPays').innerHTML=i.pays.length?table(['التاريخ','الوسيلة','المبلغ',''],i.pays.map((p,k)=>[n(p.d),p.m,n(money(p.a)),p.void?`<span title="${esc(p.void)}">${chip('ملغاة','off')}</span>`:`<button type="button" class="btn ghost sm" data-void="${k}" data-roles="A">إلغاء الدفعة</button>`])):empty(4,'لا توجد دفعات بعد.')}
+$('#discForm').onsubmit=e=>{e.preventDefault();const v=+$('#disc').value,i=payInv,max=role()==='A'?total(i):total(i)*.1;
+ const err=v>max?(role()==='A'?'الخصم أكبر من إجمالي الفاتورة.':`حد خصم الاستقبال 10%، أي ${money(max)}. ما زاد يحتاج المدير.`):total(i)-v<paid(i)?'الخصم يجعل الصافي أقل من المبلغ المدفوع.':role()!=='A'&&i.disc>max?'الخصم الحالي وضعه المدير، وتعديله من صلاحيته.':'';
+ $('#iError').textContent=err;if(!err){i.disc=v;drawInvoice();invoiceList();dashboard();toast('تم تطبيق الخصم')}};
+$('#voidForm').onsubmit=e=>{e.preventDefault();const r=$('#reason').value.trim();if(!r||role()!=='A')return;payInv.pays[voidIdx].void=r;$('#voidForm').hidden=true;drawInvoice();invoiceList();dashboard();toast('تم إلغاء الدفعة')};
+
+/* extra checks run before a dialog form closes */
+const CHECKS={
+ book(f){const e=f.elements,slot=v=>{const[h,m]=v.split(':').map(Number);return(h-9)*2+m/30},s=slot(e.from.value),t=slot(e.to.value);
+  if(!patients.some(p=>p[0]===e.p.value))return'اختر مريضاً مسجلاً من القائمة.';
+  if(!(t>s))return'وقت النهاية يجب أن يكون بعد وقت البداية.';
+  if(!Number.isInteger(s)||!Number.isInteger(t)||s<0||t>12)return'اختر وقتاً بين 09:00 و15:00 على رأس نصف الساعة.';
+  const clash=appts.some((a,k)=>k!==editing&&!['cancel','noshow'].includes(a.k)&&(a.date||'2026-12-01')===e.date.value&&(a.d==e.d.value||a.p===e.p.value)&&s<a.s+a.l&&t>a.s);
+  if(clash)return'يوجد موعد متداخل للطبيب أو للمريض. اختر وقتاً آخر.';},
+ password(f){if(f.elements.n1.value!==f.elements.n2.value)return'كلمة المرور الجديدة وتأكيدها غير متطابقين.'},
+ schedule(){const bad=$$('#sRows tr').some(tr=>{const[c,a,b]=tr.querySelectorAll('input');return c.checked&&!(a.value&&b.value&&b.value>a.value)});if(bad)return'في كل يوم دوام يجب أن يكون وقت النهاية بعد البداية.'}};
+$$('dialog>form').forEach(f=>f.addEventListener('submit',e=>{const d=f.parentElement;if(e.submitter?.value!=='ok')return;const err=CHECKS[d.id]?.(f);if(err){e.preventDefault();f.querySelector('.error').textContent=err;return}setTimeout(()=>apply(d))}));
+$$('dialog').forEach(d=>d.addEventListener('close',()=>document.body.append($('#toast'))));
+/* runs after a dialog form passes validation */
+function apply(d){document.body.append($('#toast'));const f=d.querySelector('form'),e=f.elements,v=names=>names.map(nm=>e[nm].value);let msg=f.dataset.msg;
+ const put=(arr,row)=>editing==null?arr.push(row):arr[editing]=row;
+ if(d.id==='book'){const s=(+e.from.value.slice(0,2)-9)*2+(e.from.value.slice(3)==='30'?1:0),t=(+e.to.value.slice(0,2)-9)*2+(e.to.value.slice(3)==='30'?1:0);put(appts,{d:+e.d.value,s,l:t-s,k:'',p:e.p.value,w:e.note.value||'معاينة',date:e.date.value});$('#calDate').value=e.date.value;msg='تم حفظ الموعد'}
+ if(d.id==='pay'){payInv.pays.push({a:+$('#amt').value,m:$('#method').value,d:'2026-12-01'});msg='تم تسجيل الدفعة'}
+ if(d.id==='patient'){const age=Math.floor((new Date('2026-12-01')-new Date(e.dob.value))/31557600000),c=f.querySelector('.conds input:checked');patients.push([e.name.value.trim(),e.phone.value,age,c?CONDS[c.value][0]:'','—'])}
+ if(d.id==='conditions'){has=new Set([...d.querySelectorAll('input:checked')].map(c=>+c.value));medical()}
+ if(d.id==='doctor')put(DOCDATA,[...v(['ar','en','sp','lic']),+e.fee.value,e.phone.value,editing==null?'فعّال':DOCDATA[editing][6]]);
+ if(d.id==='service')put(SERVICES,[...v(['code','ar','en','cat']),+e.price.value,+e.dur.value].map(x=>typeof x==='string'?esc(x):x));
+ if(d.id==='user')put(USERDATA,v(['ar','en','mail','r','st']).map(esc));
+ if(d.id==='doctor'&&editing==null)DOCDATA.at(-1).forEach((x,k,a)=>{if(typeof x==='string')a[k]=esc(x)});
+ render();toast(msg)}
+
+document.addEventListener('click',e=>{const t=s=>e.target.closest(s);let x;
+ if(x=t('[data-open]'))open(x.dataset.open,x.dataset.i===undefined?null:+x.dataset.i);
+ else if(x=t('[data-book]'))book(+(x.dataset.d||0),x.dataset.s===undefined?10:+x.dataset.s);
+ else if(x=t('[data-appt]'))apptDialog(+x.dataset.appt);
+ else if(x=t('[data-to]')){appts[editing].k=x.dataset.to;$('#appt').close();render();toast('تم تحديث حالة الموعد: '+STATUS[x.dataset.to])}
+ else if(t('[data-edit]')){const i=editing,a=appts[i];$('#appt').close();book(a.d,a.s,i)}
+ else if(t('[data-close]'))$('#appt').close();
+ else if(x=t('[data-inv]'))invoiceDialog(x.dataset.inv);
+ else if(x=t('[data-pay]')){payInv=invoices.find(i=>i.no===x.dataset.pay);open('pay');$('#rem').textContent=money(left(payInv));$('#amt').max=left(payInv)}
+ else if(x=t('[data-void]')){voidIdx=+x.dataset.void;$('#voidForm').reset();$('#voidForm').hidden=false;$('#reason').focus()}
+ else if(x=t('[data-delfile]')){files.splice(+x.dataset.delfile,1);fileList();toast('تم حذف الملف')}
+ else if(x=t('[data-toast]'))toast(x.dataset.toast)});
+
+/* ---------- visit + tooth chart (never mirrored in RTL) ---------- */
+const SVG={molar:'M-12-12Q-6-16 0-12Q6-16 12-12Q16-5 13 0Q16 6 11 11Q6 15 0 12Q-6 15-11 11Q-16 6-13 0Q-16-5-12-12Z',pre:'M-9-12Q0-17 9-12Q13-5 10 0Q12 8 6 11Q0 15-6 11Q-12 8-10 0Q-13-5-9-12Z',canine:'M0-16Q10-9 9 3Q8 14 0 14Q-8 14-9 3Q-10-9 0-16Z',inc:'M-8-13Q0-16 8-13Q10 0 6 12Q0 15-6 12Q-10 0-8-13Z'};
+const FISSURE={molar:'M-6-4Q0 1 6-4M0-1V6M-6 6Q0 2 6 6',pre:'M-5 0Q0 4 5 0'};
+const done=new Set([36,11,75]);let sel=null,child=false;
+const numbers=()=>{const q=child?[5,6,8,7]:[1,2,4,3],m=child?5:8;return q.flatMap(k=>Array.from({length:m},(_,i)=>k*10+i+1))};
+function teethSelect(){$('#tno').innerHTML='<option value="">إجراء عام (بلا سن)</option>'+numbers().map(x=>`<option ${x===sel?'selected':''}>${x}</option>`).join('')}
+function draw(){const q=child?[5,6,8,7]:[1,2,4,3],m=child?5:8,ro=role()!=='D';let h='<text x="230" y="272" font-size="13" fill="#566D73" text-anchor="middle">يمين المريض على يسارك</text><text x="230" y="296" font-size="13" fill="#566D73" text-anchor="middle">ترقيم FDI</text>';
+ [0,1].forEach(low=>{for(let i=0;i<m*2;i++){const l=i<m,pos=l?m-i:i-m+1,no=q[low*2+(l?0:1)]*10+pos,a=Math.PI*(1-(i+.5)/(m*2)),x=230+175*Math.cos(a),y=low?305+215*Math.sin(a):255-215*Math.sin(a);
+  const k=child?(pos>3?'molar':pos===3?'canine':'inc'):(pos>5?'molar':pos>3?'pre':pos===3?'canine':'inc');
+  let rot=Math.atan2(175*Math.cos(a),215*Math.sin(a))*-180/Math.PI;if(low)rot=180-rot;
+  const lx=230+140*Math.cos(a),ly=low?305+180*Math.sin(a):255-180*Math.sin(a);
+  h+=`<g class="tooth${done.has(no)?' done':''}${sel===no?' sel':''}" data-no="${no}" ${ro?'':`tabindex="0" role="button" aria-pressed="${sel===no}"`} aria-label="السن ${no}"><circle cx="${x}" cy="${y}" r="17" fill="transparent"/><g transform="translate(${x} ${y}) rotate(${rot})"><path d="${SVG[k]}"/>${FISSURE[k]?`<path class="fis" d="${FISSURE[k]}"/>`:''}</g><text x="${lx}" y="${ly+4}">${no}</text></g>`}});
+ $('#chart').innerHTML=h}
+function pick(g,focus){if(role()!=='D')return;sel=+g.dataset.no;draw();teethSelect();if(focus)$(`[data-no="${sel}"]`).focus()}
+$('#chart').addEventListener('click',e=>{const g=e.target.closest('.tooth');if(g)pick(g)});
+$('#chart').addEventListener('keydown',e=>{const g=e.target.closest('.tooth');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g,true)}});
+$('#tno').onchange=e=>{sel=+e.target.value||null;draw()};
+$$('[data-set]').forEach(b=>b.onclick=()=>{child=b.dataset.set==='child';sel=null;$$('[data-set]').forEach(x=>x.setAttribute('aria-selected',x===b));draw();teethSelect()});
+const items=[{name:'حشوة ضوئية',tooth:26,amt:40}];let saved=false;
+function renderItems(){const edit=role()==='D'&&!saved;$('#items').innerHTML=items.length?rows(items.map((x,i)=>[x.name,x.tooth?n(x.tooth):'عام',n(money(x.amt)),edit?`<button type="button" class="btn ghost sm" data-del="${i}">حذف</button>`:''])):empty(4,'اختر خدمة وسناً ثم أضفها للزيارة.');$('#sum').textContent=money(items.reduce((s,x)=>s+x.amt,DOCDATA[0][4]));
+ $('#diag').readOnly=$('#notes').readOnly=role()!=='D';$$('#addForm input,#addForm select,#addForm button,#saveVisit').forEach(el=>el.disabled=saved)}
+function services(){$('#svc').innerHTML=SERVICES.map((s,i)=>`<option value="${i}">${s[1]}</option>`).join('');$('#price').value=SERVICES[0][4]}
+$('#svc').onchange=e=>$('#price').value=SERVICES[e.target.value][4];
+$('#addForm').onsubmit=e=>{e.preventDefault();if(saved||role()!=='D')return;items.push({name:SERVICES[$('#svc').value][1],tooth:sel,amt:+$('#price').value*+$('#qty').value});renderItems()};
+$('#items').onclick=e=>{const b=e.target.closest('[data-del]');if(b){items.splice(+b.dataset.del,1);renderItems()}};
+$('#diagForm').onsubmit=e=>e.preventDefault();
+$('#saveVisit').onclick=()=>{const d=$('#diag');d.value=d.value.trim();if(!$('#diagForm').reportValidity())return;const a=appts.find(a=>a.p==='سامر حداد'&&a.k==='now');if(!a)return toast('ابدأ الكشف من شاشة المواعيد قبل حفظ الزيارة.');
+ a.k='done';saved=true;items.forEach(x=>x.tooth&&done.add(+x.tooth));invoices.unshift({no:'INV-1043',p:'سامر حداد',doc:0,fee:DOCDATA[0][4],items:items.map(x=>[x.name,x.tooth||'',x.amt]),disc:0,pays:[]});sel=null;render();toast('تم حفظ الزيارة وإنشاء الفاتورة INV-1043')};
+
+/* ---------- profile tabs ---------- */
+let tab='المواعيد';
+function tabs(){const T={'المواعيد':()=>table(['الوقت','الطبيب','الحالة'],appts.filter(a=>a.p==='سامر حداد').map(a=>[n((a.date||'2026-12-01')+' '+time(a.s)),DOCS[a.d],chip(STATUS[a.k],a.k==='now'?'now':a.k==='done'?'ok':'')])),'الزيارات':()=>table(['التاريخ','التشخيص','السن'],[[n('2026-11-22'),'تسوس عميق',n('36')],[n('2026-09-03'),'التهاب لب',n('11')]]),'الفواتير':()=>table(['الرقم','الصافي','الحالة'],invoices.filter(i=>i.p==='سامر حداد'&&(role()!=='D'||i.doc===0)).map(i=>[n(i.no),n(money(net(i))),chip(...state(i))]))};
+ $('#ptabs').innerHTML=Object.keys(T).map(k=>`<button type="button" aria-selected="${k===tab}">${k}</button>`).join('');$('#ptab').innerHTML='<table>'+T[tab]()+'</table>';$$('#ptabs button').forEach(b=>b.onclick=()=>{tab=b.textContent;tabs()})}
+
+/* ---------- shell ---------- */
+function render(){dashboard();calendar();patientList();invoiceList();adminTables();auditList();reports();medical();fileList();services();teethSelect();draw();renderItems();tabs()}
+function route(){let id=location.hash.slice(1)||'dashboard';const item=NAV.find(x=>x[0]===(id==='profile'?'patients':id));
+ if(!item||!item[2].includes(role())){if(item)toast('هذه الشاشة ليست ضمن صلاحياتك.');id='dashboard';window.history.replaceState(null,'','#dashboard')}
+ document.body.classList.toggle('auth',id==='login');$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+ $$('#nav a').forEach(a=>a.hash==='#'+(id==='profile'?'patients':id)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));setTimeout(()=>scrollTo(0,0))}
+
+function setRole(r){document.body.dataset.role=r;$('#role').value=r;sel=null;
+ $('#nav').innerHTML=`<div class="brand"><svg viewBox="0 0 850 800" aria-hidden="true"><use href="#clinora" width="850" height="800"/></svg><span dir="ltr">CLINORA</span></div>`+NAV.filter(x=>x[2].includes(r)).map(([i,t,,p])=>`<a href="#${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>${t}</a>`).join('')+`<div class="me"><b>${USERS[r][0]}</b><br>${USERS[r][1]}</div>`;
+ render();route()}
+$('#calDoc').innerHTML='<option value="">كل الأطباء</option>'+DOCS.map((d,i)=>`<option value="${i}">${d}</option>`).join('');
+$('#book select[name=d]').innerHTML=DOCS.map((d,i)=>`<option value="${i}">${d}</option>`).join('');
+$('#calDate').onchange=$('#calDoc').onchange=calendar;
+$$('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;$$('[data-view]').forEach(x=>x.setAttribute('aria-selected',x===b));calendar()});
+$('#search').oninput=()=>{patientList();if(location.hash!=='#patients')location.hash='patients'};
+$('#invFilter').onchange=invoiceList;$('#logSearch').oninput=auditList;
+$('#range').onsubmit=e=>{e.preventDefault();toast($('#to').value<$('#from').value?'تاريخ النهاية يجب أن يكون بعد البداية.':'تم تحديث التقرير (أرقام تجريبية ثابتة)')};
+$('#role').onchange=e=>setRole(e.target.value);
+$('#loginForm').onsubmit=e=>{e.preventDefault();const r=$('#loginRole').value;e.target.reset();morph(()=>{window.history.replaceState(null,'','#dashboard');setRole(r)})};
+$('#dirBtn').onclick=()=>{const r=document.documentElement;r.dir=r.dir==='rtl'?'ltr':'rtl'};
+/* login <-> app: the dark panel becomes the sidebar; browsers without view transitions just switch */
+function morph(change){if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').matches)return change();document.startViewTransition(change)}
+addEventListener('hashchange',()=>document.body.classList.contains('auth')!==(location.hash==='#login')?morph(route):route());addEventListener('load',()=>setTimeout(()=>scrollTo(0,0)));
+setRole(new URLSearchParams(location.search).get('role')||'R');
+</script>
+
+<script>
+/* ===== 11. working behaviours =====
+   Each helper here owns one job (save, log, print, report). When a screen moves to
+   Angular, replace the array it reads with an HttpClient call and keep the rest. */
+const DEMO=new URLSearchParams(location.search).has('nostore'),KEY='dcms-demo-v1';
+const FONTS='https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap';
+const conds={'سامر حداد':has},PINFO={'سامر حداد':['00000000000','1992-04-18','ذكر','دمشق، المزة']},doneBy={'سامر حداد':[36,11,75]},filesBy={};
+const VISITS=[{p:'سامر حداد',date:'2026-11-22',diag:'تسوس عميق',teeth:'36'},{p:'سامر حداد',date:'2026-09-03',diag:'التهاب لب',teeth:'11'}];
+let cur='سامر حداد',visitFor,booted=false,logN=0;
+
+/* ---- saved state (browser storage now, API later) ---- */
+function save(){if(DEMO)return;conds[cur]=has;try{localStorage.setItem(KEY,JSON.stringify({appts,invoices,patients,DOCDATA,SERVICES,USERDATA,LOG,DOCS,VISITS,PINFO,doneBy,cur,logN,conds:Object.fromEntries(Object.entries(conds).map(([k,v])=>[k,[...v]]))}))}catch(e){}}
+function restore(){if(DEMO)return;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s)return;const put=(a,b)=>a.splice(0,a.length,...b);
+ put(appts,s.appts);put(invoices,s.invoices);put(patients,s.patients);put(DOCDATA,s.DOCDATA);put(SERVICES,s.SERVICES);put(USERDATA,s.USERDATA);put(LOG,s.LOG);put(DOCS,s.DOCS);put(VISITS,s.VISITS);
+ Object.assign(PINFO,s.PINFO);Object.assign(doneBy,s.doneBy);for(const k in s.conds)conds[k]=new Set(s.conds[k]);cur=s.cur;logN=s.logN||0;has=conds[cur]=conds[cur]||new Set()}catch(e){}}
+function logAdd(table,action,id){const m=10+(++logN)%49;LOG.unshift(['2026-12-01 11:'+String(m).padStart(2,'0'),USERS[role()][0],table,action,'#'+id]);auditList();save()}
+
+/* ---- patients: every row opens its own profile ---- */
+function openPatient(name){if(!patients.some(p=>p[0]===name))return;conds[cur]=has;filesBy[cur]=files.slice();cur=name;has=conds[name]||(conds[name]=new Set());files.splice(0,files.length,...(filesBy[name]||[]))}
+function patientList(){const q=$('#search').value.trim(),l=patients.filter(p=>!q||p[0].includes(q)||p[1].replace(/ /g,'').includes(q.replace(/ /g,'')));
+ $('#tPatients').innerHTML=l.length?rows(l.map(p=>[`<a href="#profile" data-patient="${esc(p[0])}">${esc(p[0])}</a>`,n(esc(p[1])),p[2],p[3]?chip(esc(p[3]),p[3].includes('حساسية')?'bad':'warn'):'',n(p[4])])):empty(5,'لا يوجد مريض بهذا الاسم أو الرقم.');
+ $('#pCount').textContent=`المعروض: ${l.length} من ${patients.length}`;$('#plist').innerHTML=patients.map(p=>`<option value="${esc(p[0])}">`).join('')}
+function profileHead(){const p=patients.find(x=>x[0]===cur)||patients[0],i=PINFO[p[0]]||['—','—','—','—'];$('#profile h1').textContent=p[0];$('#profile .head .muted').innerHTML=`${p[2]} سنة، ${n(esc(p[1]))}`;
+ $('#profile dl').innerHTML=`<dt>رقم الهوية</dt><dd class="num">${esc(i[0])}</dd><dt>الميلاد</dt><dd class="num">${esc(i[1])}</dd><dt>الجنس</dt><dd>${esc(i[2])}</dd><dt>العنوان</dt><dd>${esc(i[3])}</dd>`}
+function medical(){conds[cur]=has;const names=s=>[...s].map(i=>CONDS[i][0]),l=names(has);
+ $('#condList').innerHTML=l.map(x=>chip(x,x.startsWith('حساسية')?'bad':'warn')).join(' ')||'<span class="muted">لا توجد حالات مسجلة.</span>';
+ const put=(sel,list)=>$$(sel).forEach(a=>{a.hidden=!list.length;a.textContent='⚠ '+list.join('، ')});
+ put('#profile .alert',l);put('#visit .alert',visitFor&&conds[visitFor.p]?names(conds[visitFor.p]):[]);const pr=patients.find(x=>x[0]===cur);if(pr)pr[3]=l[0]||''}
+function tabs(){const mineInv=invoices.filter(i=>i.p===cur&&(role()!=='D'||i.doc===0)),
+ T={'المواعيد':()=>table(['الوقت','الطبيب','الحالة'],appts.filter(a=>a.p===cur).map(a=>[n((a.date||TODAY)+' '+time(a.s)),DOCS[a.d],chip(STATUS[a.k],a.k==='now'?'now':a.k==='done'?'ok':'')])),
+ 'الزيارات':()=>table(['التاريخ','التشخيص','الأسنان'],VISITS.filter(v=>v.p===cur).map(v=>[n(v.date),esc(v.diag),n(esc(v.teeth))])),
+ 'الفواتير':()=>table(['الرقم','الصافي','الحالة'],mineInv.map(i=>[n(i.no),n(money(net(i))),chip(...state(i))]))};
+ const body=T[tab]();$('#ptabs').innerHTML=Object.keys(T).map(k=>`<button type="button" aria-selected="${k===tab}">${k}</button>`).join('');
+ $('#ptab').innerHTML='<table>'+body+(body.includes('<td>')?'':`<tbody>${empty(3,'لا توجد بيانات بعد.')}</tbody>`)+'</table>';$$('#ptabs button').forEach(b=>b.onclick=()=>{tab=b.textContent;tabs()})}
+
+/* ---- visit: follows the appointment that is "in progress" ---- */
+function examAppt(){return appts.find(x=>x.k==='now'&&(role()!=='D'||x.d===0))||(saved?visitFor:undefined)}
+function syncVisit(){const a=examAppt();if(a!==visitFor){if(booted){items.length=0;saved=false;sel=null;$('#diag').value='';$('#notes').value=''}visitFor=a}
+ done.clear();(doneBy[a?a.p:'']||[]).forEach(x=>done.add(+x));
+ $('#visit h1').textContent=a?'زيارة '+a.p:'الزيارة الطبية';$('#visit .head .muted').textContent=a?`موعد ${time(a.s)} مع ${DOCS[a.d]}`:'لا توجد زيارة جارية';
+ let nv=$('#noVisit');if(!nv){nv=document.createElement('p');nv.id='noVisit';nv.className='note';nv.innerHTML='لا توجد زيارة جارية. سجّل حضور المريض ثم اضغط «بدء الكشف» من شاشة <a href="#appointments">المواعيد</a>.';$('#visit .head').after(nv)}
+ nv.hidden=!!a;$('#visit .visit-grid').hidden=!a;booted=true}
+function renderItems(){const a=visitFor,edit=role()==='D'&&!saved&&a,fee=a?DOCDATA[a.d][4]:0;
+ $('#items').innerHTML=items.length?rows(items.map((x,i)=>[x.name,x.tooth?n(x.tooth):'عام',n(money(x.amt)),edit?`<button type="button" class="btn ghost sm" data-del="${i}">حذف</button>`:''])):empty(4,'اختر خدمة وسناً ثم أضفها للزيارة.');
+ $('#sum').textContent=money(items.reduce((s,x)=>s+x.amt,fee));$('#diag').readOnly=$('#notes').readOnly=role()!=='D';
+ $$('#addForm input,#addForm select,#addForm button').forEach(el=>el.disabled=saved||!a);$('#saveVisit').disabled=saved||!a}
+function services(){const keep=$('#svc').value,act=SERVICES.map((s,i)=>i).filter(i=>(SERVICES[i][6]||'فعّال')==='فعّال');
+ $('#svc').innerHTML=act.map(i=>`<option value="${i}">${SERVICES[i][1]}</option>`).join('');if(act.includes(+keep))$('#svc').value=keep;if(!$('#price').value)$('#price').value=SERVICES[$('#svc').value]?SERVICES[$('#svc').value][4]:''}
+$('#saveVisit').onclick=()=>{const a=examAppt();if(!a||saved)return;const d=$('#diag');d.value=d.value.trim();if(!$('#diagForm').reportValidity())return;
+ const no='INV-'+(Math.max(...invoices.map(i=>+i.no.slice(4)))+1);a.k='done';saved=true;
+ items.forEach(x=>{if(x.tooth)(doneBy[a.p]=doneBy[a.p]||[]).push(+x.tooth)});
+ invoices.unshift({no,date:TODAY,p:a.p,doc:a.d,fee:DOCDATA[a.d][4],items:items.map(x=>[x.name,x.tooth||'',x.amt]),disc:0,pays:[]});
+ VISITS.unshift({p:a.p,date:TODAY,diag:d.value,teeth:items.filter(x=>x.tooth).map(x=>x.tooth).join(' ')||'—'});
+ const pr=patients.find(x=>x[0]===a.p);if(pr)pr[4]=TODAY;
+ logAdd('Visits','INSERT',VISITS.length);logAdd('Invoices','INSERT',no.slice(4));logAdd('Appointments','UPDATE',appts.indexOf(a)+1);
+ sel=null;render();toast('تم حفظ الزيارة وإنشاء الفاتورة '+no)};
+
+/* ---- admin tables with enable / disable ---- */
+function adminTables(){const sw=(k,i,on)=>`<button class="btn ghost sm" data-toggle="${k}" data-i="${i}" data-roles="A">${on?'تعطيل':'تفعيل'}</button>`,act=v=>(v||'فعّال')==='فعّال';
+ $('#tDoc').innerHTML=table(['الطبيب','التخصص','الترخيص','رسوم الكشف','الحالة',''],DOCDATA.map((d,i)=>['د. '+esc(d[0]),esc(d[2]),n(esc(d[3])),n(money(d[4])),st(act(d[6])?'فعّال':'معطّل'),editBtn('doctor',i)+` <button class="btn ghost sm" data-open="schedule" data-i="${i}" data-roles="A">الدوام</button> `+sw('doc',i,act(d[6]))]));
+ $('#tSvc').innerHTML=table(['الرمز','الخدمة','التصنيف','السعر','المدة','الحالة',''],SERVICES.map((s,i)=>[n(esc(s[0])),esc(s[1]),esc(s[3]),n(money(s[4])),s[5]+' دقيقة',st(act(s[6])?'فعّال':'معطّل'),editBtn('service',i)+' '+sw('svc',i,act(s[6]))]));
+ $('#tUsr').innerHTML=table(['الاسم','البريد','الدور','الحالة',''],USERDATA.map((u,i)=>[esc(u[0]),n(esc(u[2])),esc(u[3]),st(u[4]),editBtn('user',i)+' '+sw('usr',i,u[4]==='فعّال')]))}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-toggle]');if(!b)return;const i=+b.dataset.i,k=b.dataset.toggle,T={doc:[DOCDATA,6,'Doctors'],svc:[SERVICES,6,'Services'],usr:[USERDATA,4,'Users']}[k],row=T[0][i],on=(row[T[1]]||'فعّال')==='فعّال';
+ if(k==='doc'&&on&&appts.some(a=>a.d===i&&(a.k===''||a.k==='warn'))){toast('لا يمكن تعطيل طبيب لديه مواعيد قائمة. ألغِها أو أعد جدولتها أولاً.');return}
+ row[T[1]]=on?'معطّل':'فعّال';logAdd(T[2],'UPDATE',i+1);render();toast(on?'تم التعطيل':'تم التفعيل')});
+
+/* ---- reports computed from invoices and payments ---- */
+function reportData(a,b){const inRange=d=>(d||TODAY)>=a&&(d||TODAY)<=b,inv=invoices.filter(i=>inRange(i.date)),svc={};
+ inv.forEach(i=>i.items.forEach(x=>{const s=svc[x[0]]||(svc[x[0]]=[x[0],0,0]);s[1]++;s[2]+=x[2]}));
+ const docs=DOCS.map((d,i)=>({d,v:inv.filter(x=>x.doc===i).length,r:invoices.filter(x=>x.doc===i).reduce((s,x)=>s+x.pays.filter(p=>!p.void&&p.d>=a&&p.d<=b).reduce((t,p)=>t+p.a,0),0)}));
+ return {docs,svc:Object.values(svc).sort((x,y)=>y[1]-x[1]).slice(0,6),visits:inv.length,revenue:revIn(a,b)}}
+function reports(){const a=$('#from').value||'2026-11-01',b=$('#to').value||TODAY,D=reportData(a,b),doc=role()==='D',due=invoices.reduce((s,i)=>s+left(i),0);
+ const docs=D.docs.filter((x,i)=>!doc||i===0);
+ $('#rDoc').innerHTML=table(['الطبيب','الزيارات','الإيراد'],docs.map(x=>[x.d,x.v,n(money(x.r))]));
+ $('#rSvc').innerHTML=table(['الخدمة','العدد','الإيراد'],D.svc.length?D.svc.map(x=>[esc(x[0]),x[1],n(money(x[2]))]):[['—','—','—']]);
+ $('#aKpis').innerHTML=stat('M3 7h18v10H3zM12 15a3 3 0 100-6 3 3 0 000 6z','الإيراد في الفترة',money(doc?docs[0].r:D.revenue))+stat('M5 12l5 5L20 7','الزيارات في الفترة',doc?docs[0].v:D.visits)+(doc?'':stat('M6 3h12v18l-3-2-3 2-3-2-3 2z','متوسط الزيارة',money(D.visits?D.revenue/D.visits:0)));
+ const t=appts.filter(x=>(x.date||TODAY)===TODAY&&!['cancel','noshow'].includes(x.k));
+ $('#rKpis').innerHTML=kpi('مواعيد اليوم',t.length)+kpi('إيراد اليوم',money(revToday()))+kpi('مستحقات غير مدفوعة',money(due));
+ const pays=invoices.flatMap(i=>i.pays.filter(p=>!p.void&&p.d===TODAY).map(p=>[n(i.no),esc(i.p),p.m,n(money(p.a))]));
+ $('#rPays').innerHTML=table(['الفاتورة','المريض','الوسيلة','المبلغ'],pays.length?pays:[['—','لا دفعات اليوم','—','—']]);
+ $('#rAppts').innerHTML=table(['الوقت','المريض','الطبيب','الحالة'],t.sort((x,y)=>x.s-y.s).map(x=>[n(time(x.s)),esc(x.p),DOCS[x.d],STATUS[x.k]]))}
+$('#range').onsubmit=e=>{e.preventDefault();if($('#to').value<$('#from').value)return toast('تاريخ النهاية يجب أن يكون بعد تاريخ البداية.');reports();toast('تم تحديث التقرير')};
+
+/* ---- print / save as PDF ---- */
+function printHtml(title,body){const f=document.createElement('iframe');f.style.cssText='position:fixed;inset-inline-start:-9999px;width:800px;height:600px';
+ f.srcdoc=`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${title}</title><link href="${FONTS}" rel="stylesheet"><style>body{font-family:'IBM Plex Sans Arabic',Tahoma,sans-serif;color:#14282D;padding:32px}h1,h2{font-family:Alexandria,Tahoma,sans-serif;color:#0F2E35}table{width:100%;border-collapse:collapse;margin:14px 0}th,td{text-align:start;padding:8px 10px;border-bottom:1px solid #D8E6E4}th{background:#EEF6F4}.num{direction:ltr;unicode-bidi:isolate}.sum{max-width:300px;margin-inline-start:auto}.sum div{display:flex;justify-content:space-between;padding:4px 0}.stats{display:flex;gap:24px;margin:12px 0}.stat svg{display:none}.stat span,.stat b,.stat small{display:block}</style><body>${body}`;
+ f.onload=()=>{if(!DEMO){f.contentWindow.focus();f.contentWindow.print()}setTimeout(()=>f.remove(),60000)};document.body.append(f)}
+const invoiceHtml=i=>`<h1>عيادة الأسنان — فاتورة ${i.no}</h1><p>المريض: <b>${esc(i.p)}</b><br>الطبيب: ${DOCS[i.doc]}<br>التاريخ: <span class="num">${i.date||TODAY}</span></p>
+ <table><tr><th>البند</th><th>السن</th><th>المبلغ</th></tr><tr><td>رسوم الكشف</td><td></td><td class="num">${money(i.fee)}</td></tr>${i.items.map(x=>`<tr><td>${esc(x[0])}</td><td class="num">${x[1]||'—'}</td><td class="num">${money(x[2])}</td></tr>`).join('')}</table>
+ <div class="sum"><div><span>الإجمالي</span><b class="num">${money(total(i))}</b></div><div><span>الخصم</span><b class="num">${money(i.disc)}</b></div><div><span>الصافي</span><b class="num">${money(net(i))}</b></div><div><span>المدفوع</span><b class="num">${money(paid(i))}</b></div><div><span>المتبقي</span><b class="num">${money(left(i))}</b></div></div>
+ ${i.pays.length?`<h2>الدفعات</h2><table><tr><th>التاريخ</th><th>الوسيلة</th><th>المبلغ</th></tr>${i.pays.map(p=>`<tr><td class="num">${p.d}</td><td>${p.m}${p.void?' (ملغاة)':''}</td><td class="num">${money(p.a)}</td></tr>`).join('')}</table>`:''}`;
+const invPdf=$('#invoice .actions button[type=button]');invPdf.removeAttribute('data-toast');invPdf.onclick=()=>printHtml('فاتورة '+payInv.no,invoiceHtml(payInv));
+const repBtn=$('#reports .head .btn');repBtn.removeAttribute('data-toast');repBtn.dataset.roles='A R';repBtn.textContent='طباعة / حفظ PDF';
+repBtn.onclick=()=>{const r=role(),ti=r==='R'?'تقرير اليوم':'تقرير الفترة '+$('#from').value+' إلى '+$('#to').value;
+ printHtml(ti,`<h1>${ti}</h1>`+(r==='R'?`<div class="stats">${$('#rKpis').innerHTML}</div><h2>مدفوعات اليوم</h2><table>${$('#rPays').innerHTML}</table><h2>مواعيد اليوم</h2><table>${$('#rAppts').innerHTML}</table>`:`<div class="stats">${$('#aKpis').innerHTML}</div><h2>أداء الأطباء</h2><table>${$('#rDoc').innerHTML}</table>`+(r==='A'?`<h2>أكثر العلاجات طلباً</h2><table>${$('#rSvc').innerHTML}</table>`:'')))};
+
+/* ---- wiring: audit trail, doctor list, saved state ---- */
+$('#reports .visit-grid').insertAdjacentHTML('beforebegin','<div class="stats" id="aKpis" data-roles="A D"></div>');
+$('#reports .visit-grid').insertAdjacentHTML('afterend','<div class="visit-grid" id="rToday" data-roles="R"><div class="panel scroll"><h2>مدفوعات اليوم</h2><table id="rPays"></table></div><div class="panel scroll"><h2>مواعيد اليوم</h2><table id="rAppts"></table></div></div>');
+$('.top').insertAdjacentHTML('beforeend','<button class="btn ghost sm" id="reset" type="button">إعادة ضبط البيانات</button>');
+$('#reset').onclick=()=>{if(confirm('سيتم مسح كل ما أدخلته والعودة للبيانات التجريبية. متابعة؟')){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
+const _apply=apply;apply=function(d){const id=d.id,f=d.querySelector('form');let info=null;
+ if(id==='patient'){const x=[...f.querySelectorAll('.field')].map(el=>el.value);info={nm:x[0].trim(),i:[x[1]||'—',x[3],x[4],x[5]||'—'],c:[...f.querySelectorAll('.conds input:checked')].map(c=>+c.value)}}
+ const was=editing;_apply(d);
+ if(id==='book')logAdd('Appointments',was==null?'INSERT':'UPDATE',was==null?appts.length:was+1);
+ if(id==='pay')logAdd('Payments','INSERT',payInv.no.slice(4));
+ if(id==='patient'){PINFO[info.nm]=info.i;conds[info.nm]=new Set(info.c);const pr=patients.find(p=>p[0]===info.nm);if(pr)pr[3]=info.c.length?CONDS[info.c[0]][0]:'';logAdd('Patients','INSERT',patients.length)}
+ if(id==='conditions')logAdd('PatientConditions','UPDATE',cur);
+ if(id==='doctor'){const nm='د. '+f.elements.ar.value;if(was==null)DOCS.push(nm);else DOCS[was]=nm;logAdd('Doctors',was==null?'INSERT':'UPDATE',was==null?DOCDATA.length:was+1)}
+ if(id==='service')logAdd('Services',was==null?'INSERT':'UPDATE',was==null?SERVICES.length:was+1);
+ if(id==='user')logAdd('Users',was==null?'INSERT':'UPDATE',was==null?USERDATA.length:was+1);
+ render()};
+document.addEventListener('click',e=>{let x;
+ if(x=e.target.closest('[data-patient]')){openPatient(x.dataset.patient);render()}
+ if(e.target.closest('#profile [data-book]'))setTimeout(()=>{$('#book form').elements.p.value=cur});
+ if(e.target.closest('[data-to]')&&editing!=null)logAdd('Appointments','UPDATE',editing+1)});
+$('#voidForm').addEventListener('submit',()=>{if(payInv.pays[voidIdx]&&payInv.pays[voidIdx].void)logAdd('Payments','UPDATE',payInv.no.slice(4))});
+$('#discForm').addEventListener('submit',()=>{if(!$('#iError').textContent)logAdd('Invoices','UPDATE',payInv.no.slice(4))});
+const _render=render;render=function(){syncVisit();_render();profileHead();medical();
+ const act=DOCDATA.map((d,i)=>i).filter(i=>(DOCDATA[i][6]||'فعّال')==='فعّال'),b=$('#book select[name=d]'),bv=b.value;
+ b.innerHTML=act.map(i=>`<option value="${i}">${DOCS[i]}</option>`).join('');if(act.includes(+bv))b.value=bv;
+ const c=$('#calDoc'),cv=c.value;c.innerHTML='<option value="">كل الأطباء</option>'+DOCS.map((d,i)=>`<option value="${i}">${d}</option>`).join('');c.value=cv;save()};
+restore();render();
+</script>
+</body>
+</html>

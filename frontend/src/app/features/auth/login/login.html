@@ -1,0 +1,72 @@
+<main class="login">
+  <section class="hero">
+    <app-logo class="mark on-dark" [animated]="true" />
+    <div class="word" dir="ltr" aria-hidden="true">
+      @for (letter of letters; track $index) {
+        <span [style.--i]="$index">{{ letter }}</span>
+      }
+    </div>
+    <p class="tagline">مواعيد عيادتك وملفات مرضاك وفواتيرك في مكان واحد</p>
+  </section>
+
+  <section class="form-side">
+    <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate aria-labelledby="login-title">
+      <h1 id="login-title">تسجيل الدخول</h1>
+
+      @if (error()) {
+        <p class="alert" role="alert">{{ error() }}</p>
+      }
+
+      <mat-form-field appearance="outline">
+        <mat-label>البريد الإلكتروني</mat-label>
+        <input matInput type="email" formControlName="email" dir="ltr" autocomplete="username" inputmode="email" />
+        @if (form.controls.email.hasError('required')) {
+          <mat-error>أدخل البريد الإلكتروني.</mat-error>
+        } @else if (form.controls.email.hasError('email')) {
+          <mat-error>اكتب بريداً صحيحاً، مثل name@clinic.com</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>كلمة المرور</mat-label>
+        <input
+          matInput
+          formControlName="password"
+          dir="ltr"
+          autocomplete="current-password"
+          [type]="showPassword() ? 'text' : 'password'"
+        />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="showPassword.set(!showPassword())"
+          [attr.aria-label]="showPassword() ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'"
+          [attr.aria-pressed]="showPassword()"
+        >
+          <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        @if (form.controls.password.hasError('required')) {
+          <mat-error>أدخل كلمة المرور.</mat-error>
+        }
+      </mat-form-field>
+
+      <button mat-flat-button type="submit" class="submit" [disabled]="loading()">
+        {{ loading() ? 'جارٍ الدخول…' : 'دخول' }}
+      </button>
+
+      <p class="help">نسيت كلمة المرور؟ اطلب من مدير النظام إعادة تعيينها.</p>
+
+      @if (demoAccounts.length) {
+        <div class="demo">
+          <p>حسابات تجريبية لنسخة العرض فقط. اضغط حساباً لتعبئته.</p>
+          <div class="chips">
+            @for (account of demoAccounts; track account.email) {
+              <button type="button" mat-stroked-button (click)="fill(account)">{{ account.label }}</button>
+            }
+          </div>
+        </div>
+      }
+    </form>
+  </section>
+</main>

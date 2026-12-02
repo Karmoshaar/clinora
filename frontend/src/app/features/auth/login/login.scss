@@ -1,0 +1,137 @@
+:host {
+  display: block;
+}
+
+.login {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+  background: var(--white);
+}
+
+.hero {
+  view-transition-name: panel;
+  background: var(--ink);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 40px;
+  text-align: center;
+}
+
+.mark {
+  view-transition-name: brand;
+  width: min(320px, 62%);
+}
+
+.word {
+  font-family: var(--head);
+  font-weight: 700;
+  font-size: 46px;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+
+  span {
+    display: inline-block;
+    animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(1.7s + var(--i) * 45ms);
+  }
+}
+
+.tagline {
+  margin: 0;
+  color: #a9cfcb;
+  font-size: 17px;
+  animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 2.1s both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.form-side {
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+}
+
+.form {
+  display: grid;
+  gap: 4px;
+  width: min(380px, 100%);
+}
+
+h1 {
+  font-size: 26px;
+  margin-bottom: 12px;
+}
+
+.alert {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: var(--r-s);
+  background: var(--coral-bg);
+  color: #8c2438;
+  font-weight: 600;
+}
+
+.submit {
+  height: 46px;
+  margin-top: 8px;
+}
+
+.help {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.demo {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+
+  p {
+    margin: 0 0 8px;
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .login {
+    grid-template-columns: 1fr;
+  }
+  .hero {
+    padding: 28px;
+    gap: 12px;
+  }
+  .mark {
+    width: 120px;
+  }
+  .word {
+    font-size: 32px;
+  }
+  .tagline {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word span,
+  .tagline {
+    animation: none;
+  }
+}

@@ -1,0 +1,114 @@
+// CLINORA global styles: Material theme, design tokens, base, route transitions.
+@use '@angular/material' as mat;
+
+:root{
+  --ink:#0F2E35; --ink-2:#1B434B;
+  --teal:#0E7C7B; --teal-d:#0A6261;
+  --mint:#D5F0EA; --enamel:#F4F9F8; --white:#fff;
+  --coral:#C23F58; --coral-bg:#FCEBEE;
+  --amber:#8F5B0B; --amber-bg:#FDF1DA;
+  --green:#176B45; --green-bg:#E0F3E8;
+  --text:#14282D; --muted:#566D73; --line:#D8E6E4;
+  --r-s:8px; --r-m:14px; --r-l:22px;
+  --head:'Alexandria','IBM Plex Sans Arabic',Tahoma,sans-serif;
+  --body:'IBM Plex Sans Arabic',Tahoma,sans-serif;
+}
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$cyan-palette,
+        tertiary: mat.$green-palette,
+      ),
+      typography: (
+        brand-family: 'Alexandria',
+        plain-family: 'IBM Plex Sans Arabic',
+      ),
+      density: -1,
+    )
+  );
+  --mat-sys-primary: #0e7c7b;
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: #d5f0ea;
+  --mat-sys-on-primary-container: #0f2e35;
+  --mat-sys-surface: #ffffff;
+  --mat-sys-on-surface: #14282d;
+  --mat-sys-on-surface-variant: #566d73;
+  --mat-sys-outline: #b9cfcc;
+  --mat-sys-outline-variant: #d8e6e4;
+  --mat-sys-error: #c23f58;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  color-scheme: light;
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text);
+  background: var(--enamel);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--head);
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.num {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Route transition: the dark login panel becomes the sidebar, the logo travels with it. */
+::view-transition-group(panel),
+::view-transition-group(brand) {
+  animation-duration: 0.75s;
+  animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
+}
+::view-transition-group(panel) {
+  background: var(--ink);
+  overflow: clip;
+}
+::view-transition-old(panel),
+::view-transition-new(panel) {
+  height: 100%;
+  width: 100%;
+  object-fit: none;
+  object-position: top;
+}
+::view-transition-old(panel) {
+  animation: fade-out 0.16s both;
+}
+::view-transition-new(panel) {
+  animation: fade-in 0.3s 0.5s both;
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
