@@ -40,10 +40,29 @@
 
       <mat-form-field appearance="outline">
         <mat-label>تاريخ الميلاد</mat-label>
-        <input matInput formControlName="birthDate" type="date" [max]="maxDate" required />
-        @if (form.controls.birthDate.hasError('required')) {
+        <input
+          matInput
+          formControlName="birthDate"
+          [matDatepicker]="birthPicker"
+          [max]="maxDate"
+          class="date-input"
+          placeholder="يوم/شهر/سنة"
+          autocomplete="off"
+          required
+        />
+        <mat-datepicker-toggle matSuffix [for]="birthPicker">
+          <mat-icon matDatepickerToggleIcon>calendar_month</mat-icon>
+        </mat-datepicker-toggle>
+        <!-- A birth date is years back, so the calendar opens on the years. -->
+        <mat-datepicker #birthPicker startView="multi-year" />
+        @if (form.controls.birthDate.hasError('matDatepickerParse')) {
+          <mat-error>اكتب التاريخ بالشكل يوم/شهر/سنة.</mat-error>
+        } @else if (form.controls.birthDate.hasError('required')) {
           <mat-error>اختر تاريخ الميلاد.</mat-error>
-        } @else if (form.controls.birthDate.hasError('futureDate')) {
+        } @else if (
+          form.controls.birthDate.hasError('futureDate') ||
+          form.controls.birthDate.hasError('matDatepickerMax')
+        ) {
           <mat-error>لا يمكن أن يكون تاريخ الميلاد بعد اليوم.</mat-error>
         }
       </mat-form-field>

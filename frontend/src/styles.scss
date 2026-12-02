@@ -18,6 +18,10 @@
   --text: #14282d;
   --muted: #566d73;
   --line: #d8e6e4;
+  /* Motion: every animation answers something the user did, with one curve and two durations. */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 160ms;
+  --dur-mid: 240ms;
   --r-s: 8px;
   --r-m: 14px;
   --r-l: 22px;
@@ -186,10 +190,72 @@ input:-webkit-autofill:focus {
     opacity: 0;
   }
 }
+
+/* Datepicker: the popup lives in an overlay, so its look is set here. */
+.mat-datepicker-content {
+  --mat-datepicker-calendar-container-background-color: var(--white);
+  --mat-datepicker-calendar-container-shape: var(--r-m);
+  --mat-datepicker-calendar-text-font: var(--body);
+  --mat-datepicker-calendar-date-selected-state-background-color: var(--teal);
+  --mat-datepicker-calendar-date-selected-state-text-color: var(--white);
+  --mat-datepicker-calendar-date-today-outline-color: var(--teal);
+  --mat-datepicker-calendar-date-today-selected-state-outline-color: var(--mint);
+  --mat-datepicker-calendar-date-hover-state-background-color: var(--mint);
+  --mat-datepicker-calendar-date-focus-state-background-color: var(--mint);
+  --mat-datepicker-calendar-header-text-color: var(--muted);
+  --mat-datepicker-calendar-period-button-text-color: var(--ink);
+  --mat-datepicker-calendar-header-divider-color: var(--line);
+  border: 1px solid var(--line);
+}
+
+.mat-datepicker-content .mat-calendar-period-button {
+  font-family: var(--head);
+  font-weight: 700;
+}
+
+.mat-datepicker-content .mat-calendar-body-cell-content {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Digits and slashes read left to right, aligned with the Arabic text around them. */
+input.date-input:not(:placeholder-shown) {
+  direction: ltr;
+  text-align: right;
+}
+
+/* A number that just changed slides into place. */
+.tick {
+  animation: tick var(--dur-mid) var(--ease-out);
+}
+@keyframes tick {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Reloading keeps the old content on screen. It fades only if the answer takes longer than 120ms. */
+.refreshable {
+  position: relative;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.refreshable.refreshing {
+  opacity: 0.55;
+  transition-delay: 120ms;
+}
+
+/* One place for reduced motion. 0.01ms rather than none, so animationend still fires. */
 @media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {
-    animation: none !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
 }

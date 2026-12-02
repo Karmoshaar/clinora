@@ -10,10 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatPaginatorIntl, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
 import {
@@ -29,7 +26,7 @@ import {
 import { AuthService } from '@core/auth';
 import { ResultHandler } from '@core/http';
 import { MedicalCondition, MedicalConditionsStore } from '@core/lookups';
-import { ArabicPaginatorIntl } from '@shared/ui/arabic-paginator-intl';
+import { Pager, PagerChange } from '@shared/ui/pager/pager';
 import { PatientDialog, PatientDialogData } from '../patient-dialog/patient-dialog';
 import { PatientsApi } from '../patients-api';
 import { Patient } from '../patients.models';
@@ -54,14 +51,11 @@ export function calculateAgeYears(birthDateIso: string, today = new Date()): num
   imports: [
     ReactiveFormsModule,
     MatButtonModule,
-    MatFormFieldModule,
     MatIconModule,
-    MatInputModule,
-    MatPaginatorModule,
+    Pager,
     MatProgressBarModule,
     MatTableModule,
   ],
-  providers: [{ provide: MatPaginatorIntl, useClass: ArabicPaginatorIntl }],
   templateUrl: './patients-list.html',
   styleUrl: './patients-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -78,8 +72,8 @@ export class PatientsList {
   readonly canManage = computed(() => this.auth.can('patients.manage'));
   readonly displayedColumns = computed(() =>
     this.canManage()
-      ? ['fullName', 'phone', 'age', 'conditions', 'lastVisitDate', 'actions']
-      : ['fullName', 'phone', 'age', 'conditions', 'lastVisitDate'],
+      ? ['fullName', 'phone', 'conditions', 'lastVisitDate', 'actions']
+      : ['fullName', 'phone', 'conditions', 'lastVisitDate'],
   );
 
   readonly searchControl = new FormControl('', { nonNullable: true });
@@ -94,6 +88,16 @@ export class PatientsList {
 
   readonly loading = signal(true);
   readonly error = signal('');
+  /** True once a page has arrived: later requests keep the rows instead of rebuilding them. */
+  readonly loaded = signal(false);
+  readonly refreshing = computed(() => this.loading() && this.loaded());
+  /** The search the rows on screen belong to, so captions never run ahead of the data. */
+  readonly resultTerm = signal('');
+  /** The row of the patient just added or edited. */
+  readonly savedId = signal<number | null>(null);
+  private changedId: number | null = null;
+
+  readonly trackById = (_: number, patient: Patient): number => patient.id;
 
   constructor() {
     this.conditionsStore.load();
@@ -109,6 +113,7 @@ export class PatientsList {
             .pipe(
               catchError((err: unknown) => {
                 this.loading.set(false);
+                this.loaded.set(false);
                 this.error.set(
                   this.results.message(
                     err,
@@ -122,9 +127,12 @@ export class PatientsList {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((page) => {
+        this.savedId.set(this.changedId);
+        this.resultTerm.set(this.searchTerm());
         this.patients.set(page.items);
         this.total.set(page.total);
         this.loading.set(false);
+        this.loaded.set(true);
       });
     this.loadPatients();
 
@@ -136,6 +144,7 @@ export class PatientsList {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((term) => {
+        this.forgetSaved();
         this.searchTerm.set(term);
         this.pageIndex.set(0);
         this.loadPatients();
@@ -146,17 +155,28 @@ export class PatientsList {
     this.refresh.next();
   }
 
-  onPage(event: PageEvent): void {
+  onPage(event: PagerChange): void {
+    this.forgetSaved();
     this.pageIndex.set(event.pageIndex);
     this.pageSize.set(event.pageSize);
     this.loadPatients();
   }
 
   clearSearch(): void {
+    this.forgetSaved();
     this.searchControl.setValue('', { emitEvent: false });
     this.searchTerm.set('');
     this.pageIndex.set(0);
     this.loadPatients();
+  }
+
+  onRowAnimationEnd(id: number): void {
+    if (this.savedId() === id) this.forgetSaved();
+  }
+
+  private forgetSaved(): void {
+    this.changedId = null;
+    this.savedId.set(null);
   }
 
   openAdd(): void {
@@ -171,6 +191,23 @@ export class PatientsList {
     const years = calculateAgeYears(birthDate);
     if (years === null) return '—';
     return years === 0 ? 'أقل من سنة' : `${years} سنة`;
+  }
+
+  /** First letters of the first two names, for the avatar circle. */
+  initials(fullName: string): string {
+    return fullName
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((word) => word[0])
+      .join('');
+  }
+
+  moreNames(conditions: MedicalCondition[]): string {
+    return conditions
+      .slice(2)
+      .map((c) => c.nameAr)
+      .join('، ');
   }
 
   patientConditions(ids: number[]): MedicalCondition[] {
@@ -193,6 +230,7 @@ export class PatientsList {
 
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
+        this.changedId = saved.id;
         this.loadPatients();
       }
     });

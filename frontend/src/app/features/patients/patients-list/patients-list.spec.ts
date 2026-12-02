@@ -39,6 +39,7 @@ function setup(role: Role, apiOverrides: Partial<PatientsApi> = {}) {
 
   const lookupsApi: LookupsApi = {
     medicalConditions: vi.fn().mockReturnValue(of(CONDITIONS)),
+    doctors: vi.fn().mockReturnValue(of([])),
   };
 
   const authStub = {
@@ -154,5 +155,34 @@ describe('PatientsList', () => {
     const { el } = setup('Doctor');
     expect(el.querySelector('.chip.allergy')?.textContent?.trim()).toBe('حساسية البنسلين');
     expect(el.querySelector('.chip.chronic')?.textContent?.trim()).toBe('داء السكري');
+  });
+
+  it('keeps the old rows, inert, while a new page is on the way', () => {
+    const next$ = new Subject<PatientsPage>();
+    const list = vi.fn().mockReturnValueOnce(of(SAMPLE_PAGE)).mockReturnValueOnce(next$);
+    const { fixture, el } = setup('Admin', { list });
+
+    fixture.componentInstance.loadPatients();
+    fixture.detectChanges();
+
+    expect(el.querySelector('.skeleton-list')).toBeNull();
+    expect(el.textContent).toContain('سامر حداد');
+    expect(el.querySelector('.table-wrap')!.hasAttribute('inert')).toBe(true);
+    expect(el.querySelector('.total-badge')).not.toBeNull();
+
+    next$.next(SAMPLE_PAGE);
+    fixture.detectChanges();
+    expect(el.querySelector('.table-wrap')!.hasAttribute('inert')).toBe(false);
+  });
+
+  it('marks the saved row until its tint ends', () => {
+    const { fixture, el } = setup('Admin');
+    fixture.componentInstance.savedId.set(1);
+    fixture.detectChanges();
+    expect(el.querySelector('tr.mat-mdc-row.saved')).not.toBeNull();
+
+    fixture.componentInstance.onRowAnimationEnd(1);
+    fixture.detectChanges();
+    expect(el.querySelector('tr.mat-mdc-row.saved')).toBeNull();
   });
 });

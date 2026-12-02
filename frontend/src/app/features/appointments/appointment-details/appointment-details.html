@@ -1,0 +1,49 @@
+<h2 mat-dialog-title>{{ appointment.patientName }}</h2>
+
+<mat-dialog-content>
+  <dl class="info">
+    <dt>الطبيب</dt>
+    <dd>{{ appointment.doctorName }}</dd>
+    <dt>الموعد</dt>
+    <dd>
+      <span class="num">{{ appointment.date }}</span>،
+      <span class="num">{{ appointment.startTime }} – {{ appointment.endTime }}</span>
+    </dd>
+    <dt>الحالة</dt>
+    <dd>
+      <span class="status" [attr.data-status]="appointment.status">{{ statusLabel }}</span>
+    </dd>
+    @if (appointment.note) {
+      <dt>سبب الزيارة</dt>
+      <dd>{{ appointment.note }}</dd>
+    }
+  </dl>
+
+  @if (appointment.status === 'InProgress') {
+    <p class="hint">الكشف جارٍ الآن. يوثّق الطبيب الزيارة من شاشة الزيارة.</p>
+  }
+
+  @if (error()) {
+    <p class="submit-error" role="alert">{{ error() }}</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close [disabled]="busy()">إغلاق</button>
+  @if (canEdit()) {
+    <button mat-stroked-button type="button" (click)="edit()" [disabled]="busy()">
+      تعديل الموعد
+    </button>
+  }
+  @for (action of actions(); track action.to) {
+    @if (action.primary) {
+      <button mat-flat-button type="button" [disabled]="busy()" (click)="change(action)">
+        {{ action.label }}
+      </button>
+    } @else {
+      <button mat-stroked-button type="button" [disabled]="busy()" (click)="change(action)">
+        {{ action.label }}
+      </button>
+    }
+  }
+</mat-dialog-actions>

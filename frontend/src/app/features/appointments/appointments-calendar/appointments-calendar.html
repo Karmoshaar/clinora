@@ -1,0 +1,244 @@
+<section class="appointments-page">
+  <div class="panel">
+    <div class="bar">
+      <div class="date-nav">
+        <button
+          mat-icon-button
+          type="button"
+          [attr.aria-label]="view() === 'week' ? 'الأسبوع السابق' : 'اليوم السابق'"
+          (click)="shift(-1)"
+        >
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+        <div class="date-pick">
+          @if (view() === 'day') {
+            <span class="day">{{ dayName(date()) }}</span>
+            <span class="num when">{{ date() }}</span>
+          } @else {
+            <span class="day">الأسبوع</span>
+            <span class="num when">{{ days()[0].slice(5) }} – {{ days()[6].slice(5) }}</span>
+          }
+          <input
+            class="picker-anchor"
+            tabindex="-1"
+            aria-hidden="true"
+            [matDatepicker]="dayPicker"
+            [ngModel]="date()"
+            (ngModelChange)="setDate($event)"
+          />
+          <button
+            type="button"
+            class="open-picker"
+            aria-label="اختيار التاريخ من التقويم"
+            (click)="dayPicker.open()"
+          ></button>
+          <mat-datepicker #dayPicker />
+        </div>
+        <button
+          mat-icon-button
+          type="button"
+          [attr.aria-label]="view() === 'week' ? 'الأسبوع التالي' : 'اليوم التالي'"
+          (click)="shift(1)"
+        >
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <button mat-button type="button" [disabled]="isToday()" (click)="goToday()">اليوم</button>
+      </div>
+
+      @if (seesAll()) {
+        <button
+          mat-stroked-button
+          type="button"
+          class="doctor-filter"
+          [matMenuTriggerFor]="doctorMenu"
+          aria-label="تصفية حسب الطبيب"
+        >
+          <mat-icon>medical_services</mat-icon>
+          <span class="doctor-label">{{ doctorFilterLabel() }}</span>
+          <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
+        </button>
+        <mat-menu #doctorMenu="matMenu" class="doctor-menu">
+          <button mat-menu-item type="button" (click)="setDoctor(null)">
+            <mat-icon>{{ doctorFilter() === null ? 'check' : '' }}</mat-icon>
+            <span>كل الأطباء</span>
+          </button>
+          @for (doctor of doctors(); track doctor.id) {
+            <button mat-menu-item type="button" (click)="setDoctor(doctor.id)">
+              <mat-icon>{{ doctorFilter() === doctor.id ? 'check' : '' }}</mat-icon>
+              <span>د. {{ doctor.fullName }}</span>
+            </button>
+          }
+        </mat-menu>
+      }
+
+      <span class="spacer"></span>
+
+      <mat-button-toggle-group
+        [value]="view()"
+        (change)="setView($event.value)"
+        aria-label="طريقة العرض"
+        hideSingleSelectionIndicator
+      >
+        <mat-button-toggle value="day">يومي</mat-button-toggle>
+        <mat-button-toggle value="week">أسبوعي</mat-button-toggle>
+      </mat-button-toggle-group>
+
+      @if (canManage()) {
+        <button mat-flat-button type="button" (click)="openBooking()">
+          <mat-icon>add</mat-icon>
+          <span>حجز موعد</span>
+        </button>
+      }
+    </div>
+
+    <div class="key-row">
+      <ul class="legend" aria-label="ألوان الحالات">
+        <li data-status="Scheduled">{{ statusLabels.Scheduled }}</li>
+        <li data-status="CheckedIn">{{ statusLabels.CheckedIn }}</li>
+        <li data-status="InProgress">{{ statusLabels.InProgress }}</li>
+        <li data-status="Completed">{{ statusLabels.Completed }}</li>
+      </ul>
+      @if (waiting() > 0) {
+        <p class="waiting" role="status">
+          <mat-icon>hourglass_top</mat-icon>
+          ينتظر في العيادة
+          @for (count of [waiting()]; track count) {
+            <strong class="num tick">{{ count }}</strong>
+          }
+          {{ waiting() === 1 ? 'مريض' : 'مرضى' }}
+        </p>
+      }
+    </div>
+
+    @if (refreshing()) {
+      <div class="progress-line">
+        <mat-progress-bar mode="indeterminate" aria-label="جاري تحديث المواعيد"></mat-progress-bar>
+      </div>
+    }
+
+    @if (loading() && !loaded()) {
+      <mat-progress-bar mode="indeterminate" aria-label="جاري تحميل المواعيد"></mat-progress-bar>
+      <div class="skeleton-list" aria-hidden="true">
+        @for (row of [1, 2, 3, 4, 5]; track row) {
+          <div class="skeleton-row"></div>
+        }
+      </div>
+    } @else if (error()) {
+      <div class="state-box error-box" role="alert">
+        <mat-icon>error_outline</mat-icon>
+        <p>{{ error() }}</p>
+        <button mat-stroked-button type="button" (click)="load()">إعادة المحاولة</button>
+      </div>
+    } @else {
+      <div
+        class="refreshable"
+        [class.refreshing]="refreshing()"
+        [attr.aria-busy]="refreshing()"
+        [attr.inert]="refreshing() ? '' : null"
+      >
+        @if (view() === 'day') {
+          @if (isEmpty() && !canManage()) {
+            <div class="state-box">
+              <mat-icon>event_available</mat-icon>
+              <p>لا توجد مواعيد في هذا اليوم.</p>
+            </div>
+          } @else {
+            <div class="grid-scroll">
+              <div class="day-grid" [style.grid-template-columns]="gridColumns()">
+                <span class="corner"></span>
+                @for (doctor of columns(); track doctor.id; let i = $index) {
+                  <h2 class="doctor-head" [style.grid-column]="i + 2">د. {{ doctor.fullName }}</h2>
+                }
+
+                @for (slot of slots; track slot) {
+                  @if (slot % 2 === 0) {
+                    <span class="time num" [style.grid-row]="slot + 2" [style.grid-column]="1">{{
+                      slotLabel(slot)
+                    }}</span>
+                  }
+                  @for (doctor of columns(); track doctor.id; let i = $index) {
+                    @if (canManage()) {
+                      <button
+                        type="button"
+                        class="slot"
+                        [style.grid-row]="slot + 2"
+                        [style.grid-column]="i + 2"
+                        [attr.aria-label]="
+                          'حجز موعد الساعة ' + slotLabel(slot) + ' مع د. ' + doctor.fullName
+                        "
+                        (click)="openBooking(doctor.id, slotLabel(slot))"
+                      ></button>
+                    } @else {
+                      <span
+                        class="slot"
+                        [style.grid-row]="slot + 2"
+                        [style.grid-column]="i + 2"
+                      ></span>
+                    }
+                  }
+                }
+
+                @for (doctor of columns(); track doctor.id; let i = $index) {
+                  @for (appt of forDoctor(doctor); track appt.id) {
+                    <button
+                      type="button"
+                      class="appt"
+                      [class.changed]="appt.id === highlightId()"
+                      [animate.enter]="appt.id === highlightId() ? 'appt-in' : ''"
+                      (animate.leave)="leave($event, appt.id)"
+                      (animationend)="onAnimationEnd($event, appt.id)"
+                      [attr.data-status]="appt.status"
+                      [style.grid-column]="i + 2"
+                      [style.grid-row]="rowStart(appt) + ' / span ' + rowSpan(appt)"
+                      [attr.aria-label]="
+                        appt.patientName + '، ' + appt.startTime + '، ' + statusLabels[appt.status]
+                      "
+                      (click)="openDetails(appt)"
+                    >
+                      <b>{{ appt.patientName }}</b>
+                      @if (appt.note) {
+                        <span>{{ appt.note }}</span>
+                      }
+                    </button>
+                  }
+                }
+              </div>
+            </div>
+            @if (isEmpty()) {
+              <p class="empty-hint">
+                لا توجد مواعيد في هذا اليوم. اضغط على خانة فارغة أو «حجز موعد» لإضافة موعد.
+              </p>
+            }
+          }
+        } @else {
+          <div class="week">
+            @for (day of days(); track day) {
+              <section class="week-day" [class.today]="day === date()">
+                <button type="button" class="week-head" (click)="openDay(day)">
+                  <span>{{ dayName(day) }}</span>
+                  <span class="num">{{ day.slice(5) }}</span>
+                </button>
+                @for (appt of forDay(day); track appt.id) {
+                  <button
+                    type="button"
+                    class="ap"
+                    [class.changed]="appt.id === highlightId()"
+                    (animationend)="onAnimationEnd($event, appt.id)"
+                    [attr.data-status]="appt.status"
+                    (click)="openDetails(appt)"
+                  >
+                    <span class="num">{{ appt.startTime }}</span>
+                    <b>{{ appt.patientName }}</b>
+                    <span class="doc">د. {{ appt.doctorName }}</span>
+                  </button>
+                } @empty {
+                  <p class="muted">لا مواعيد</p>
+                }
+              </section>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>

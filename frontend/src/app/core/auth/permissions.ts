@@ -19,6 +19,7 @@ export const CAPABILITY_ROLES = {
   'medical_history.manage': ALL,
 
   'appointments.view': ALL,
+  'appointments.view_all': ADMIN_AND_RECEPTION, // a doctor sees only their own appointments
   'appointments.manage': ADMIN_AND_RECEPTION, // book, edit, cancel, change status
   'appointments.start_exam': ALL,
 

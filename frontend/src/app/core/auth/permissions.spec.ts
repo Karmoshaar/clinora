@@ -19,6 +19,7 @@ const SRS_MATRIX: Record<Capability, [boolean, boolean, boolean]> = {
   'patients.manage': [true, true, false],
   'medical_history.manage': [true, true, true],
   'appointments.view': [true, true, true],
+  'appointments.view_all': [true, true, false],
   'appointments.manage': [true, true, false],
   'appointments.start_exam': [true, true, true],
   'visits.view': [true, true, true],
