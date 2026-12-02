@@ -75,10 +75,7 @@ export class PatientsList {
   private readonly destroyRef = inject(DestroyRef);
   private readonly refresh = new Subject<void>();
 
-  readonly canManage = computed(() => {
-    const role = this.auth.role();
-    return role === 'Admin' || role === 'Receptionist';
-  });
+  readonly canManage = computed(() => this.auth.can('patients.manage'));
   readonly displayedColumns = computed(() =>
     this.canManage()
       ? ['fullName', 'phone', 'age', 'conditions', 'lastVisitDate', 'actions']

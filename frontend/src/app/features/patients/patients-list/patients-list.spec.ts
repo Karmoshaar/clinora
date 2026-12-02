@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 
-import { AuthService, Role } from '@core/auth';
+import { AuthService, Capability, Role, hasCapability } from '@core/auth';
 import { LookupsApi, MedicalCondition } from '@core/lookups';
 import { PatientsApi } from '../patients-api';
 import { PatientsPage } from '../patients.models';
@@ -43,6 +43,7 @@ function setup(role: Role, apiOverrides: Partial<PatientsApi> = {}) {
 
   const authStub = {
     role: () => role,
+    can: (capability: Capability) => hasCapability(role, capability),
   };
 
   TestBed.configureTestingModule({

@@ -1,8 +1,9 @@
 import { Routes } from '@angular/router';
+import { capabilityGuard } from '@core/auth';
 import { nav, shellRoutes } from '@shell';
 
 // The app only wires features together. Each feature owns its own routes file.
-// A top-level route with nav(...) data shows up in the sidebar for the roles it allows.
+// A top-level route with nav(...) data shows up in the sidebar for the roles its capability allows.
 export const routes: Routes = [
   {
     path: 'login',
@@ -11,13 +12,15 @@ export const routes: Routes = [
   ...shellRoutes([
     {
       path: 'dashboard',
-      data: nav('الرئيسية', 'home'),
+      data: nav('الرئيسية', 'home', 'dashboard.view'),
+      canActivate: [capabilityGuard('dashboard.view')],
       loadChildren: () =>
         import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
     },
     {
       path: 'patients',
-      data: nav('المرضى', 'people'),
+      data: nav('المرضى', 'people', 'patients.view'),
+      canActivate: [capabilityGuard('patients.view')],
       loadChildren: () =>
         import('./features/patients/patients.routes').then((m) => m.PATIENTS_ROUTES),
     },
