@@ -31,6 +31,12 @@ export const routes: Routes = [
       loadChildren: () =>
         import('./features/patients/patients.routes').then((m) => m.PATIENTS_ROUTES),
     },
+    {
+      path: 'visits',
+      data: nav('الزيارة', 'medical_services', 'visits.view'),
+      canActivate: [capabilityGuard('visits.view')],
+      loadChildren: () => import('./features/visits/visits.routes').then((m) => m.VISITS_ROUTES),
+    },
     { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   ]),
   { path: '**', redirectTo: 'dashboard' },

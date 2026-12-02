@@ -1,0 +1,204 @@
+<a class="back" routerLink="/appointments">
+  <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+  <span>المواعيد</span>
+</a>
+
+@if (loading() && !context()) {
+  <div class="skeleton" role="status" aria-label="جاري تحميل الزيارة"></div>
+} @else if (error()) {
+  <div class="state" role="alert">
+    <mat-icon>error_outline</mat-icon>
+    <p>{{ error() }}</p>
+    <button mat-stroked-button type="button" (click)="load()">إعادة المحاولة</button>
+  </div>
+} @else if (context(); as c) {
+  <header class="panel who">
+    <div>
+      <h2>{{ c.patientName }}</h2>
+      <p>
+        د. {{ c.doctorName }}، <span class="num">{{ c.date }}</span> الساعة
+        <span class="num">{{ c.startTime }}</span>
+      </p>
+    </div>
+    @if (chronic().length) {
+      <ul class="chips" aria-label="أمراض مزمنة">
+        @for (alert of chronic(); track alert.name) {
+          <li>{{ alert.name }}</li>
+        }
+      </ul>
+    }
+  </header>
+
+  <!-- Allergies come before any treatment choice, so they are the loudest thing here. -->
+  @if (allergies().length) {
+    <p class="allergy" role="alert">
+      <mat-icon aria-hidden="true">warning</mat-icon>
+      <strong>حساسية:</strong>
+      @for (alert of allergies(); track alert.name) {
+        <span>{{ alert.name }}</span>
+      }
+    </p>
+  }
+
+  @if (visit(); as v) {
+    <p class="note saved">
+      زيارة موثقة، الفاتورة <span class="num">{{ v.invoiceCode }}</span> بقيمة
+      <span class="num">${{ v.total }}</span>
+    </p>
+  } @else if (!c.canRecord) {
+    <p class="note">لا تُوثَّق زيارة قبل تسجيل حضور المريض.</p>
+  } @else if (!c.isOwnDoctor) {
+    <p class="note">لم توثَّق الزيارة بعد. التوثيق للطبيب صاحب الموعد.</p>
+  }
+
+  <div class="grid">
+    <section class="panel">
+      <h2>مخطط الأسنان</h2>
+      @if (recording()) {
+        <p class="hint">اختر السن، ثم أضف علاجه. بلا اختيار يكون الإجراء عاماً.</p>
+      }
+      <app-tooth-chart [procedures]="chartProcedures()" [(selected)]="tooth" />
+    </section>
+
+    <div class="stack">
+      @if (recording() || editingNotes()) {
+        <form class="panel" [formGroup]="notesForm" novalidate>
+          <h2>التشخيص</h2>
+          <mat-form-field appearance="outline">
+            <mat-label>التشخيص الرئيسي</mat-label>
+            <textarea matInput rows="2" formControlName="diagnosis" required></textarea>
+            <mat-error>اكتب التشخيص، بما لا يزيد على 500 حرف.</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>ملاحظات وخطة المتابعة (اختياري)</mat-label>
+            <textarea matInput rows="3" formControlName="notes"></textarea>
+            <mat-error>الملاحظات لا تزيد على 1000 حرف.</mat-error>
+          </mat-form-field>
+          @if (visit(); as v) {
+            <div class="row">
+              <button mat-flat-button type="button" [disabled]="saving()" (click)="saveNotes(v)">
+                حفظ التعديلات
+              </button>
+              <button mat-button type="button" (click)="cancelEditingNotes()">إلغاء</button>
+            </div>
+          }
+        </form>
+      } @else if (visit(); as v) {
+        <section class="panel">
+          <h2>التشخيص</h2>
+          <p class="text">{{ v.diagnosis }}</p>
+          @if (v.notes) {
+            <p class="text muted">{{ v.notes }}</p>
+          }
+          @if (c.isOwnDoctor) {
+            <button mat-stroked-button type="button" (click)="startEditingNotes(v)">
+              تعديل التشخيص والملاحظات
+            </button>
+          }
+        </section>
+      }
+
+      @if (recording()) {
+        <form
+          class="panel"
+          [formGroup]="itemForm"
+          #itemView="ngForm"
+          (ngSubmit)="addItem(itemView)"
+          novalidate
+        >
+          <h2>إضافة علاج</h2>
+          <p class="target">
+            @if (tooth(); as number) {
+              على السن <strong class="num">{{ number }}</strong>
+              <button mat-button type="button" (click)="tooth.set(null)">اجعله إجراءً عاماً</button>
+            } @else {
+              إجراء عام (بلا سن)
+            }
+          </p>
+          <mat-form-field appearance="outline" class="wide">
+            <mat-label>الخدمة</mat-label>
+            <mat-select formControlName="serviceId" required>
+              @for (service of services(); track service.id) {
+                <mat-option [value]="service.id">{{ service.name }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>اختر الخدمة.</mat-error>
+          </mat-form-field>
+          <div class="pair">
+            <mat-form-field appearance="outline">
+              <mat-label>الكمية</mat-label>
+              <input matInput type="number" min="1" step="1" formControlName="quantity" />
+              <mat-error>عدد صحيح من 1.</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>سعر الوحدة ($)</mat-label>
+              <input matInput type="number" min="0" formControlName="unitPrice" />
+              <mat-error>السعر صفر أو أكثر.</mat-error>
+            </mat-form-field>
+          </div>
+          <button mat-stroked-button type="submit">
+            <mat-icon>add</mat-icon>
+            <span>إضافة إلى الزيارة</span>
+          </button>
+        </form>
+      }
+
+      @if (recording() || visit()) {
+        <section class="panel">
+          <h2>بنود الزيارة</h2>
+          <ul class="lines">
+            @for (item of shownItems(); track $index) {
+              <li>
+                <span class="what">
+                  <b>{{ item.serviceName }}</b>
+                  <span class="muted">
+                    @if (item.toothNumber) {
+                      السن <span class="num">{{ item.toothNumber }}</span>
+                    } @else {
+                      إجراء عام
+                    }
+                    ، الكمية <span class="num">{{ item.quantity }}</span>
+                  </span>
+                </span>
+                <span class="num">${{ item.quantity * item.unitPrice }}</span>
+                @if (recording()) {
+                  <button
+                    mat-icon-button
+                    type="button"
+                    [attr.aria-label]="'حذف ' + item.serviceName"
+                    (click)="removeItem($index)"
+                  >
+                    <mat-icon>close</mat-icon>
+                  </button>
+                }
+              </li>
+            } @empty {
+              <li class="muted">لم يُضف علاج بعد.</li>
+            }
+          </ul>
+          <dl class="totals">
+            <dt>رسوم الكشف</dt>
+            <dd class="num">${{ visit()?.consultationFee ?? c.consultationFee }}</dd>
+            <dt class="grand">{{ visit() ? 'إجمالي الفاتورة' : 'الإجمالي التقديري' }}</dt>
+            <dd class="grand num">${{ visit()?.total ?? estimate() }}</dd>
+          </dl>
+
+          @if (submitError()) {
+            <p class="submit-error" role="alert">{{ submitError() }}</p>
+          }
+          @if (recording()) {
+            <button
+              mat-flat-button
+              type="button"
+              class="save"
+              [disabled]="saving()"
+              (click)="save()"
+            >
+              {{ saving() ? 'جاري الحفظ...' : 'حفظ الزيارة' }}
+            </button>
+          }
+        </section>
+      }
+    </div>
+  </div>
+}

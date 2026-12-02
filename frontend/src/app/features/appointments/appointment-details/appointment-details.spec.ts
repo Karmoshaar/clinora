@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
 import { AuthService, Capability, Role, hasCapability } from '@core/auth';
@@ -29,6 +30,7 @@ function setup(role: Role, status: AppointmentStatus) {
   const success = vi.fn();
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
       { provide: AppointmentsApi, useValue: { changeStatus } },
       { provide: MAT_DIALOG_DATA, useValue: { appointment: appointment(status) } },
       { provide: MatDialogRef, useValue: { close } },
