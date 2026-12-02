@@ -106,9 +106,7 @@
   </mat-dialog-content>
 
   <mat-dialog-actions align="end">
-    <button mat-button type="button" [mat-dialog-close]="undefined" [disabled]="saving()">
-      إلغاء
-    </button>
+    <button mat-button type="button" (click)="requestClose()" [disabled]="saving()">إلغاء</button>
     <button mat-flat-button type="submit" [disabled]="saving()">
       @if (saving()) {
         <mat-spinner diameter="18"></mat-spinner>

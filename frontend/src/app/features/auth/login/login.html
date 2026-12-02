@@ -40,29 +40,7 @@
         }
       </mat-form-field>
 
-      <mat-form-field appearance="outline">
-        <mat-label>كلمة المرور</mat-label>
-        <input
-          matInput
-          formControlName="password"
-          dir="ltr"
-          autocomplete="current-password"
-          [type]="showPassword() ? 'text' : 'password'"
-        />
-        <button
-          mat-icon-button
-          matSuffix
-          type="button"
-          (click)="showPassword.set(!showPassword())"
-          [attr.aria-label]="showPassword() ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'"
-          [attr.aria-pressed]="showPassword()"
-        >
-          <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
-        </button>
-        @if (form.controls.password.hasError('required')) {
-          <mat-error>أدخل كلمة المرور.</mat-error>
-        }
-      </mat-form-field>
+      <app-password-field [control]="form.controls.password" />
 
       <button mat-flat-button type="submit" class="submit" [disabled]="loading()">
         {{ loading() ? 'جارٍ الدخول…' : 'دخول' }}

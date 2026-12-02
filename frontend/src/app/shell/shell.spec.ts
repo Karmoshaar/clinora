@@ -4,7 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { firstValueFrom, of } from 'rxjs';
 
-import { AuthApi, AuthService, Role } from '@features/auth';
+import { AuthApi, AuthService, Role } from '@core/auth';
 import { nav } from './nav';
 import { Shell } from './shell';
 

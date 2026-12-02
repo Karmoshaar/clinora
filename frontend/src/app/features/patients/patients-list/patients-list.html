@@ -1,9 +1,6 @@
 <section class="patients-page">
   <header class="page-head">
-    <div>
-      <h1>المرضى</h1>
-      <p class="subtitle">إدارة ملفات المرضى والبحث السريع والتنبيهات الطبية</p>
-    </div>
+    <p class="subtitle">إدارة ملفات المرضى والبحث السريع والتنبيهات الطبية</p>
     @if (canManage()) {
       <button mat-flat-button type="button" (click)="openAdd()">
         <mat-icon>person_add</mat-icon>
@@ -84,7 +81,9 @@
 
           <ng-container matColumnDef="age">
             <th mat-header-cell *matHeaderCellDef>العمر</th>
-            <td mat-cell *matCellDef="let patient">{{ formatAge(patient.birthDate) }}</td>
+            <td mat-cell *matCellDef="let patient" class="age-cell">
+              {{ formatAge(patient.birthDate) }}
+            </td>
           </ng-container>
 
           <ng-container matColumnDef="conditions">

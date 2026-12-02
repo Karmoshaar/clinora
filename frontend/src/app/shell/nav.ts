@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { Role } from '@features/auth';
+import { Role } from '@core/auth';
 
 /** Menu entry a feature declares on its top-level route: data: nav('الرئيسية', 'home'). */
 export interface NavData {

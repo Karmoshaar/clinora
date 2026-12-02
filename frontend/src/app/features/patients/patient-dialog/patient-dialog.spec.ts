@@ -1,10 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { of, Subject, throwError } from 'rxjs';
+import { EMPTY, of, Subject, throwError } from 'rxjs';
 
+import { MedicalCondition } from '@core/lookups';
+import { UnsavedWorkService } from '@core/unsaved-work';
 import { PatientsApi } from '../patients-api';
-import { MedicalCondition, Patient } from '../patients.models';
+import { Patient } from '../patients.models';
 import { PatientDialog, PatientDialogData, todayIsoDate } from './patient-dialog';
 
 const CONDITIONS: MedicalCondition[] = [
@@ -15,21 +17,30 @@ const CONDITIONS: MedicalCondition[] = [
 function setup(
   data: PatientDialogData = { conditions: CONDITIONS },
   apiOverrides: Partial<PatientsApi> = {},
+  confirmResult = true,
 ) {
   const api: PatientsApi = {
     list: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
-    medicalConditions: vi.fn(),
     ...apiOverrides,
   };
-  const dialogRef = { close: vi.fn() };
+  const dialogRef = {
+    close: vi.fn(),
+    disableClose: false,
+    backdropClick: () => EMPTY,
+    keydownEvents: () => EMPTY,
+  };
+  const unsaved = {
+    confirmIfDirty: vi.fn().mockReturnValue(of(confirmResult)),
+  };
 
   TestBed.configureTestingModule({
     providers: [
       { provide: PatientsApi, useValue: api },
       { provide: MatDialogRef, useValue: dialogRef },
       { provide: MAT_DIALOG_DATA, useValue: data },
+      { provide: UnsavedWorkService, useValue: unsaved },
     ],
   });
 
@@ -41,6 +52,7 @@ function setup(
     el: fixture.nativeElement as HTMLElement,
     api,
     dialogRef,
+    unsaved,
   };
 }
 
@@ -70,6 +82,17 @@ describe('PatientDialog', () => {
       address: '',
     });
     expect(component.form.valid).toBe(true);
+  });
+
+  it('normalizes Arabic-Indic digits in phone and nationalId to Latin digits', () => {
+    const { component } = setup();
+
+    component.form.controls.phone.setValue('٠٩٤٤١٢٣٤٥٦');
+    component.form.controls.nationalId.setValue('٠١٠١٠١٠٠٠٠١');
+
+    expect(component.form.controls.phone.value).toBe('0944123456');
+    expect(component.form.controls.phone.valid).toBe(true);
+    expect(component.form.controls.nationalId.value).toBe('01010100001');
   });
 
   it('groups conditions into allergy and chronic checkboxes', () => {
@@ -112,6 +135,16 @@ describe('PatientDialog', () => {
       'يوجد مريض مسجل برقم الهوية هذا بالفعل.',
     );
     expect(el.textContent).toContain('يوجد مريض مسجل برقم الهوية هذا بالفعل.');
+  });
+
+  it('asks UnsavedWorkService before closing when dirty', () => {
+    const { component, dialogRef, unsaved } = setup({ conditions: CONDITIONS }, {}, false);
+
+    component.form.controls.fullName.markAsDirty();
+    component.requestClose();
+
+    expect(unsaved.confirmIfDirty).toHaveBeenCalledWith(true);
+    expect(dialogRef.close).not.toHaveBeenCalled();
   });
 
   it('disables submit while sending and closes with saved patient on success', () => {

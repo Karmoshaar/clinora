@@ -1,14 +1,5 @@
 export type Gender = 'M' | 'F';
 
-export type ConditionType = 'Chronic' | 'Allergy';
-
-export interface MedicalCondition {
-  id: number;
-  type: ConditionType;
-  nameAr: string;
-  nameEn: string;
-}
-
 export interface Patient {
   id: number;
   fullName: string;
@@ -40,11 +31,4 @@ export interface PatientsQuery {
 export interface PatientsPage {
   items: Patient[];
   total: number;
-}
-
-export interface ProblemDetails {
-  title?: string;
-  detail?: string;
-  status?: number;
-  errors?: Record<string, string[]>;
 }

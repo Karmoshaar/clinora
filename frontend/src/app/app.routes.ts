@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { nav, shellRoutes } from '@features/shell';
+import { nav, shellRoutes } from '@shell';
 
 // The app only wires features together. Each feature owns its own routes file.
 // A top-level route with nav(...) data shows up in the sidebar for the roles it allows.

@@ -2,9 +2,10 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 
-import { AuthService, Role } from '@features/auth';
+import { AuthService, Role } from '@core/auth';
+import { LookupsApi, MedicalCondition } from '@core/lookups';
 import { PatientsApi } from '../patients-api';
-import { MedicalCondition, PatientsPage } from '../patients.models';
+import { PatientsPage } from '../patients.models';
 import { PatientsList } from './patients-list';
 
 const CONDITIONS: MedicalCondition[] = [
@@ -33,8 +34,11 @@ function setup(role: Role, apiOverrides: Partial<PatientsApi> = {}) {
     list: vi.fn().mockReturnValue(of(SAMPLE_PAGE)),
     create: vi.fn(),
     update: vi.fn(),
-    medicalConditions: vi.fn().mockReturnValue(of(CONDITIONS)),
     ...apiOverrides,
+  };
+
+  const lookupsApi: LookupsApi = {
+    medicalConditions: vi.fn().mockReturnValue(of(CONDITIONS)),
   };
 
   const authStub = {
@@ -44,6 +48,7 @@ function setup(role: Role, apiOverrides: Partial<PatientsApi> = {}) {
   TestBed.configureTestingModule({
     providers: [
       { provide: PatientsApi, useValue: api },
+      { provide: LookupsApi, useValue: lookupsApi },
       { provide: AuthService, useValue: authStub },
     ],
   });

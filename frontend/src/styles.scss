@@ -83,6 +83,11 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 
+input[type='search']::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 /* Route transition: the dark login panel becomes the sidebar, the logo travels with it. */
 ::view-transition-group(panel),
 ::view-transition-group(brand) {

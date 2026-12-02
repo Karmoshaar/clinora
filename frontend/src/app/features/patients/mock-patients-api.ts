@@ -3,26 +3,9 @@ import { Injectable } from '@angular/core';
 import { Observable, of, switchMap, throwError, timer } from 'rxjs';
 
 import { PatientsApi } from './patients-api';
-import {
-  MedicalCondition,
-  Patient,
-  PatientsPage,
-  PatientsQuery,
-  PatientUpsertRequest,
-} from './patients.models';
+import { Patient, PatientsPage, PatientsQuery, PatientUpsertRequest } from './patients.models';
 
 const MOCK_DELAY_MS = 400;
-
-export const MOCK_MEDICAL_CONDITIONS: MedicalCondition[] = [
-  { id: 1, type: 'Allergy', nameAr: 'حساسية البنسلين', nameEn: 'Penicillin Allergy' },
-  { id: 2, type: 'Allergy', nameAr: 'حساسية اللاتكس', nameEn: 'Latex Allergy' },
-  { id: 3, type: 'Allergy', nameAr: 'حساسية المخدر الموضعي', nameEn: 'Local Anesthetic Allergy' },
-  { id: 4, type: 'Allergy', nameAr: 'حساسية الأسبرين', nameEn: 'Aspirin Allergy' },
-  { id: 5, type: 'Chronic', nameAr: 'داء السكري', nameEn: 'Diabetes' },
-  { id: 6, type: 'Chronic', nameAr: 'ارتفاع ضغط الدم', nameEn: 'Hypertension' },
-  { id: 7, type: 'Chronic', nameAr: 'أمراض القلب', nameEn: 'Heart Disease' },
-  { id: 8, type: 'Chronic', nameAr: 'الربو', nameEn: 'Asthma' },
-];
 
 /** Fictional sample patients for the in-browser mock (environment.useMock). */
 const INITIAL_PATIENTS: Patient[] = [
@@ -388,12 +371,6 @@ export class MockPatientsApi extends PatientsApi {
         this.patients[index] = updated;
         return of({ ...updated, conditions: [...updated.conditions] });
       }),
-    );
-  }
-
-  medicalConditions(): Observable<MedicalCondition[]> {
-    return timer(MOCK_DELAY_MS).pipe(
-      switchMap(() => of(MOCK_MEDICAL_CONDITIONS.map((c) => ({ ...c })))),
     );
   }
 }

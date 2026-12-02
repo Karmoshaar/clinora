@@ -1,6 +1,7 @@
-// Public API of the auth feature. Other features import ONLY from '@features/auth'.
+// Public API of core/auth. Other code imports ONLY from '@core/auth'.
 export { AuthApi, HttpAuthApi } from './auth-api';
-export { MockAuthApi } from './mock-auth-api';
+export { DEMO_ACCOUNTS, MockAuthApi } from './mock-auth-api';
+export type { DemoAccount } from './mock-auth-api';
 export { authGuard, roleGuard } from './auth.guards';
 export { AuthService } from './auth.service';
 export { ROLE_LABELS } from './auth.models';
