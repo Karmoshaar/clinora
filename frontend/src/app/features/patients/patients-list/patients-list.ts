@@ -10,9 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorIntl, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
@@ -54,9 +52,7 @@ export function calculateAgeYears(birthDateIso: string, today = new Date()): num
   imports: [
     ReactiveFormsModule,
     MatButtonModule,
-    MatFormFieldModule,
     MatIconModule,
-    MatInputModule,
     MatPaginatorModule,
     MatProgressBarModule,
     MatTableModule,
@@ -78,8 +74,8 @@ export class PatientsList {
   readonly canManage = computed(() => this.auth.can('patients.manage'));
   readonly displayedColumns = computed(() =>
     this.canManage()
-      ? ['fullName', 'phone', 'age', 'conditions', 'lastVisitDate', 'actions']
-      : ['fullName', 'phone', 'age', 'conditions', 'lastVisitDate'],
+      ? ['fullName', 'phone', 'conditions', 'lastVisitDate', 'actions']
+      : ['fullName', 'phone', 'conditions', 'lastVisitDate'],
   );
 
   readonly searchControl = new FormControl('', { nonNullable: true });
@@ -171,6 +167,23 @@ export class PatientsList {
     const years = calculateAgeYears(birthDate);
     if (years === null) return '—';
     return years === 0 ? 'أقل من سنة' : `${years} سنة`;
+  }
+
+  /** First letters of the first two names, for the avatar circle. */
+  initials(fullName: string): string {
+    return fullName
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((word) => word[0])
+      .join('');
+  }
+
+  moreNames(conditions: MedicalCondition[]): string {
+    return conditions
+      .slice(2)
+      .map((c) => c.nameAr)
+      .join('، ');
   }
 
   patientConditions(ids: number[]): MedicalCondition[] {

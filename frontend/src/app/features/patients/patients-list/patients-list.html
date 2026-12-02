@@ -1,37 +1,34 @@
 <section class="patients-page">
-  <header class="page-head">
-    <p class="subtitle">إدارة ملفات المرضى والبحث السريع والتنبيهات الطبية</p>
-    @if (canManage()) {
-      <button mat-flat-button type="button" (click)="openAdd()">
-        <mat-icon>person_add</mat-icon>
-        <span>إضافة مريض</span>
-      </button>
-    }
-  </header>
-
   <div class="panel">
-    <div class="toolbar">
-      <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
-        <mat-label>ابحث بالاسم أو الهاتف أو رقم الهوية</mat-label>
-        <mat-icon matPrefix>search</mat-icon>
-        <input matInput type="search" [formControl]="searchControl" />
+    <div class="bar">
+      <label class="search">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          type="search"
+          [formControl]="searchControl"
+          placeholder="ابحث بالاسم أو الهاتف أو رقم الهوية"
+          aria-label="بحث عن مريض"
+        />
         @if (searchControl.value) {
-          <button
-            mat-icon-button
-            matSuffix
-            type="button"
-            aria-label="مسح البحث"
-            (click)="clearSearch()"
-          >
+          <button type="button" class="clear" aria-label="مسح البحث" (click)="clearSearch()">
             <mat-icon>close</mat-icon>
           </button>
         }
-      </mat-form-field>
+      </label>
 
       @if (!loading() && !error()) {
         <span class="total-badge"
           >إجمالي النتائج: <strong class="num">{{ total() }}</strong></span
         >
+      }
+
+      <span class="spacer"></span>
+
+      @if (canManage()) {
+        <button mat-flat-button type="button" (click)="openAdd()">
+          <mat-icon>person_add</mat-icon>
+          <span>إضافة مريض</span>
+        </button>
       }
     </div>
 
@@ -68,31 +65,30 @@
       <div class="table-wrap">
         <table mat-table [dataSource]="patients()" class="patients-table">
           <ng-container matColumnDef="fullName">
-            <th mat-header-cell *matHeaderCellDef>الاسم</th>
-            <td mat-cell *matCellDef="let patient" class="name-cell">{{ patient.fullName }}</td>
+            <th mat-header-cell *matHeaderCellDef>المريض</th>
+            <td mat-cell *matCellDef="let patient" class="name-cell">
+              <span class="avatar" aria-hidden="true">{{ initials(patient.fullName) }}</span>
+              <span class="person">
+                <b>{{ patient.fullName }}</b>
+                <span class="sub">{{ formatAge(patient.birthDate) }}</span>
+              </span>
+            </td>
           </ng-container>
 
           <ng-container matColumnDef="phone">
             <th mat-header-cell *matHeaderCellDef>الهاتف</th>
-            <td mat-cell *matCellDef="let patient">
+            <td mat-cell *matCellDef="let patient" data-label="الهاتف">
               <span class="num">{{ patient.phone }}</span>
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="age">
-            <th mat-header-cell *matHeaderCellDef>العمر</th>
-            <td mat-cell *matCellDef="let patient" class="age-cell">
-              {{ formatAge(patient.birthDate) }}
             </td>
           </ng-container>
 
           <ng-container matColumnDef="conditions">
             <th mat-header-cell *matHeaderCellDef>تنبيه طبي</th>
-            <td mat-cell *matCellDef="let patient">
+            <td mat-cell *matCellDef="let patient" data-label="تنبيه طبي">
               @let conds = patientConditions(patient.conditions);
               @if (conds.length) {
                 <div class="chips">
-                  @for (cond of conds; track cond.id) {
+                  @for (cond of conds.slice(0, 2); track cond.id) {
                     <span
                       class="chip"
                       [class.allergy]="cond.type === 'Allergy'"
@@ -100,6 +96,11 @@
                     >
                       {{ cond.nameAr }}
                     </span>
+                  }
+                  @if (conds.length > 2) {
+                    <span class="chip more" [attr.title]="moreNames(conds)"
+                      >+<span class="num">{{ conds.length - 2 }}</span></span
+                    >
                   }
                 </div>
               } @else {
@@ -110,7 +111,7 @@
 
           <ng-container matColumnDef="lastVisitDate">
             <th mat-header-cell *matHeaderCellDef>آخر زيارة</th>
-            <td mat-cell *matCellDef="let patient">
+            <td mat-cell *matCellDef="let patient" data-label="آخر زيارة">
               @if (patient.lastVisitDate) {
                 <span class="num">{{ patient.lastVisitDate }}</span>
               } @else {
