@@ -32,8 +32,16 @@
     }
   </ul>
 
-  @if (appointment.status === 'InProgress') {
-    <p class="hint">الكشف جارٍ الآن. يوثّق الطبيب الزيارة من شاشة الزيارة.</p>
+  @if (hasVisit()) {
+    <a
+      mat-stroked-button
+      class="visit-link"
+      [routerLink]="['/visits', appointment.id]"
+      mat-dialog-close
+    >
+      <mat-icon>description</mat-icon>
+      <span>{{ appointment.status === 'Completed' ? 'عرض الزيارة' : 'فتح الزيارة' }}</span>
+    </a>
   }
 
   @if (error()) {

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { RouterLink } from '@angular/router';
 
 import { AuthService } from '@core/auth';
 import { ResultHandler } from '@core/http';
@@ -73,7 +74,7 @@ export function formatDayLabel(iso: string): string {
 
 @Component({
   selector: 'app-appointment-details',
-  imports: [MatDialogModule, MatButtonModule, MatIconModule],
+  imports: [MatDialogModule, MatButtonModule, MatIconModule, RouterLink],
   templateUrl: './appointment-details.html',
   styleUrl: './appointment-details.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -102,6 +103,12 @@ export class AppointmentDetails {
   /** The one expected next step: it gets the full width. The rest cannot be undone. */
   readonly primary = computed(() => this.actions().find((a) => !a.warning) ?? null);
   readonly secondary = computed(() => this.actions().filter((a) => a.warning));
+  /** A visit exists from check-in on. Everyone with access may open it. */
+  readonly hasVisit = computed(
+    () =>
+      ['CheckedIn', 'InProgress', 'Completed'].includes(this.appointment.status) &&
+      this.auth.can('visits.view'),
+  );
   readonly canEdit = computed(
     () => this.appointment.status === 'Scheduled' && this.auth.can('appointments.manage'),
   );

@@ -1,0 +1,285 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  FormGroupDirective,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { EMPTY, Subject, catchError, forkJoin, switchMap } from 'rxjs';
+
+import { ResultHandler } from '@core/http';
+import { ConfirmDialog, ConfirmDialogData, HasUnsavedWork } from '@core/unsaved-work';
+import { ToothChart, ToothProcedure } from '@shared/ui/tooth-chart/tooth-chart';
+import { VisitsApi } from './visits-api';
+import { ServiceItem, Visit, VisitContext, VisitItem } from './visits.models';
+
+@Component({
+  selector: 'app-visit-workspace',
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatSelectModule,
+    ToothChart,
+  ],
+  templateUrl: './visit-workspace.html',
+  styleUrl: './visit-workspace.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
+})
+export class VisitWorkspace implements HasUnsavedWork {
+  private readonly api = inject(VisitsApi);
+  private readonly results = inject(ResultHandler);
+  private readonly dialog = inject(MatDialog);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly appointmentId = Number(
+    inject(ActivatedRoute).snapshot.paramMap.get('appointmentId'),
+  );
+  private readonly refresh = new Subject<void>();
+
+  readonly context = signal<VisitContext | null>(null);
+  readonly services = signal<ServiceItem[]>([]);
+  readonly loading = signal(true);
+  readonly error = signal('');
+  readonly saving = signal(false);
+  readonly submitError = signal('');
+  readonly items = signal<VisitItem[]>([]);
+  readonly tooth = signal<number | null>(null);
+  /** The doctor is editing the notes of a saved visit. */
+  readonly editingNotes = signal(false);
+
+  readonly notesForm = this.fb.group({
+    diagnosis: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(500)]],
+    notes: ['', [Validators.maxLength(1000)]],
+  });
+  readonly itemForm = this.fb.group({
+    serviceId: [null as number | null, [Validators.required]],
+    quantity: [1, [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)]],
+    unitPrice: [0, [Validators.required, Validators.min(0)]],
+  });
+
+  readonly visit = computed(() => this.context()?.visit ?? null);
+  readonly recording = computed(() => {
+    const c = this.context();
+    return Boolean(c && !c.visit && c.canRecord && c.isOwnDoctor);
+  });
+  readonly shownItems = computed(() => this.visit()?.items ?? this.items());
+  readonly allergies = computed(
+    () => this.context()?.alerts.filter((a) => a.type === 'Allergy') ?? [],
+  );
+  readonly chronic = computed(
+    () => this.context()?.alerts.filter((a) => a.type === 'Chronic') ?? [],
+  );
+
+  /** Earlier treatments plus the lines being added now, so the chart shows both. */
+  readonly chartProcedures = computed<ToothProcedure[]>(() => {
+    const c = this.context();
+    if (!c) return [];
+    const pending = this.recording()
+      ? this.items()
+          .filter((i) => i.toothNumber !== null)
+          .map((i) => ({
+            tooth: i.toothNumber!,
+            service: `${i.serviceName} (في هذه الزيارة)`,
+            date: c.date,
+          }))
+      : [];
+    return [...c.history, ...pending];
+  });
+
+  /** A preview only: the invoice total is the server's. */
+  readonly estimate = computed(() =>
+    this.items().reduce(
+      (sum, i) => sum + i.quantity * i.unitPrice,
+      this.context()?.consultationFee ?? 0,
+    ),
+  );
+
+  constructor() {
+    this.itemForm.controls.serviceId.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((id) => {
+        const service = this.services().find((s) => s.id === id);
+        if (service) this.itemForm.controls.unitPrice.setValue(service.price);
+      });
+
+    this.refresh
+      .pipe(
+        switchMap(() => {
+          this.loading.set(true);
+          this.error.set('');
+          return forkJoin({
+            context: this.api.context(this.appointmentId),
+            services: this.api.services(),
+          }).pipe(
+            catchError((err: unknown) => {
+              this.loading.set(false);
+              this.error.set(
+                this.results.message(err, 'تعذر تحميل الزيارة. تحقق من الاتصال وأعد المحاولة.'),
+              );
+              return EMPTY;
+            }),
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(({ context, services }) => {
+        this.services.set(services);
+        this.context.set(context);
+        this.loading.set(false);
+      });
+    this.load();
+  }
+
+  load(): void {
+    this.refresh.next();
+  }
+
+  /** `formView` clears the "submitted" state, so the emptied form does not turn red. */
+  addItem(formView?: FormGroupDirective): void {
+    if (this.itemForm.invalid) {
+      this.itemForm.markAllAsTouched();
+      return;
+    }
+    const { serviceId, quantity, unitPrice } = this.itemForm.getRawValue();
+    const service = this.services().find((s) => s.id === serviceId)!;
+    this.items.update((items) => [
+      ...items,
+      {
+        serviceId: service.id,
+        serviceName: service.name,
+        toothNumber: this.tooth(),
+        quantity: Number(quantity),
+        unitPrice: Number(unitPrice),
+      },
+    ]);
+    const empty = { serviceId: null, quantity: 1, unitPrice: 0 };
+    if (formView) formView.resetForm(empty);
+    else this.itemForm.reset(empty);
+    this.tooth.set(null);
+  }
+
+  removeItem(index: number): void {
+    this.items.update((items) => items.filter((_, i) => i !== index));
+  }
+
+  save(): void {
+    if (this.saving()) return;
+    if (this.notesForm.invalid) {
+      this.notesForm.markAllAsTouched();
+      return;
+    }
+    this.dialog
+      .open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
+        width: '420px',
+        maxWidth: '92vw',
+        data: {
+          title: 'حفظ الزيارة؟',
+          message: this.items().length
+            ? 'سيكتمل الموعد وتُنشأ الفاتورة. لا تُعدَّل بنود العلاج بعدها.'
+            : 'لم تضف أي علاج: ستصدر الفاتورة برسوم الكشف فقط.',
+          confirmLabel: 'حفظ الزيارة',
+          cancelLabel: 'متابعة التوثيق',
+        },
+      })
+      .afterClosed()
+      .subscribe((confirmed) => {
+        if (confirmed) this.send();
+      });
+  }
+
+  startEditingNotes(visit: Visit): void {
+    this.notesForm.reset({ diagnosis: visit.diagnosis, notes: visit.notes ?? '' });
+    this.editingNotes.set(true);
+  }
+
+  cancelEditingNotes(): void {
+    this.editingNotes.set(false);
+    this.notesForm.reset();
+  }
+
+  saveNotes(visit: Visit): void {
+    if (this.saving()) return;
+    if (this.notesForm.invalid) {
+      this.notesForm.markAllAsTouched();
+      return;
+    }
+    this.saving.set(true);
+    this.submitError.set('');
+    this.api.updateNotes(visit.id, this.notesValue()).subscribe({
+      next: (updated) => {
+        this.saving.set(false);
+        this.cancelEditingNotes();
+        this.context.update((c) => c && { ...c, visit: updated });
+        this.results.success('تم حفظ التعديلات.');
+      },
+      error: (err: unknown) => this.fail(err),
+    });
+  }
+
+  hasUnsavedChanges(): boolean {
+    if (this.recording()) return this.notesForm.dirty || this.items().length > 0;
+    return this.editingNotes() && this.notesForm.dirty;
+  }
+
+  onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges()) event.preventDefault();
+  }
+
+  private notesValue() {
+    const { diagnosis, notes } = this.notesForm.getRawValue();
+    return { diagnosis: diagnosis.trim(), notes: notes.trim() || null };
+  }
+
+  private send(): void {
+    this.saving.set(true);
+    this.submitError.set('');
+    this.api
+      .create({
+        appointmentId: this.appointmentId,
+        ...this.notesValue(),
+        items: this.items().map(({ serviceId, toothNumber, quantity, unitPrice }) => ({
+          serviceId,
+          toothNumber,
+          quantity,
+          unitPrice,
+        })),
+      })
+      .subscribe({
+        next: () => {
+          this.saving.set(false);
+          this.items.set([]);
+          this.notesForm.reset();
+          this.tooth.set(null);
+          this.results.success('تم حفظ الزيارة.');
+          this.load();
+        },
+        error: (err: unknown) => this.fail(err),
+      });
+  }
+
+  private fail(err: unknown): void {
+    this.saving.set(false);
+    // Whatever was typed stays on screen, so nothing is lost on a failed save.
+    this.submitError.set(this.results.message(err, 'تعذر حفظ الزيارة. أعد المحاولة.'));
+  }
+}

@@ -62,14 +62,22 @@ export class Shell {
     ),
     { initialValue: this.router.url },
   );
-  readonly pageTitle = computed(
-    () => this.items().find((item) => this.url().startsWith(item.path))?.label ?? '',
-  );
+  readonly pageTitle = computed(() => {
+    const url = this.url();
+    return this.items().find((item) => url.startsWith(item.path))?.label ?? this.routeTitle();
+  });
 
   /** Position of the current page in the menu, -1 when the page has no entry. */
   readonly activeIndex = computed(() =>
     this.items().findIndex((item) => this.url().startsWith(item.path)),
   );
+
+  /** For screens without a menu entry: the route's own title, without the app name. */
+  private routeTitle(): string {
+    let snapshot = this.router.routerState.snapshot.root;
+    while (snapshot.firstChild) snapshot = snapshot.firstChild;
+    return snapshot.title?.split(' | ')[0] ?? '';
+  }
 
   logout(): void {
     this.auth.logout();
