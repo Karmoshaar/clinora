@@ -1,5 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  Injectable,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,7 +18,15 @@ import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorIntl, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
-import { EMPTY, Subject, catchError, debounceTime, distinctUntilChanged, map, switchMap } from 'rxjs';
+import {
+  EMPTY,
+  Subject,
+  catchError,
+  debounceTime,
+  distinctUntilChanged,
+  map,
+  switchMap,
+} from 'rxjs';
 
 import { AuthService } from '@features/auth';
 import { PatientDialog, PatientDialogData } from '../patient-dialog/patient-dialog';
@@ -112,7 +128,11 @@ export class PatientsList {
               catchError((err: HttpErrorResponse) => {
                 this.loading.set(false);
                 const body = err.error as ProblemDetails | undefined;
-                this.error.set(body?.detail || body?.title || 'تعذر تحميل قائمة المرضى. تحقق من الاتصال وأعد المحاولة.');
+                this.error.set(
+                  body?.detail ||
+                    body?.title ||
+                    'تعذر تحميل قائمة المرضى. تحقق من الاتصال وأعد المحاولة.',
+                );
                 return EMPTY;
               }),
             );
@@ -189,14 +209,17 @@ export class PatientsList {
   }
 
   private openDialog(patient?: Patient): void {
-    const ref = this.dialog.open<PatientDialog, PatientDialogData, Patient | undefined>(PatientDialog, {
-      width: '560px',
-      maxWidth: '95vw',
-      data: {
-        patient,
-        conditions: this.conditions(),
+    const ref = this.dialog.open<PatientDialog, PatientDialogData, Patient | undefined>(
+      PatientDialog,
+      {
+        width: '560px',
+        maxWidth: '95vw',
+        data: {
+          patient,
+          conditions: this.conditions(),
+        },
       },
-    });
+    );
 
     ref.afterClosed().subscribe((saved) => {
       if (saved) {

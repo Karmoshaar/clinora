@@ -105,7 +105,9 @@ describe('PatientsList', () => {
     expect(list).toHaveBeenCalledWith({ q: 'غير موجود', page: 1, size: 10 });
     expect(el.textContent).toContain('لا يوجد مريض بهذا الاسم أو الرقم.');
 
-    const clearBtn = Array.from(el.querySelectorAll('button')).find((b) => b.textContent?.includes('مسح البحث'))!;
+    const clearBtn = Array.from(el.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('مسح البحث'),
+    )!;
     clearBtn.click();
     fixture.detectChanges();
 
@@ -126,7 +128,10 @@ describe('PatientsList', () => {
 
   it('ignores a slow old response that arrives after a newer one', () => {
     const slow$ = new Subject<PatientsPage>();
-    const fresh: PatientsPage = { items: [{ ...SAMPLE_PAGE.items[0], id: 2, fullName: 'نور الهدى الشامي' }], total: 1 };
+    const fresh: PatientsPage = {
+      items: [{ ...SAMPLE_PAGE.items[0], id: 2, fullName: 'نور الهدى الشامي' }],
+      total: 1,
+    };
     const list = vi.fn().mockReturnValueOnce(slow$).mockReturnValueOnce(of(fresh));
 
     const { fixture, el } = setup('Admin', { list });

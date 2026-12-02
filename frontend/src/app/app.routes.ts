@@ -12,12 +12,14 @@ export const routes: Routes = [
     {
       path: 'dashboard',
       data: nav('الرئيسية', 'home'),
-      loadChildren: () => import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
+      loadChildren: () =>
+        import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
     },
     {
       path: 'patients',
       data: nav('المرضى', 'people'),
-      loadChildren: () => import('./features/patients/patients.routes').then((m) => m.PATIENTS_ROUTES),
+      loadChildren: () =>
+        import('./features/patients/patients.routes').then((m) => m.PATIENTS_ROUTES),
     },
     { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   ]),

@@ -4,7 +4,14 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSidenavModule } from '@angular/material/sidenav';
-import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  ActivatedRoute,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
 import { filter, map } from 'rxjs';
 
 import { AuthService, ROLE_LABELS } from '@features/auth';
@@ -13,7 +20,15 @@ import { navItems } from './nav';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatSidenavModule, MatButtonModule, MatIconModule, Logo],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    MatSidenavModule,
+    MatButtonModule,
+    MatIconModule,
+    Logo,
+  ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,7 +46,9 @@ export class Shell {
     { initialValue: false },
   );
 
-  readonly items = computed(() => navItems(this.route.routeConfig?.children ?? [], this.auth.role()));
+  readonly items = computed(() =>
+    navItems(this.route.routeConfig?.children ?? [], this.auth.role()),
+  );
   readonly fullName = this.auth.fullName;
   readonly roleLabel = computed(() => {
     const role = this.auth.role();
@@ -45,7 +62,9 @@ export class Shell {
     ),
     { initialValue: this.router.url },
   );
-  readonly pageTitle = computed(() => this.items().find((item) => this.url().startsWith(item.path))?.label ?? '');
+  readonly pageTitle = computed(
+    () => this.items().find((item) => this.url().startsWith(item.path))?.label ?? '',
+  );
 
   logout(): void {
     this.auth.logout();

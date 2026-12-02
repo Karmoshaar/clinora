@@ -19,19 +19,30 @@
         <mat-icon matPrefix>search</mat-icon>
         <input matInput type="search" [formControl]="searchControl" />
         @if (searchControl.value) {
-          <button mat-icon-button matSuffix type="button" aria-label="مسح البحث" (click)="clearSearch()">
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            aria-label="مسح البحث"
+            (click)="clearSearch()"
+          >
             <mat-icon>close</mat-icon>
           </button>
         }
       </mat-form-field>
 
       @if (!loading() && !error()) {
-        <span class="total-badge">إجمالي النتائج: <strong class="num">{{ total() }}</strong></span>
+        <span class="total-badge"
+          >إجمالي النتائج: <strong class="num">{{ total() }}</strong></span
+        >
       }
     </div>
 
     @if (loading()) {
-      <mat-progress-bar mode="indeterminate" aria-label="جاري تحميل قائمة المرضى"></mat-progress-bar>
+      <mat-progress-bar
+        mode="indeterminate"
+        aria-label="جاري تحميل قائمة المرضى"
+      ></mat-progress-bar>
       <div class="skeleton-list" aria-hidden="true">
         @for (row of [1, 2, 3, 4, 5]; track row) {
           <div class="skeleton-row"></div>
@@ -83,7 +94,11 @@
               @if (conds.length) {
                 <div class="chips">
                   @for (cond of conds; track cond.id) {
-                    <span class="chip" [class.allergy]="cond.type === 'Allergy'" [class.chronic]="cond.type === 'Chronic'">
+                    <span
+                      class="chip"
+                      [class.allergy]="cond.type === 'Allergy'"
+                      [class.chronic]="cond.type === 'Chronic'"
+                    >
                       {{ cond.nameAr }}
                     </span>
                   }

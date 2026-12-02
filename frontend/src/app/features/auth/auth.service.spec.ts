@@ -9,7 +9,9 @@ const response = { token: 'abc', role: 'Doctor' as const, fullName: 'رنا ال
 describe('AuthService', () => {
   beforeEach(() => {
     sessionStorage.clear();
-    TestBed.configureTestingModule({ providers: [{ provide: AuthApi, useValue: { login: () => of(response) } }] });
+    TestBed.configureTestingModule({
+      providers: [{ provide: AuthApi, useValue: { login: () => of(response) } }],
+    });
   });
 
   it('keeps the session after login and exposes the role', async () => {
