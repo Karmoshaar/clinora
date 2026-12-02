@@ -8,9 +8,10 @@ import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { environment } from '../../../../environments/environment';
-import { DEMO_ACCOUNTS, DemoAccount } from '../mock-auth-api';
-import { AuthService } from '../auth.service';
+import { DEMO_ACCOUNTS, DemoAccount } from '@core/auth';
+import { AuthService } from '@core/auth';
 import { Logo } from '@shared/logo/logo';
+import { PasswordField } from '@shared/ui/password-field/password-field';
 
 /** What the user reads for each server answer. 401 and 403 differ on purpose. */
 export function loginErrorMessage(status: number): string {
@@ -35,6 +36,7 @@ export function loginErrorMessage(status: number): string {
     MatButtonModule,
     MatIconModule,
     Logo,
+    PasswordField,
   ],
   templateUrl: './login.html',
   styleUrl: './login.scss',
@@ -51,7 +53,6 @@ export class Login {
   });
   readonly loading = signal(false);
   readonly error = signal('');
-  readonly showPassword = signal(false);
   readonly letters = 'CLINORA'.split('');
 
   /** Sample accounts are offered only while the mock is on. */

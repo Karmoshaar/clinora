@@ -14,7 +14,7 @@ import {
 } from '@angular/router';
 import { filter, map } from 'rxjs';
 
-import { AuthService, ROLE_LABELS } from '@features/auth';
+import { AuthService, ROLE_LABELS } from '@core/auth';
 import { Logo } from '@shared/logo/logo';
 import { navItems } from './nav';
 

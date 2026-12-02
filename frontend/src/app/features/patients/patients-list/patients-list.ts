@@ -1,9 +1,7 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  Injectable,
   computed,
   inject,
   signal,
@@ -28,28 +26,13 @@ import {
   switchMap,
 } from 'rxjs';
 
-import { AuthService } from '@features/auth';
+import { AuthService } from '@core/auth';
+import { ResultHandler } from '@core/http';
+import { MedicalCondition, MedicalConditionsStore } from '@core/lookups';
+import { ArabicPaginatorIntl } from '@shared/ui/arabic-paginator-intl';
 import { PatientDialog, PatientDialogData } from '../patient-dialog/patient-dialog';
 import { PatientsApi } from '../patients-api';
-import { MedicalCondition, Patient, ProblemDetails } from '../patients.models';
-
-@Injectable()
-export class ArabicPaginatorIntl extends MatPaginatorIntl {
-  override itemsPerPageLabel = 'عدد العناصر في الصفحة:';
-  override nextPageLabel = 'الصفحة التالية';
-  override previousPageLabel = 'الصفحة السابقة';
-  override firstPageLabel = 'الصفحة الأولى';
-  override lastPageLabel = 'الصفحة الأخيرة';
-
-  override getRangeLabel = (page: number, pageSize: number, length: number): string => {
-    if (length === 0 || pageSize === 0) {
-      return `0 من ${length}`;
-    }
-    const startIndex = page * pageSize;
-    const endIndex = Math.min(startIndex + pageSize, length);
-    return `${startIndex + 1} – ${endIndex} من ${length}`;
-  };
-}
+import { Patient } from '../patients.models';
 
 export function calculateAgeYears(birthDateIso: string, today = new Date()): number | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthDateIso);
@@ -86,14 +69,13 @@ export function calculateAgeYears(birthDateIso: string, today = new Date()): num
 export class PatientsList {
   private readonly api = inject(PatientsApi);
   private readonly auth = inject(AuthService);
+  private readonly results = inject(ResultHandler);
+  private readonly conditionsStore = inject(MedicalConditionsStore);
   private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
   private readonly refresh = new Subject<void>();
 
-  readonly canManage = computed(() => {
-    const role = this.auth.role();
-    return role === 'Admin' || role === 'Receptionist';
-  });
+  readonly canManage = computed(() => this.auth.can('patients.manage'));
   readonly displayedColumns = computed(() =>
     this.canManage()
       ? ['fullName', 'phone', 'age', 'conditions', 'lastVisitDate', 'actions']
@@ -107,14 +89,14 @@ export class PatientsList {
   readonly total = signal(0);
 
   readonly patients = signal<Patient[]>([]);
-  readonly conditions = signal<MedicalCondition[]>([]);
-  readonly conditionsMap = computed(() => new Map(this.conditions().map((c) => [c.id, c])));
+  readonly conditions = this.conditionsStore.conditions;
+  readonly conditionsMap = this.conditionsStore.byId;
 
   readonly loading = signal(true);
   readonly error = signal('');
 
   constructor() {
-    this.loadConditions();
+    this.conditionsStore.load();
 
     this.refresh
       .pipe(
@@ -125,13 +107,13 @@ export class PatientsList {
           return this.api
             .list({ q: this.searchTerm(), page: this.pageIndex() + 1, size: this.pageSize() })
             .pipe(
-              catchError((err: HttpErrorResponse) => {
+              catchError((err: unknown) => {
                 this.loading.set(false);
-                const body = err.error as ProblemDetails | undefined;
                 this.error.set(
-                  body?.detail ||
-                    body?.title ||
+                  this.results.message(
+                    err,
                     'تعذر تحميل قائمة المرضى. تحقق من الاتصال وأعد المحاولة.',
+                  ),
                 );
                 return EMPTY;
               }),
@@ -194,18 +176,6 @@ export class PatientsList {
   patientConditions(ids: number[]): MedicalCondition[] {
     const mapById = this.conditionsMap();
     return ids.map((id) => mapById.get(id)).filter((c): c is MedicalCondition => Boolean(c));
-  }
-
-  private loadConditions(): void {
-    this.api
-      .medicalConditions()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (items) => this.conditions.set(items),
-        error: () => {
-          // Non-blocking: list still renders even if conditions lookup fails.
-        },
-      });
   }
 
   private openDialog(patient?: Patient): void {

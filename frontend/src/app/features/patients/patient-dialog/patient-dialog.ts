@@ -1,5 +1,13 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
   NonNullableFormBuilder,
@@ -14,16 +22,13 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
+import { filter } from 'rxjs';
 
-import { Toast } from '@shared/ui/toast';
+import { ResultHandler } from '@core/http';
+import { MedicalCondition } from '@core/lookups';
+import { UnsavedWorkService } from '@core/unsaved-work';
 import { PatientsApi } from '../patients-api';
-import {
-  Gender,
-  MedicalCondition,
-  Patient,
-  PatientUpsertRequest,
-  ProblemDetails,
-} from '../patients.models';
+import { Gender, Patient, PatientUpsertRequest } from '../patients.models';
 
 export interface PatientDialogData {
   patient?: Patient;
@@ -39,6 +44,12 @@ export function todayIsoDate(now = new Date()): string {
 
 export function nonBlankValidator(control: AbstractControl<string>): ValidationErrors | null {
   return control.value.trim().length > 0 ? null : { blank: true };
+}
+
+export function normalizeDigits(value: string): string {
+  return value
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
 }
 
 export function notFutureDateValidator(control: AbstractControl<string>): ValidationErrors | null {
@@ -65,7 +76,9 @@ export function notFutureDateValidator(control: AbstractControl<string>): Valida
 })
 export class PatientDialog {
   private readonly api = inject(PatientsApi);
-  private readonly toast = inject(Toast);
+  private readonly results = inject(ResultHandler);
+  private readonly unsaved = inject(UnsavedWorkService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly dialogRef = inject(MatDialogRef<PatientDialog, Patient | undefined>);
   readonly data = inject<PatientDialogData>(MAT_DIALOG_DATA);
 
@@ -74,12 +87,13 @@ export class PatientDialog {
   readonly saving = signal(false);
   readonly submitError = signal('');
 
+  private readonly initialConditions = new Set(this.data.patient?.conditions ?? []);
   readonly allergies = computed(() => this.data.conditions.filter((c) => c.type === 'Allergy'));
   readonly chronicConditions = computed(() =>
     this.data.conditions.filter((c) => c.type === 'Chronic'),
   );
 
-  readonly selectedConditions = signal<Set<number>>(new Set(this.data.patient?.conditions ?? []));
+  readonly selectedConditions = signal<Set<number>>(new Set(this.initialConditions));
 
   readonly form = inject(NonNullableFormBuilder).group({
     fullName: [this.data.patient?.fullName ?? '', [Validators.required, nonBlankValidator]],
@@ -93,6 +107,30 @@ export class PatientDialog {
     address: [this.data.patient?.address ?? ''],
   });
 
+  constructor() {
+    this.dialogRef.disableClose = true;
+    this.dialogRef
+      .backdropClick()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.requestClose());
+    this.dialogRef
+      .keydownEvents()
+      .pipe(
+        filter((e) => e.key === 'Escape'),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.requestClose());
+
+    for (const control of [this.form.controls.phone, this.form.controls.nationalId]) {
+      control.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
+        const normalized = normalizeDigits(value);
+        if (normalized !== value) {
+          control.setValue(normalized, { emitEvent: false });
+        }
+      });
+    }
+  }
+
   isConditionSelected(id: number): boolean {
     return this.selectedConditions().has(id);
   }
@@ -105,6 +143,25 @@ export class PatientDialog {
       next.delete(id);
     }
     this.selectedConditions.set(next);
+  }
+
+  isDirty(): boolean {
+    if (this.form.dirty) return true;
+    const current = this.selectedConditions();
+    if (current.size !== this.initialConditions.size) return true;
+    for (const id of current) {
+      if (!this.initialConditions.has(id)) return true;
+    }
+    return false;
+  }
+
+  requestClose(): void {
+    if (this.saving()) return;
+    this.unsaved.confirmIfDirty(this.isDirty()).subscribe((confirmed) => {
+      if (confirmed) {
+        this.dialogRef.close();
+      }
+    });
   }
 
   submit(): void {
@@ -134,21 +191,18 @@ export class PatientDialog {
 
     request$.subscribe({
       next: (saved) => {
-        this.toast.show(this.isEdit ? 'تم تحديث بيانات المريض.' : 'تمت إضافة المريض.');
+        this.results.success(this.isEdit ? 'تم تحديث بيانات المريض.' : 'تمت إضافة المريض.');
         this.dialogRef.close(saved);
       },
       error: (err: HttpErrorResponse) => {
         this.saving.set(false);
-        const body = err.error as ProblemDetails | undefined;
         if (err.status === 409) {
-          const message = body?.detail || body?.title || 'رقم الهوية مسجل مسبقاً لمريض آخر.';
+          const message = this.results.message(err, 'رقم الهوية مسجل مسبقاً لمريض آخر.');
           this.form.controls.nationalId.setErrors({ duplicate: message });
           this.form.controls.nationalId.markAsTouched();
           return;
         }
-        this.submitError.set(
-          body?.detail || body?.title || 'تعذر حفظ بيانات المريض. أعد المحاولة.',
-        );
+        this.submitError.set(this.results.message(err, 'تعذر حفظ بيانات المريض. أعد المحاولة.'));
       },
     });
   }

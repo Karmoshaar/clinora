@@ -10,7 +10,7 @@ import { firstValueFrom, of } from 'rxjs';
 
 import { AuthApi } from './auth-api';
 import { AuthService } from './auth.service';
-import { authGuard, roleGuard } from './auth.guards';
+import { authGuard, capabilityGuard } from './auth.guards';
 
 const doctor = { token: 't', role: 'Doctor' as const, fullName: 'رنا' };
 
@@ -21,15 +21,15 @@ function setup() {
   });
   return { auth: TestBed.inject(AuthService), router: TestBed.inject(Router) };
 }
-const run = (guard: typeof authGuard, data: Record<string, unknown> = {}, url = '/dashboard') =>
+const run = (guard: typeof authGuard, url = '/dashboard') =>
   TestBed.runInInjectionContext(() =>
-    guard({ data } as unknown as ActivatedRouteSnapshot, { url } as RouterStateSnapshot),
+    guard({} as ActivatedRouteSnapshot, { url } as RouterStateSnapshot),
   );
 
 describe('guards', () => {
   it('sends a signed-out visitor to login and remembers the page', () => {
     const { router } = setup();
-    const result = run(authGuard, {}, '/patients');
+    const result = run(authGuard, '/patients');
     expect(result).toBeInstanceOf(UrlTree);
     expect(router.serializeUrl(result as UrlTree)).toBe('/login?returnUrl=%2Fpatients');
   });
@@ -40,16 +40,21 @@ describe('guards', () => {
     expect(run(authGuard)).toBe(true);
   });
 
-  it('blocks a role that is not allowed on the route', async () => {
+  it('blocks a role without the capability and sends it to the dashboard', async () => {
     const { auth, router } = setup();
     await firstValueFrom(auth.login({ email: 'a@b.co', password: 'x' }));
-    const result = run(roleGuard, { roles: ['Admin'] });
+    const result = run(capabilityGuard('users.manage'));
     expect(router.serializeUrl(result as UrlTree)).toBe('/dashboard');
   });
 
-  it('allows a role that is listed', async () => {
+  it('allows a role that has the capability', async () => {
     const { auth } = setup();
     await firstValueFrom(auth.login({ email: 'a@b.co', password: 'x' }));
-    expect(run(roleGuard, { roles: ['Doctor', 'Admin'] })).toBe(true);
+    expect(run(capabilityGuard('patients.view'))).toBe(true);
+  });
+
+  it('blocks a signed-out visitor from a capability route', () => {
+    setup();
+    expect(run(capabilityGuard('patients.view'))).toBeInstanceOf(UrlTree);
   });
 });

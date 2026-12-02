@@ -4,7 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { firstValueFrom, of } from 'rxjs';
 
-import { AuthApi, AuthService, Role } from '@features/auth';
+import { AuthApi, AuthService, Role } from '@core/auth';
 import { nav } from './nav';
 import { Shell } from './shell';
 
@@ -20,8 +20,8 @@ async function open(role: Role) {
           path: '',
           component: Shell,
           children: [
-            { path: 'dashboard', component: Page, data: nav('الرئيسية', 'home') },
-            { path: 'users', component: Page, data: nav('المستخدمون', 'group', ['Admin']) },
+            { path: 'dashboard', component: Page, data: nav('الرئيسية', 'home', 'dashboard.view') },
+            { path: 'users', component: Page, data: nav('المستخدمون', 'group', 'users.manage') },
           ],
         },
       ]),

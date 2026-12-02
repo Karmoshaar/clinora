@@ -64,6 +64,10 @@
   color: var(--ink);
 }
 
+.age-cell {
+  white-space: nowrap;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;

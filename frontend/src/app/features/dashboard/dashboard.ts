@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
-import { AuthService } from '@features/auth';
+import { AuthService } from '@core/auth';
 
 /** Placeholder until the real dashboard is built. The shell already provides menu and sign-out. */
 @Component({
