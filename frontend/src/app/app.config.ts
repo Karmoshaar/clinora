@@ -4,7 +4,13 @@ import { provideRouter, withViewTransitions } from '@angular/router';
 
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
-import { AuthApi, HttpAuthApi, MockAuthApi, errorInterceptor, jwtInterceptor } from '@features/auth';
+import {
+  AuthApi,
+  HttpAuthApi,
+  MockAuthApi,
+  errorInterceptor,
+  jwtInterceptor,
+} from '@features/auth';
 import { HttpPatientsApi, MockPatientsApi, PatientsApi } from '@features/patients';
 
 export const appConfig: ApplicationConfig = {

@@ -25,7 +25,10 @@ async function open(role: Role) {
           ],
         },
       ]),
-      { provide: AuthApi, useValue: { login: () => of({ token: 't', role, fullName: 'رنا الخطيب' }) } },
+      {
+        provide: AuthApi,
+        useValue: { login: () => of({ token: 't', role, fullName: 'رنا الخطيب' }) },
+      },
     ],
   });
   sessionStorage.clear();

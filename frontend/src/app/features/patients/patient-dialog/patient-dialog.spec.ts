@@ -12,7 +12,10 @@ const CONDITIONS: MedicalCondition[] = [
   { id: 5, type: 'Chronic', nameAr: 'داء السكري', nameEn: 'Diabetes' },
 ];
 
-function setup(data: PatientDialogData = { conditions: CONDITIONS }, apiOverrides: Partial<PatientsApi> = {}) {
+function setup(
+  data: PatientDialogData = { conditions: CONDITIONS },
+  apiOverrides: Partial<PatientsApi> = {},
+) {
   const api: PatientsApi = {
     list: vi.fn(),
     create: vi.fn(),
@@ -32,7 +35,13 @@ function setup(data: PatientDialogData = { conditions: CONDITIONS }, apiOverride
 
   const fixture = TestBed.createComponent(PatientDialog);
   fixture.detectChanges();
-  return { fixture, component: fixture.componentInstance, el: fixture.nativeElement as HTMLElement, api, dialogRef };
+  return {
+    fixture,
+    component: fixture.componentInstance,
+    el: fixture.nativeElement as HTMLElement,
+    api,
+    dialogRef,
+  };
 }
 
 describe('PatientDialog', () => {
@@ -99,7 +108,9 @@ describe('PatientDialog', () => {
     fixture.detectChanges();
 
     expect(dialogRef.close).not.toHaveBeenCalled();
-    expect(component.form.controls.nationalId.getError('duplicate')).toBe('يوجد مريض مسجل برقم الهوية هذا بالفعل.');
+    expect(component.form.controls.nationalId.getError('duplicate')).toBe(
+      'يوجد مريض مسجل برقم الهوية هذا بالفعل.',
+    );
     expect(el.textContent).toContain('يوجد مريض مسجل برقم الهوية هذا بالفعل.');
   });
 

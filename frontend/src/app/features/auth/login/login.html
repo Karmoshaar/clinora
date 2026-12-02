@@ -10,7 +10,13 @@
   </section>
 
   <section class="form-side">
-    <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate aria-labelledby="login-title">
+    <form
+      class="form"
+      [formGroup]="form"
+      (ngSubmit)="submit()"
+      novalidate
+      aria-labelledby="login-title"
+    >
       <h1 id="login-title">تسجيل الدخول</h1>
 
       @if (error()) {
@@ -19,7 +25,14 @@
 
       <mat-form-field appearance="outline">
         <mat-label>البريد الإلكتروني</mat-label>
-        <input matInput type="email" formControlName="email" dir="ltr" autocomplete="username" inputmode="email" />
+        <input
+          matInput
+          type="email"
+          formControlName="email"
+          dir="ltr"
+          autocomplete="username"
+          inputmode="email"
+        />
         @if (form.controls.email.hasError('required')) {
           <mat-error>أدخل البريد الإلكتروني.</mat-error>
         } @else if (form.controls.email.hasError('email')) {
@@ -62,7 +75,9 @@
           <p>حسابات تجريبية لنسخة العرض فقط. اضغط حساباً لتعبئته.</p>
           <div class="chips">
             @for (account of demoAccounts; track account.email) {
-              <button type="button" mat-stroked-button (click)="fill(account)">{{ account.label }}</button>
+              <button type="button" mat-stroked-button (click)="fill(account)">
+                {{ account.label }}
+              </button>
             }
           </div>
         </div>

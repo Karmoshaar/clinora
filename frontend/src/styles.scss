@@ -1,17 +1,28 @@
 // CLINORA global styles: Material theme, design tokens, base, route transitions.
 @use '@angular/material' as mat;
 
-:root{
-  --ink:#0F2E35; --ink-2:#1B434B;
-  --teal:#0E7C7B; --teal-d:#0A6261;
-  --mint:#D5F0EA; --enamel:#F4F9F8; --white:#fff;
-  --coral:#C23F58; --coral-bg:#FCEBEE;
-  --amber:#8F5B0B; --amber-bg:#FDF1DA;
-  --green:#176B45; --green-bg:#E0F3E8;
-  --text:#14282D; --muted:#566D73; --line:#D8E6E4;
-  --r-s:8px; --r-m:14px; --r-l:22px;
-  --head:'Alexandria','IBM Plex Sans Arabic',Tahoma,sans-serif;
-  --body:'IBM Plex Sans Arabic',Tahoma,sans-serif;
+:root {
+  --ink: #0f2e35;
+  --ink-2: #1b434b;
+  --teal: #0e7c7b;
+  --teal-d: #0a6261;
+  --mint: #d5f0ea;
+  --enamel: #f4f9f8;
+  --white: #fff;
+  --coral: #c23f58;
+  --coral-bg: #fcebee;
+  --amber: #8f5b0b;
+  --amber-bg: #fdf1da;
+  --green: #176b45;
+  --green-bg: #e0f3e8;
+  --text: #14282d;
+  --muted: #566d73;
+  --line: #d8e6e4;
+  --r-s: 8px;
+  --r-m: 14px;
+  --r-l: 22px;
+  --head: 'Alexandria', 'IBM Plex Sans Arabic', Tahoma, sans-serif;
+  --body: 'IBM Plex Sans Arabic', Tahoma, sans-serif;
 }
 
 html {

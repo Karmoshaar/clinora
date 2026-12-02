@@ -1,6 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -11,7 +17,13 @@ import { MatSelectModule } from '@angular/material/select';
 
 import { Toast } from '@shared/ui/toast';
 import { PatientsApi } from '../patients-api';
-import { Gender, MedicalCondition, Patient, PatientUpsertRequest, ProblemDetails } from '../patients.models';
+import {
+  Gender,
+  MedicalCondition,
+  Patient,
+  PatientUpsertRequest,
+  ProblemDetails,
+} from '../patients.models';
 
 export interface PatientDialogData {
   patient?: Patient;
@@ -63,14 +75,19 @@ export class PatientDialog {
   readonly submitError = signal('');
 
   readonly allergies = computed(() => this.data.conditions.filter((c) => c.type === 'Allergy'));
-  readonly chronicConditions = computed(() => this.data.conditions.filter((c) => c.type === 'Chronic'));
+  readonly chronicConditions = computed(() =>
+    this.data.conditions.filter((c) => c.type === 'Chronic'),
+  );
 
   readonly selectedConditions = signal<Set<number>>(new Set(this.data.patient?.conditions ?? []));
 
   readonly form = inject(NonNullableFormBuilder).group({
     fullName: [this.data.patient?.fullName ?? '', [Validators.required, nonBlankValidator]],
     nationalId: [this.data.patient?.nationalId ?? ''],
-    phone: [this.data.patient?.phone ?? '', [Validators.required, Validators.pattern(/^\d{7,15}$/)]],
+    phone: [
+      this.data.patient?.phone ?? '',
+      [Validators.required, Validators.pattern(/^\d{7,15}$/)],
+    ],
     birthDate: [this.data.patient?.birthDate ?? '', [Validators.required, notFutureDateValidator]],
     gender: [(this.data.patient?.gender ?? 'F') as Gender, [Validators.required]],
     address: [this.data.patient?.address ?? ''],
@@ -129,7 +146,9 @@ export class PatientDialog {
           this.form.controls.nationalId.markAsTouched();
           return;
         }
-        this.submitError.set(body?.detail || body?.title || 'تعذر حفظ بيانات المريض. أعد المحاولة.');
+        this.submitError.set(
+          body?.detail || body?.title || 'تعذر حفظ بيانات المريض. أعد المحاولة.',
+        );
       },
     });
   }

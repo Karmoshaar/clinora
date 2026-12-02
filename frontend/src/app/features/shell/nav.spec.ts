@@ -12,7 +12,11 @@ const routes: Routes = [
 
 describe('navItems', () => {
   it('lists only routes that declare a menu entry', () => {
-    expect(navItems(routes, 'Admin').map((i) => i.path)).toEqual(['/dashboard', '/users', '/patients']);
+    expect(navItems(routes, 'Admin').map((i) => i.path)).toEqual([
+      '/dashboard',
+      '/users',
+      '/patients',
+    ]);
   });
 
   it('hides entries the role is not allowed to open', () => {

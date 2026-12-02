@@ -75,7 +75,9 @@ describe('MockPatientsApi', () => {
       }),
     );
     vi.advanceTimersByTime(400);
-    await expect(dupPromise).rejects.toMatchObject({ status: 409 } satisfies Partial<HttpErrorResponse>);
+    await expect(dupPromise).rejects.toMatchObject({
+      status: 409,
+    } satisfies Partial<HttpErrorResponse>);
   });
 
   it('rejects updating a patient with another patient nationalId (409)', async () => {
@@ -92,6 +94,8 @@ describe('MockPatientsApi', () => {
       }),
     );
     vi.advanceTimersByTime(400);
-    await expect(updatePromise).rejects.toMatchObject({ status: 409 } satisfies Partial<HttpErrorResponse>);
+    await expect(updatePromise).rejects.toMatchObject({
+      status: 409,
+    } satisfies Partial<HttpErrorResponse>);
   });
 });

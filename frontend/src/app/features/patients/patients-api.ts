@@ -3,7 +3,13 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { MedicalCondition, Patient, PatientsPage, PatientsQuery, PatientUpsertRequest } from './patients.models';
+import {
+  MedicalCondition,
+  Patient,
+  PatientsPage,
+  PatientsQuery,
+  PatientUpsertRequest,
+} from './patients.models';
 
 /** The only place that knows how patients data reaches the server: swap the implementation, not the screens. */
 export abstract class PatientsApi {
