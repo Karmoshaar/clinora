@@ -1,0 +1,171 @@
+:host {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* A mouth is not mirrored: the chart stays left to right in an Arabic page. */
+.mouth {
+  direction: ltr;
+  width: 100%;
+  max-width: 440px;
+  border-radius: var(--r-l);
+  background: radial-gradient(ellipse at center, var(--white) 40%, var(--enamel) 100%);
+}
+
+svg {
+  display: block;
+  width: 100%;
+}
+
+.hint {
+  direction: rtl;
+  fill: var(--muted);
+  font-size: 14px;
+  text-anchor: middle;
+}
+
+.tooth {
+  cursor: pointer;
+  outline: none;
+}
+
+.tooth circle {
+  fill: transparent;
+}
+
+.crown {
+  fill: var(--white);
+  stroke: color-mix(in srgb, var(--teal) 55%, var(--line));
+  stroke-width: 1.5;
+  transition:
+    fill var(--dur-fast) var(--ease-out),
+    stroke var(--dur-fast) var(--ease-out);
+}
+
+.groove {
+  fill: none;
+  stroke: color-mix(in srgb, var(--teal) 45%, transparent);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.tooth text {
+  fill: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.tooth:hover .crown {
+  fill: var(--mint);
+}
+
+.tooth.treated .crown {
+  fill: color-mix(in srgb, var(--teal) 38%, var(--white));
+  stroke: var(--teal);
+}
+
+.tooth.selected .crown {
+  fill: var(--teal);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.tooth.selected .groove {
+  stroke: var(--mint);
+}
+
+.tooth.selected text {
+  fill: var(--ink);
+  font-weight: 700;
+}
+
+.tooth:focus-visible .crown {
+  stroke: var(--coral);
+  stroke-width: 3.5;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.key li::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  border: 1px solid var(--teal);
+  background: var(--white);
+}
+
+.key .done::before {
+  background: color-mix(in srgb, var(--teal) 38%, var(--white));
+}
+
+.key .picked::before {
+  background: var(--teal);
+}
+
+.summary {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border-radius: var(--r-m);
+  background: var(--enamel);
+}
+
+.summary h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--ink);
+}
+
+.summary .name {
+  color: var(--muted);
+  font-family: var(--body);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.summary p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.summary ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.summary .date {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}

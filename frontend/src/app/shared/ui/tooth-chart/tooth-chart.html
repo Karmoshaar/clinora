@@ -1,0 +1,74 @@
+<mat-button-toggle-group
+  class="dentition"
+  [value]="dentition()"
+  (change)="setDentition($event.value)"
+  aria-label="نوع الأسنان"
+  hideSingleSelectionIndicator
+>
+  <mat-button-toggle value="permanent">أسنان دائمة</mat-button-toggle>
+  <mat-button-toggle value="primary">أسنان لبنية</mat-button-toggle>
+</mat-button-toggle-group>
+
+<div class="mouth">
+  <svg viewBox="12 8 436 548" role="group" aria-label="مخطط الأسنان بترقيم FDI">
+    <text class="hint" x="230" y="272">يمين المريض على يسارك</text>
+    <text class="hint" x="230" y="296">ترقيم FDI</text>
+
+    @for (tooth of teeth(); track tooth.number) {
+      <g
+        class="tooth"
+        role="button"
+        [class.treated]="treated().has(tooth.number)"
+        [class.selected]="selected() === tooth.number"
+        [attr.data-tooth]="tooth.number"
+        [attr.tabindex]="tabStop() === tooth.number ? 0 : -1"
+        [attr.aria-pressed]="selected() === tooth.number"
+        [attr.aria-label]="label(tooth)"
+        (click)="pick(tooth.number)"
+        (keydown)="onKey($event, tooth)"
+      >
+        <circle [attr.cx]="tooth.x" [attr.cy]="tooth.y" r="19" />
+        <g
+          [attr.transform]="
+            'translate(' + tooth.x + ' ' + tooth.y + ') rotate(' + tooth.rotation + ')'
+          "
+        >
+          <path class="crown" [attr.d]="paths[tooth.shape]" />
+          @if (fissures[tooth.shape]; as groove) {
+            <path class="groove" [attr.d]="groove" />
+          }
+        </g>
+        <text [attr.x]="tooth.labelX" [attr.y]="tooth.labelY">{{ tooth.number }}</text>
+      </g>
+    }
+  </svg>
+</div>
+
+<ul class="key" aria-label="ألوان الأسنان">
+  <li class="plain">بلا علاج</li>
+  <li class="done">معالج سابقاً</li>
+  <li class="picked">محدد الآن</li>
+</ul>
+
+<section class="summary" aria-live="polite">
+  @if (selected(); as number) {
+    <h3>
+      السن <span class="num">{{ number }}</span>
+      <span class="name">{{ selectedName() }}</span>
+    </h3>
+    @if (selectedProcedures().length) {
+      <ul>
+        @for (item of selectedProcedures(); track $index) {
+          <li>
+            <span>{{ item.service }}</span>
+            <span class="num date">{{ item.date }}</span>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p>لا إجراءات مسجلة على هذا السن.</p>
+    }
+  } @else {
+    <p>اضغط على سن لعرض إجراءاته.</p>
+  }
+</section>
