@@ -1,0 +1,135 @@
+@if (loading() && !summary()) {
+  <div class="skeleton hero-skeleton" aria-hidden="true"></div>
+  <p class="sr" role="status">جاري تحميل لوحة اليوم</p>
+} @else if (error()) {
+  <div class="state" role="alert">
+    <mat-icon>error_outline</mat-icon>
+    <p>{{ error() }}</p>
+    <button mat-stroked-button type="button" (click)="load()">إعادة المحاولة</button>
+  </div>
+} @else {
+  <section class="hero">
+    <header>
+      <div>
+        <h2>{{ greeting() }}</h2>
+        <p>
+          {{ today() }}، الساعة <span class="num">{{ time() }}</span>
+        </p>
+      </div>
+      <div class="actions">
+        @if (canBook()) {
+          <button mat-flat-button type="button" class="light" (click)="book()">حجز موعد</button>
+        }
+        @if (canAddPatient()) {
+          <button mat-stroked-button type="button" class="ghost" (click)="addPatient()">
+            إضافة مريض
+          </button>
+        }
+      </div>
+    </header>
+
+    @if (active().length) {
+      <app-today-board
+        [doctors]="lanes()"
+        [appointments]="active()"
+        [now]="now()"
+        (open)="openDetails($event)"
+      />
+    } @else {
+      <p class="quiet">لا مواعيد اليوم. تظهر هنا فور حجزها.</p>
+    }
+  </section>
+
+  <ul class="stats">
+    @for (stat of stats(); track stat.label) {
+      <li>
+        <mat-icon aria-hidden="true">{{ stat.icon }}</mat-icon>
+        <span>
+          <span class="muted">{{ stat.label }}</span>
+          @for (value of [stat.value]; track value) {
+            <b class="num tick">{{ value }}</b>
+          }
+          @if (stat.hint) {
+            <small>{{ stat.hint }}</small>
+          }
+        </span>
+      </li>
+    }
+  </ul>
+
+  <div class="panels">
+    <section class="panel">
+      <h2>في قاعة الانتظار</h2>
+      <ul class="list">
+        @for (row of waiting(); track row.appointment.id) {
+          <li>
+            <span class="who">
+              <b>{{ row.appointment.patientName }}</b>
+              <span class="muted">د. {{ row.appointment.doctorName }}</span>
+            </span>
+            <span class="chip" [attr.data-tone]="row.tone">{{ row.text }}</span>
+            <button mat-stroked-button type="button" (click)="openDetails(row.appointment)">
+              فتح
+            </button>
+          </li>
+        } @empty {
+          <li class="muted">لا أحد في الانتظار الآن.</li>
+        }
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>مواعيد اليوم حسب الحالة</h2>
+      <div class="donut">
+        <svg viewBox="0 0 42 42" role="img" aria-label="توزيع مواعيد اليوم حسب الحالة">
+          <circle class="track" cx="21" cy="21" [attr.r]="ringRadius" />
+          @for (part of byStatus(); track part.status) {
+            @if (part.share) {
+              <circle
+                cx="21"
+                cy="21"
+                [attr.r]="ringRadius"
+                [attr.data-status]="part.status"
+                [attr.stroke-dasharray]="part.share + ' ' + (100 - part.share)"
+                [attr.stroke-dashoffset]="part.offset"
+              />
+            }
+          }
+          <text x="21" y="24.5">{{ active().length }}</text>
+        </svg>
+        <ul class="legend">
+          @for (part of byStatus(); track part.status) {
+            <li [attr.data-status]="part.status">
+              <span>{{ part.label }}</span>
+              <b class="num">{{ part.count }}</b>
+            </li>
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>فواتير تنتظر التحصيل</h2>
+      <ul class="list">
+        @for (invoice of summary()?.unpaidInvoices ?? []; track invoice.code) {
+          <li>
+            <span class="who">
+              <b>{{ invoice.patientName }}</b>
+              <span class="muted num">{{ invoice.code }}</span>
+              <span class="meter" aria-hidden="true">
+                <i [style.width.%]="(invoice.paid / invoice.total) * 100"></i>
+              </span>
+            </span>
+            <b class="num">{{ money(invoice.remaining) }}</b>
+          </li>
+        } @empty {
+          <li class="muted">لا فواتير بانتظار التحصيل.</li>
+        }
+      </ul>
+    </section>
+  </div>
+
+  @if (!active().length && canBook()) {
+    <a class="muted" routerLink="/appointments">الانتقال إلى جدول المواعيد</a>
+  }
+}

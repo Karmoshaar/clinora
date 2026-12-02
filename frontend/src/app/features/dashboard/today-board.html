@@ -1,0 +1,56 @@
+<div class="timeline-wrap">
+  <div class="timeline">
+    <div class="row hours" aria-hidden="true">
+      <span></span>
+      <div>
+        @for (hour of hours; track hour.time) {
+          <!-- .num goes inside: on the positioned element it would flip which side "start" is. -->
+          <span [style.inset-inline-start.%]="hour.at"
+            ><span class="num">{{ hour.time }}</span></span
+          >
+        }
+      </div>
+    </div>
+
+    @for (doctor of doctors(); track doctor.id) {
+      <div class="row">
+        <span class="doctor">د. {{ doctor.fullName }}</span>
+        <div class="lane">
+          @for (a of lane(doctor); track a.id) {
+            <button
+              type="button"
+              class="block"
+              [attr.data-status]="a.status"
+              [style.inset-inline-start.%]="start(a)"
+              [style.width.%]="width(a)"
+              [attr.title]="a.patientName + '، ' + a.startTime + '، ' + labels[a.status]"
+              [attr.aria-label]="a.patientName + '، ' + a.startTime + '، ' + labels[a.status]"
+              (click)="open.emit(a)"
+            >
+              {{ a.patientName.split(' ')[0] }}
+            </button>
+          }
+          @if (nowAt() !== null) {
+            <i class="now" aria-hidden="true" [style.inset-inline-start.%]="nowAt()"></i>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<aside class="next">
+  @if (next(); as a) {
+    <span class="caption">التالي في الانتظار</span>
+    <h2>{{ a.patientName }}</h2>
+    <p>{{ a.note ? a.note + ' عند' : 'عند' }} د. {{ a.doctorName }}</p>
+    <p>
+      موعده <span class="num">{{ a.startTime }}</span>
+    </p>
+    <button mat-flat-button type="button" class="light" (click)="open.emit(a)">فتح الموعد</button>
+  } @else {
+    <span class="caption">قاعة الانتظار</span>
+    <h2>لا أحد ينتظر الآن</h2>
+    <p>يظهر هنا أول مريض يُسجَّل حضوره.</p>
+  }
+</aside>

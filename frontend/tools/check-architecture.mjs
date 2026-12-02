@@ -14,6 +14,8 @@
 //   shared    -> nothing else
 //
 // Crossing a unit uses its public API only: '@features/<name>', '@core/<area>', '@shell'.
+// A feature may add a second public entry, '@features/<name>/ui', for the screens others open;
+// app (startup) files must not import it, or those screens land in the first download.
 // '@shared/...' may be imported by path. Route files (*.routes) are the one deep import
 // allowed, because the app and the shell lazy-load them. No relative imports across units.
 import fs from 'node:fs';
@@ -81,9 +83,14 @@ for (const file of files) {
       continue;
     }
     const isRoutes = /\.routes$/.test(target.deep);
+    const isUi = toLayer === 'features' && target.deep === 'ui' && !target.relative;
+    if (isUi && fromLayer === 'app') {
+      problems.push(`${rel(file)}: startup files must not import '${spec}'.`);
+      continue;
+    }
     if (target.relative && !(fromLayer === 'app' && isRoutes)) {
       problems.push(`${rel(file)}: relative import across units ('${spec}'). Use the alias of ${target.unit}.`);
-    } else if (target.deep && !isRoutes) {
+    } else if (target.deep && !isRoutes && !isUi) {
       problems.push(`${rel(file)}: deep import '${spec}'. Import the public API of ${target.unit} instead.`);
     }
   }
