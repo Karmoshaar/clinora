@@ -17,9 +17,12 @@
       </label>
 
       @if (!loading() && !error()) {
-        <span class="total-badge"
-          >إجمالي النتائج: <strong class="num">{{ total() }}</strong></span
-        >
+        <p class="total-badge" role="status">
+          @for (count of [total()]; track count) {
+            <strong class="count num">{{ count }}</strong>
+          }
+          <span class="count-label">{{ searchTerm() ? 'نتيجة بحث' : 'مريض مسجّل' }}</span>
+        </p>
       }
 
       <span class="spacer"></span>

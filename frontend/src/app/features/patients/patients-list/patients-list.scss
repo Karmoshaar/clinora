@@ -90,13 +90,42 @@
   height: 18px;
 }
 
+/* The count is a mint disc like the avatars in the table. A new number slides in when a search changes it. */
 .total-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
   color: var(--muted);
   font-size: var(--text-sm);
 }
 
-.total-badge strong {
+.count {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--mint);
   color: var(--ink);
+  font-family: var(--head);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  animation: count-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes count-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .count {
+    animation: none;
+  }
 }
 
 .table-wrap {
