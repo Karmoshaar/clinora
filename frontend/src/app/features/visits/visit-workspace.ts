@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   computed,
   inject,
   signal,
@@ -50,6 +51,7 @@ export class VisitWorkspace implements HasUnsavedWork {
   private readonly results = inject(ResultHandler);
   private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly appointmentId = Number(
     inject(ActivatedRoute).snapshot.paramMap.get('appointmentId'),
@@ -122,6 +124,11 @@ export class VisitWorkspace implements HasUnsavedWork {
         if (service) this.itemForm.controls.unitPrice.setValue(service.price);
       });
 
+    // The complaint disappears as soon as the user starts fixing it.
+    this.notesForm.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.submitError.set(''));
+
     this.refresh
       .pipe(
         switchMap(() => {
@@ -185,9 +192,10 @@ export class VisitWorkspace implements HasUnsavedWork {
   save(): void {
     if (this.saving()) return;
     if (this.notesForm.invalid) {
-      this.notesForm.markAllAsTouched();
+      this.pointAtDiagnosis();
       return;
     }
+    this.submitError.set('');
     this.dialog
       .open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
         width: '420px',
@@ -220,9 +228,10 @@ export class VisitWorkspace implements HasUnsavedWork {
   saveNotes(visit: Visit): void {
     if (this.saving()) return;
     if (this.notesForm.invalid) {
-      this.notesForm.markAllAsTouched();
+      this.pointAtDiagnosis();
       return;
     }
+    this.submitError.set('');
     this.saving.set(true);
     this.submitError.set('');
     this.api.updateNotes(visit.id, this.notesValue()).subscribe({
@@ -243,6 +252,23 @@ export class VisitWorkspace implements HasUnsavedWork {
 
   onBeforeUnload(event: BeforeUnloadEvent): void {
     if (this.hasUnsavedChanges()) event.preventDefault();
+  }
+
+  /** The field is far above the button, so say why nothing was saved and take the user there. */
+  private pointAtDiagnosis(): void {
+    this.notesForm.markAllAsTouched();
+    const diagnosis = this.notesForm.controls.diagnosis;
+    this.submitError.set(
+      diagnosis.invalid
+        ? 'لم تُحفظ الزيارة: اكتب التشخيص الرئيسي أولاً.'
+        : 'لم تُحفظ الزيارة: الملاحظات أطول من 1000 حرف.',
+    );
+    const name = diagnosis.invalid ? 'diagnosis' : 'notes';
+    const field = this.host.nativeElement.querySelector<HTMLElement>(
+      `textarea[formcontrolname="${name}"]`,
+    );
+    field?.focus({ preventScroll: true });
+    field?.scrollIntoView?.({ block: 'center' });
   }
 
   private notesValue() {

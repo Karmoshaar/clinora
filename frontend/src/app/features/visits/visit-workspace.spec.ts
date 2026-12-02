@@ -80,10 +80,20 @@ describe('VisitWorkspace', () => {
     expect(screen.chartProcedures().some((p) => p.tooth === 46)).toBe(true);
   });
 
-  it('will not save without a diagnosis', () => {
-    const { screen, create } = setup();
+  it('will not save without a diagnosis, says why by the button and focuses the field', () => {
+    const { fixture, el, screen, create } = setup();
+    document.body.appendChild(el);
     screen.save();
+    fixture.detectChanges();
+
     expect(create).not.toHaveBeenCalled();
+    expect(el.querySelector('.submit-error')?.textContent).toContain('اكتب التشخيص');
+    expect(document.activeElement?.getAttribute('formcontrolname')).toBe('diagnosis');
+
+    screen.notesForm.controls.diagnosis.setValue('تسوس');
+    fixture.detectChanges();
+    expect(el.querySelector('.submit-error')).toBeNull();
+    el.remove();
   });
 
   it('sends the visit after confirmation and has nothing unsaved afterwards', () => {
