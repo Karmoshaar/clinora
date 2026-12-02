@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 
 import { AuthService, Capability, Role, hasCapability } from '@core/auth';
 import { LookupsApi } from '@core/lookups';
@@ -130,5 +130,72 @@ describe('AppointmentsCalendar', () => {
   it('invites reception to book when the day is empty', () => {
     const { el } = setup('Receptionist', vi.fn().mockReturnValue(of([])));
     expect(el.querySelector('.empty-hint')?.textContent).toContain('حجز موعد');
+  });
+
+  it('does not draw cancelled or no-show appointments, so their slot is free', () => {
+    const rows: Appointment[] = [
+      { ...ROWS[0], status: 'Cancelled' },
+      { ...ROWS[1], status: 'NoShow' },
+    ];
+    const { el } = setup('Receptionist', vi.fn().mockReturnValue(of(rows)));
+    expect(el.querySelectorAll('button.appt').length).toBe(0);
+    expect(el.querySelector('.empty-hint')).not.toBeNull();
+  });
+
+  it('keeps the same blocks on screen while reloading, and blocks clicks meanwhile', () => {
+    const next$ = new Subject<Appointment[]>();
+    const list = vi.fn().mockReturnValueOnce(of(ROWS)).mockReturnValueOnce(next$);
+    const { fixture, el } = setup('Receptionist', list);
+    const block = el.querySelector('button.appt')!;
+
+    fixture.componentInstance.load();
+    fixture.detectChanges();
+
+    const wrapper = el.querySelector('.refreshable')!;
+    expect(wrapper.classList).toContain('refreshing');
+    expect(wrapper.hasAttribute('inert')).toBe(true);
+    expect(el.querySelector('.skeleton-list')).toBeNull();
+    expect(el.querySelector('button.appt')).toBe(block);
+
+    next$.next(ROWS.map((a) => ({ ...a })));
+    fixture.detectChanges();
+    expect(wrapper.classList).not.toContain('refreshing');
+    expect(el.querySelector('button.appt')).toBe(block);
+  });
+
+  it('does not claim the day is empty while it is still loading', () => {
+    const next$ = new Subject<Appointment[]>();
+    const list = vi.fn().mockReturnValueOnce(of([])).mockReturnValueOnce(next$);
+    const { fixture, el } = setup('Receptionist', list);
+
+    fixture.componentInstance.load();
+    fixture.detectChanges();
+
+    expect(el.querySelector('.empty-hint')).toBeNull();
+  });
+
+  it('marks only the appointment that just changed, and forgets it on navigation', () => {
+    const { fixture, el } = setup('Receptionist');
+    fixture.componentInstance.highlightId.set(1);
+    fixture.detectChanges();
+    const marked = el.querySelectorAll('button.appt.changed');
+    expect(marked.length).toBe(1);
+    expect(marked[0].textContent).toContain('سامر حداد');
+
+    fixture.componentInstance.shift(1);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.highlightId()).toBeNull();
+  });
+
+  it('does not show the previous day queue while the next day is loading', () => {
+    const next$ = new Subject<Appointment[]>();
+    const list = vi.fn().mockReturnValueOnce(of(ROWS)).mockReturnValueOnce(next$);
+    const { fixture, el } = setup('Receptionist', list);
+    expect(el.querySelector('.waiting')).not.toBeNull();
+
+    fixture.componentInstance.shift(1);
+    fixture.detectChanges();
+
+    expect(el.querySelector('.waiting')).toBeNull();
   });
 });

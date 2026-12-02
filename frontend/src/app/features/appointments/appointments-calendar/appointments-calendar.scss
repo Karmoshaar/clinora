@@ -322,12 +322,6 @@ button.slot:focus-visible {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .skeleton-row {
-    animation: none;
-  }
-}
-
 .state-box {
   display: grid;
   justify-items: center;
@@ -373,4 +367,65 @@ button.slot:focus-visible {
   .doctor-filter {
     overflow-x: auto;
   }
+}
+
+/* Status colours move to the new state in place. */
+.appt,
+.ap {
+  transition:
+    background-color var(--dur-mid) var(--ease-out),
+    color var(--dur-mid) var(--ease-out),
+    border-color var(--dur-mid) var(--ease-out);
+}
+
+/* The one signature: a single ring around what just changed. */
+.appt.changed,
+.ap.changed {
+  animation: ring 900ms var(--ease-out);
+}
+
+.appt.changed.appt-in {
+  animation:
+    settle var(--dur-mid) var(--ease-out),
+    ring 900ms var(--ease-out);
+}
+
+.appt.appt-out,
+.appt.changed.appt-out {
+  animation: gone var(--dur-fast) ease-in forwards;
+}
+
+@keyframes ring {
+  from {
+    box-shadow: 0 0 0 3px var(--teal);
+  }
+  to {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes gone {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* The reload bar floats over the grid so nothing moves when it appears. */
+.progress-line {
+  position: relative;
+  height: 0;
+}
+
+.progress-line mat-progress-bar {
+  position: absolute;
+  top: -4px;
+  inset-inline: 0;
 }

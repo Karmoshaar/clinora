@@ -13,6 +13,9 @@
       </a>
 
       <nav class="menu" aria-label="القائمة الرئيسية">
+        @if (activeIndex() >= 0) {
+          <span class="indicator" aria-hidden="true" [style.--i]="activeIndex()"></span>
+        }
         @for (item of items(); track item.path) {
           <a
             [routerLink]="item.path"

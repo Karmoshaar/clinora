@@ -90,7 +90,7 @@
   height: 18px;
 }
 
-/* The count is a mint disc like the avatars in the table. A new number slides in when a search changes it. */
+/* The count is a mint disc like the avatars in the table. */
 .total-badge {
   display: inline-flex;
   align-items: center;
@@ -112,20 +112,6 @@
   font-family: var(--head);
   font-size: var(--text-lg);
   font-weight: 700;
-  animation: count-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-@keyframes count-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .count {
-    animation: none;
-  }
 }
 
 .table-wrap {
@@ -269,12 +255,6 @@ app-pager {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .skeleton-row {
-    animation: none;
-  }
-}
-
 .state-box {
   display: grid;
   justify-items: center;
@@ -298,6 +278,41 @@ app-pager {
 
 .error-box mat-icon {
   color: var(--coral);
+}
+
+/* The saved row is tinted, then returns to normal: it answers "where did my change go?". */
+.patients-table tr.mat-mdc-row.saved {
+  animation: saved-row 1400ms var(--ease-out);
+}
+
+@keyframes saved-row {
+  0%,
+  35% {
+    background: var(--mint);
+  }
+}
+
+/* The avatar is mint too, so it turns white while the row is tinted. */
+.patients-table tr.saved .avatar {
+  animation: saved-avatar 1400ms var(--ease-out);
+}
+
+@keyframes saved-avatar {
+  0%,
+  35% {
+    background: var(--white);
+  }
+}
+
+.progress-line {
+  position: relative;
+  height: 0;
+}
+
+.progress-line mat-progress-bar {
+  position: absolute;
+  top: -1px;
+  inset-inline: 0;
 }
 
 /* On a phone each row becomes a card: name first, the rest as labelled lines. */

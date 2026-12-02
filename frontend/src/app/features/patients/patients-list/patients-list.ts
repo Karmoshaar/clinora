@@ -88,6 +88,16 @@ export class PatientsList {
 
   readonly loading = signal(true);
   readonly error = signal('');
+  /** True once a page has arrived: later requests keep the rows instead of rebuilding them. */
+  readonly loaded = signal(false);
+  readonly refreshing = computed(() => this.loading() && this.loaded());
+  /** The search the rows on screen belong to, so captions never run ahead of the data. */
+  readonly resultTerm = signal('');
+  /** The row of the patient just added or edited. */
+  readonly savedId = signal<number | null>(null);
+  private changedId: number | null = null;
+
+  readonly trackById = (_: number, patient: Patient): number => patient.id;
 
   constructor() {
     this.conditionsStore.load();
@@ -103,6 +113,7 @@ export class PatientsList {
             .pipe(
               catchError((err: unknown) => {
                 this.loading.set(false);
+                this.loaded.set(false);
                 this.error.set(
                   this.results.message(
                     err,
@@ -116,9 +127,12 @@ export class PatientsList {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((page) => {
+        this.savedId.set(this.changedId);
+        this.resultTerm.set(this.searchTerm());
         this.patients.set(page.items);
         this.total.set(page.total);
         this.loading.set(false);
+        this.loaded.set(true);
       });
     this.loadPatients();
 
@@ -130,6 +144,7 @@ export class PatientsList {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((term) => {
+        this.forgetSaved();
         this.searchTerm.set(term);
         this.pageIndex.set(0);
         this.loadPatients();
@@ -141,16 +156,27 @@ export class PatientsList {
   }
 
   onPage(event: PagerChange): void {
+    this.forgetSaved();
     this.pageIndex.set(event.pageIndex);
     this.pageSize.set(event.pageSize);
     this.loadPatients();
   }
 
   clearSearch(): void {
+    this.forgetSaved();
     this.searchControl.setValue('', { emitEvent: false });
     this.searchTerm.set('');
     this.pageIndex.set(0);
     this.loadPatients();
+  }
+
+  onRowAnimationEnd(id: number): void {
+    if (this.savedId() === id) this.forgetSaved();
+  }
+
+  private forgetSaved(): void {
+    this.changedId = null;
+    this.savedId.set(null);
   }
 
   openAdd(): void {
@@ -204,6 +230,7 @@ export class PatientsList {
 
     ref.afterClosed().subscribe((saved) => {
       if (saved) {
+        this.changedId = saved.id;
         this.loadPatients();
       }
     });

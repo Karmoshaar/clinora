@@ -66,6 +66,11 @@ export class Shell {
     () => this.items().find((item) => this.url().startsWith(item.path))?.label ?? '',
   );
 
+  /** Position of the current page in the menu, -1 when the page has no entry. */
+  readonly activeIndex = computed(() =>
+    this.items().findIndex((item) => this.url().startsWith(item.path)),
+  );
+
   logout(): void {
     this.auth.logout();
     void this.router.navigate(['/login']);

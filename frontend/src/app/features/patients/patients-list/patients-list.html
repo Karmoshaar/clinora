@@ -16,12 +16,12 @@
         }
       </label>
 
-      @if (!loading() && !error()) {
+      @if (loaded() && !error()) {
         <p class="total-badge" role="status">
           @for (count of [total()]; track count) {
-            <strong class="count num">{{ count }}</strong>
+            <strong class="count num tick">{{ count }}</strong>
           }
-          <span class="count-label">{{ searchTerm() ? 'نتيجة بحث' : 'مريض مسجّل' }}</span>
+          <span class="count-label">{{ resultTerm() ? 'نتيجة بحث' : 'مريض مسجّل' }}</span>
         </p>
       }
 
@@ -35,7 +35,16 @@
       }
     </div>
 
-    @if (loading()) {
+    @if (refreshing()) {
+      <div class="progress-line">
+        <mat-progress-bar
+          mode="indeterminate"
+          aria-label="جاري تحديث قائمة المرضى"
+        ></mat-progress-bar>
+      </div>
+    }
+
+    @if (loading() && !loaded()) {
       <mat-progress-bar
         mode="indeterminate"
         aria-label="جاري تحميل قائمة المرضى"
@@ -51,103 +60,112 @@
         <p>{{ error() }}</p>
         <button mat-stroked-button type="button" (click)="loadPatients()">إعادة المحاولة</button>
       </div>
-    } @else if (patients().length === 0) {
-      <div class="state-box empty-box">
-        <mat-icon>person_search</mat-icon>
-        @if (searchTerm()) {
-          <p>لا يوجد مريض بهذا الاسم أو الرقم.</p>
-          <button mat-stroked-button type="button" (click)="clearSearch()">مسح البحث</button>
+    } @else {
+      <div class="refreshable" [class.refreshing]="refreshing()" [attr.aria-busy]="refreshing()">
+        @if (patients().length === 0) {
+          <div class="state-box empty-box" [attr.inert]="refreshing() ? '' : null">
+            <mat-icon>person_search</mat-icon>
+            @if (resultTerm()) {
+              <p>لا يوجد مريض بهذا الاسم أو الرقم.</p>
+              <button mat-stroked-button type="button" (click)="clearSearch()">مسح البحث</button>
+            } @else {
+              <p>لا يوجد مرضى مسجلون بعد.</p>
+              @if (canManage()) {
+                <button mat-flat-button type="button" (click)="openAdd()">إضافة مريض</button>
+              }
+            }
+          </div>
         } @else {
-          <p>لا يوجد مرضى مسجلون بعد.</p>
-          @if (canManage()) {
-            <button mat-flat-button type="button" (click)="openAdd()">إضافة مريض</button>
-          }
+          <div class="table-wrap" [attr.inert]="refreshing() ? '' : null">
+            <table mat-table [dataSource]="patients()" [trackBy]="trackById" class="patients-table">
+              <ng-container matColumnDef="fullName">
+                <th mat-header-cell *matHeaderCellDef>المريض</th>
+                <td mat-cell *matCellDef="let patient" class="name-cell">
+                  <span class="avatar" aria-hidden="true">{{ initials(patient.fullName) }}</span>
+                  <span class="person">
+                    <b>{{ patient.fullName }}</b>
+                    <span class="sub">{{ formatAge(patient.birthDate) }}</span>
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="phone">
+                <th mat-header-cell *matHeaderCellDef>الهاتف</th>
+                <td mat-cell *matCellDef="let patient" data-label="الهاتف">
+                  <span class="num">{{ patient.phone }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="conditions">
+                <th mat-header-cell *matHeaderCellDef>تنبيه طبي</th>
+                <td mat-cell *matCellDef="let patient" data-label="تنبيه طبي">
+                  @let conds = patientConditions(patient.conditions);
+                  @if (conds.length) {
+                    <div class="chips">
+                      @for (cond of conds.slice(0, 2); track cond.id) {
+                        <span
+                          class="chip"
+                          [class.allergy]="cond.type === 'Allergy'"
+                          [class.chronic]="cond.type === 'Chronic'"
+                        >
+                          {{ cond.nameAr }}
+                        </span>
+                      }
+                      @if (conds.length > 2) {
+                        <span class="chip more" [attr.title]="moreNames(conds)"
+                          >+<span class="num">{{ conds.length - 2 }}</span></span
+                        >
+                      }
+                    </div>
+                  } @else {
+                    <span class="muted">—</span>
+                  }
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="lastVisitDate">
+                <th mat-header-cell *matHeaderCellDef>آخر زيارة</th>
+                <td mat-cell *matCellDef="let patient" data-label="آخر زيارة">
+                  @if (patient.lastVisitDate) {
+                    <span class="num">{{ patient.lastVisitDate }}</span>
+                  } @else {
+                    <span class="muted">—</span>
+                  }
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef class="actions-col"></th>
+                <td mat-cell *matCellDef="let patient" class="actions-col">
+                  <button
+                    mat-icon-button
+                    type="button"
+                    aria-label="تعديل بيانات المريض"
+                    (click)="openEdit(patient)"
+                  >
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
+              <tr
+                mat-row
+                *matRowDef="let row; columns: displayedColumns()"
+                [class.saved]="row.id === savedId()"
+                (animationend)="onRowAnimationEnd(row.id)"
+              ></tr>
+            </table>
+          </div>
+
+          <app-pager
+            [total]="total()"
+            [pageIndex]="pageIndex()"
+            [pageSize]="pageSize()"
+            (changed)="onPage($event)"
+          />
         }
       </div>
-    } @else {
-      <div class="table-wrap">
-        <table mat-table [dataSource]="patients()" class="patients-table">
-          <ng-container matColumnDef="fullName">
-            <th mat-header-cell *matHeaderCellDef>المريض</th>
-            <td mat-cell *matCellDef="let patient" class="name-cell">
-              <span class="avatar" aria-hidden="true">{{ initials(patient.fullName) }}</span>
-              <span class="person">
-                <b>{{ patient.fullName }}</b>
-                <span class="sub">{{ formatAge(patient.birthDate) }}</span>
-              </span>
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="phone">
-            <th mat-header-cell *matHeaderCellDef>الهاتف</th>
-            <td mat-cell *matCellDef="let patient" data-label="الهاتف">
-              <span class="num">{{ patient.phone }}</span>
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="conditions">
-            <th mat-header-cell *matHeaderCellDef>تنبيه طبي</th>
-            <td mat-cell *matCellDef="let patient" data-label="تنبيه طبي">
-              @let conds = patientConditions(patient.conditions);
-              @if (conds.length) {
-                <div class="chips">
-                  @for (cond of conds.slice(0, 2); track cond.id) {
-                    <span
-                      class="chip"
-                      [class.allergy]="cond.type === 'Allergy'"
-                      [class.chronic]="cond.type === 'Chronic'"
-                    >
-                      {{ cond.nameAr }}
-                    </span>
-                  }
-                  @if (conds.length > 2) {
-                    <span class="chip more" [attr.title]="moreNames(conds)"
-                      >+<span class="num">{{ conds.length - 2 }}</span></span
-                    >
-                  }
-                </div>
-              } @else {
-                <span class="muted">—</span>
-              }
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="lastVisitDate">
-            <th mat-header-cell *matHeaderCellDef>آخر زيارة</th>
-            <td mat-cell *matCellDef="let patient" data-label="آخر زيارة">
-              @if (patient.lastVisitDate) {
-                <span class="num">{{ patient.lastVisitDate }}</span>
-              } @else {
-                <span class="muted">—</span>
-              }
-            </td>
-          </ng-container>
-
-          <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef class="actions-col"></th>
-            <td mat-cell *matCellDef="let patient" class="actions-col">
-              <button
-                mat-icon-button
-                type="button"
-                aria-label="تعديل بيانات المريض"
-                (click)="openEdit(patient)"
-              >
-                <mat-icon>edit</mat-icon>
-              </button>
-            </td>
-          </ng-container>
-
-          <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedColumns()"></tr>
-        </table>
-      </div>
-
-      <app-pager
-        [total]="total()"
-        [pageIndex]="pageIndex()"
-        [pageSize]="pageSize()"
-        (changed)="onPage($event)"
-      />
     }
   </div>
 </section>

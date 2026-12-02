@@ -66,4 +66,15 @@ describe('Shell', () => {
     expect(auth.isLoggedIn()).toBe(false);
     expect(navigate).toHaveBeenCalledWith(['/login']);
   });
+
+  it('moves the menu indicator to the current page', async () => {
+    const { el, router } = await open('Admin');
+    const indicator = () => el.querySelector<HTMLElement>('.indicator')!;
+    expect(indicator().style.getPropertyValue('--i')).toBe('0');
+
+    await router.navigateByUrl('/users');
+    await new Promise((resolve) => setTimeout(resolve));
+    TestBed.tick();
+    expect(indicator().style.getPropertyValue('--i')).toBe('1');
+  });
 });
