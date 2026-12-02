@@ -8,6 +8,10 @@
 | `backend/` | ASP.NET Core API وقاعدة SQL Server (يضيفه مطور الخلفية) |
 | `docs/ui-prototype/` | نموذج الواجهات الكامل بـ HTML، المرجع البصري لكل شاشة |
 
+## للمطورين وأدوات الذكاء الاصطناعي
+
+ابدأ من [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) ثم [docs/SRS.md](docs/SRS.md) و[docs/TASKS.md](docs/TASKS.md).
+
 ## تشغيل الواجهة
 
 ```bash

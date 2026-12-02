@@ -2,6 +2,8 @@
 
 نظام إدارة عيادة الأسنان. المستودع: `frontend/` (Angular 21)، و`backend/` (ASP.NET Core، يضيفه مطور الخلفية)، و`docs/ui-prototype/` (مرجع التصميم بـ HTML).
 
+**ابدأ بقراءة `docs/PROJECT_CONTEXT.md`** (المشروع والصلاحيات وقواعد الأعمال والخطة) و`AGENTS.md` للأدوات الأخرى.
+
 ## الواجهة (frontend)
 
 - **الأسلوب: feature-first.** اقرأ `frontend/ARCHITECTURE.md` قبل أي تعديل. القواعد باختصار: كل ميزة في `src/app/features/<name>/`، وتستورد الميزات من بعضها عبر `@features/<name>` فقط، و`shared/` لا يستورد من الميزات، والاتصال بالخادم في `*-api.ts` وبديله `mock-*-api.ts` بمفتاح `useMock`.
