@@ -14,6 +14,11 @@ export const routes: Routes = [
       data: nav('الرئيسية', 'home'),
       loadChildren: () => import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES),
     },
+    {
+      path: 'patients',
+      data: nav('المرضى', 'people'),
+      loadChildren: () => import('./features/patients/patients.routes').then((m) => m.PATIENTS_ROUTES),
+    },
     { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   ]),
   { path: '**', redirectTo: 'dashboard' },
