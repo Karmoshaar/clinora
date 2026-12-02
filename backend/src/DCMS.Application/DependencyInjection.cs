@@ -1,0 +1,24 @@
+﻿using DCMS.Application.Interfaces.Services;
+using DCMS.Application.Services;
+using DCMS.Application.Validators.Patients;
+using FluentValidation;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace DCMS.Application;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddApplication(
+        this IServiceCollection services)
+    {
+        services.AddValidatorsFromAssemblyContaining<
+            CreatePatientDtoValidator>(
+                ServiceLifetime.Scoped);
+
+        services.AddScoped<
+            IPatientService,
+            PatientService>();
+
+        return services;
+    }
+}
