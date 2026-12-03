@@ -13,6 +13,17 @@
   grid-column: 1 / -1;
 }
 
+.no-match {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: -8px;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
 .option-phone {
   margin-inline-start: 8px;
   color: var(--muted);

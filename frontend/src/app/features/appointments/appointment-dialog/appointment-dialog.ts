@@ -11,7 +11,12 @@ import {
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import {
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogModule,
+  MatDialogRef,
+} from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -19,11 +24,14 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { EMPTY, catchError, debounceTime, filter, of, switchMap } from 'rxjs';
 
+import { AuthService } from '@core/auth';
 import { ResultHandler } from '@core/http';
-import { DoctorOption } from '@core/lookups';
+import { DoctorOption, MedicalConditionsStore } from '@core/lookups';
 import { UnsavedWorkService } from '@core/unsaved-work';
 import { provideIsoDates } from '@shared/date/iso-date-adapter';
 import { Patient, PatientsApi } from '@features/patients';
+import { PatientDialog, PatientDialogData } from '@features/patients/ui';
+import { normalizeDigits } from '@shared/date/digits';
 import { AppointmentsApi } from '../appointments-api';
 import { Appointment } from '../appointments.models';
 import { END_TIMES, SLOT_MINUTES, START_TIMES, slotIndex, slotTime } from '../appointments.time';
@@ -76,6 +84,12 @@ export class AppointmentDialog {
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialogRef = inject(MatDialogRef<AppointmentDialog, Appointment | undefined>);
   readonly data = inject<AppointmentDialogData>(MAT_DIALOG_DATA);
+  private readonly auth = inject(AuthService);
+  private readonly dialog = inject(MatDialog);
+  private readonly conditions = inject(MedicalConditionsStore);
+  readonly canAddPatient = this.auth.can('patients.manage');
+  /** The text that matched nobody, offered as a new patient. */
+  readonly unmatched = signal('');
 
   readonly isEdit = Boolean(this.data.appointment);
   readonly startTimes = START_TIMES;
@@ -137,6 +151,7 @@ export class AppointmentDialog {
         debounceTime(250),
         switchMap((term) => {
           const q = term.trim();
+          this.unmatched.set('');
           if (!q) {
             this.patientOptions.set([]);
             return EMPTY;
@@ -151,7 +166,16 @@ export class AppointmentDialog {
       .subscribe((page) => {
         this.patientOptions.set(page.items);
         this.searching.set(false);
+        const typed = this.form.controls.patient.value;
+        if (page.items.length === 0 && typeof typed === 'string') this.unmatched.set(typed.trim());
       });
+
+    this.form.controls.patient.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => {
+        if (typeof value !== 'string') this.unmatched.set('');
+      });
+    this.conditions.load();
 
     // Picking a start time proposes an end time one hour later, still editable.
     this.form.controls.startTime.valueChanges
@@ -172,6 +196,26 @@ export class AppointmentDialog {
     const last = END_TIMES[END_TIMES.length - 1];
     const wanted = slotTime(slotIndex(start) + 60 / SLOT_MINUTES);
     return slotIndex(wanted) > slotIndex(last) ? last : wanted;
+  }
+
+  /** Registers the patient without losing what is already filled in the booking. */
+  addPatient(): void {
+    const typed = this.unmatched();
+    const digits = normalizeDigits(typed).replace(/\s/g, '');
+    const draft = /^\d+$/.test(digits) ? { phone: digits } : { fullName: typed };
+    this.dialog
+      .open<PatientDialog, PatientDialogData, Patient | undefined>(PatientDialog, {
+        width: '560px',
+        maxWidth: '95vw',
+        data: { conditions: this.conditions.conditions(), draft },
+      })
+      .afterClosed()
+      .subscribe((saved) => {
+        if (!saved) return;
+        this.form.controls.patient.setValue(saved);
+        this.form.controls.patient.markAsDirty();
+        this.unmatched.set('');
+      });
   }
 
   requestClose(): void {

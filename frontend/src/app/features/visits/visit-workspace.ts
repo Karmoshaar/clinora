@@ -8,18 +8,12 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  FormGroupDirective,
-  NonNullableFormBuilder,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EMPTY, Subject, catchError, forkJoin, switchMap } from 'rxjs';
 
@@ -38,7 +32,6 @@ import { ServiceItem, Visit, VisitContext, VisitItem } from './visits.models';
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
-    MatSelectModule,
     ToothChart,
   ],
   templateUrl: './visit-workspace.html',
@@ -73,12 +66,6 @@ export class VisitWorkspace implements HasUnsavedWork {
     diagnosis: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(500)]],
     notes: ['', [Validators.maxLength(1000)]],
   });
-  readonly itemForm = this.fb.group({
-    serviceId: [null as number | null, [Validators.required]],
-    quantity: [1, [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)]],
-    unitPrice: [0, [Validators.required, Validators.min(0)]],
-  });
-
   readonly visit = computed(() => this.context()?.visit ?? null);
   readonly recording = computed(() => {
     const c = this.context();
@@ -117,13 +104,6 @@ export class VisitWorkspace implements HasUnsavedWork {
   );
 
   constructor() {
-    this.itemForm.controls.serviceId.valueChanges
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((id) => {
-        const service = this.services().find((s) => s.id === id);
-        if (service) this.itemForm.controls.unitPrice.setValue(service.price);
-      });
-
     // The complaint disappears as soon as the user starts fixing it.
     this.notesForm.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -161,28 +141,35 @@ export class VisitWorkspace implements HasUnsavedWork {
     this.refresh.next();
   }
 
-  /** `formView` clears the "submitted" state, so the emptied form does not turn red. */
-  addItem(formView?: FormGroupDirective): void {
-    if (this.itemForm.invalid) {
-      this.itemForm.markAllAsTouched();
-      return;
-    }
-    const { serviceId, quantity, unitPrice } = this.itemForm.getRawValue();
-    const service = this.services().find((s) => s.id === serviceId)!;
+  /** One tap: the chosen service goes on the selected tooth, once, at the catalogue price. */
+  addItem(service: ServiceItem): void {
     this.items.update((items) => [
       ...items,
       {
         serviceId: service.id,
         serviceName: service.name,
         toothNumber: this.tooth(),
-        quantity: Number(quantity),
-        unitPrice: Number(unitPrice),
+        quantity: 1,
+        unitPrice: service.price,
       },
     ]);
-    const empty = { serviceId: null, quantity: 1, unitPrice: 0 };
-    if (formView) formView.resetForm(empty);
-    else this.itemForm.reset(empty);
+    // Cleared so the next service does not land on this tooth by accident.
     this.tooth.set(null);
+    this.submitError.set('');
+  }
+
+  setQuantity(index: number, value: string): void {
+    this.patchItem(index, { quantity: Math.max(1, Math.floor(Number(value) || 1)) });
+  }
+
+  setPrice(index: number, value: string): void {
+    this.patchItem(index, { unitPrice: Math.max(0, Number(value) || 0) });
+  }
+
+  private patchItem(index: number, change: Partial<VisitItem>): void {
+    this.items.update((items) =>
+      items.map((item, i) => (i === index ? { ...item, ...change } : item)),
+    );
   }
 
   removeItem(index: number): void {
@@ -243,6 +230,11 @@ export class VisitWorkspace implements HasUnsavedWork {
       },
       error: (err: unknown) => this.fail(err),
     });
+  }
+
+  /** What still stops the visit from being saved, said next to the button. */
+  missing(): string {
+    return this.notesForm.controls.diagnosis.invalid ? 'ينقص التشخيص' : '';
   }
 
   hasUnsavedChanges(): boolean {
