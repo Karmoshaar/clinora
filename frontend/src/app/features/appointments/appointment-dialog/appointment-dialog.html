@@ -26,6 +26,18 @@
         }
       </mat-form-field>
 
+      @if (unmatched()) {
+        <div class="full no-match" role="status">
+          <span>لا مريض يطابق «{{ unmatched() }}».</span>
+          @if (canAddPatient) {
+            <button mat-stroked-button type="button" (click)="addPatient()">
+              <mat-icon>person_add</mat-icon>
+              <span>إضافة مريض جديد</span>
+            </button>
+          }
+        </div>
+      }
+
       <mat-form-field appearance="outline">
         <mat-label>الطبيب</mat-label>
         <mat-select formControlName="doctorId" required>

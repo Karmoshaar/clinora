@@ -99,48 +99,28 @@
       }
 
       @if (recording()) {
-        <form
-          class="panel"
-          [formGroup]="itemForm"
-          #itemView="ngForm"
-          (ngSubmit)="addItem(itemView)"
-          novalidate
-        >
+        <section class="panel services">
           <h2>إضافة علاج</h2>
-          <p class="target">
+          <p class="target" aria-live="polite">
             @if (tooth(); as number) {
               على السن <strong class="num">{{ number }}</strong>
               <button mat-button type="button" (click)="tooth.set(null)">اجعله إجراءً عاماً</button>
             } @else {
-              إجراء عام (بلا سن)
+              إجراء عام (بلا سن). لعلاج سن اختره من المخطط أولاً.
             }
           </p>
-          <mat-form-field appearance="outline" class="wide">
-            <mat-label>الخدمة</mat-label>
-            <mat-select formControlName="serviceId" required>
-              @for (service of services(); track service.id) {
-                <mat-option [value]="service.id">{{ service.name }}</mat-option>
-              }
-            </mat-select>
-            <mat-error>اختر الخدمة.</mat-error>
-          </mat-form-field>
-          <div class="pair">
-            <mat-form-field appearance="outline">
-              <mat-label>الكمية</mat-label>
-              <input matInput type="number" min="1" step="1" formControlName="quantity" />
-              <mat-error>عدد صحيح من 1.</mat-error>
-            </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>سعر الوحدة ($)</mat-label>
-              <input matInput type="number" min="0" formControlName="unitPrice" />
-              <mat-error>السعر صفر أو أكثر.</mat-error>
-            </mat-form-field>
+          <div class="picker">
+            @for (service of services(); track service.id) {
+              <button mat-stroked-button type="button" (click)="addItem(service)">
+                <mat-icon>add</mat-icon>
+                <span>{{ service.name }}</span>
+                <span class="price"
+                  ><span class="num">${{ service.price }}</span></span
+                >
+              </button>
+            }
           </div>
-          <button mat-stroked-button type="submit">
-            <mat-icon>add</mat-icon>
-            <span>إضافة إلى الزيارة</span>
-          </button>
-        </form>
+        </section>
       }
 
       @if (recording() || visit()) {
@@ -157,9 +137,34 @@
                     } @else {
                       إجراء عام
                     }
-                    ، الكمية <span class="num">{{ item.quantity }}</span>
+                    @if (!recording()) {
+                      ، الكمية <span class="num">{{ item.quantity }}</span>
+                    }
                   </span>
                 </span>
+                @if (recording()) {
+                  <label class="mini">
+                    <span>الكمية</span>
+                    <input
+                      class="num qty"
+                      type="number"
+                      min="1"
+                      step="1"
+                      [value]="item.quantity"
+                      (change)="setQuantity($index, $any($event.target).value)"
+                    />
+                  </label>
+                  <label class="mini">
+                    <span>السعر $</span>
+                    <input
+                      class="num cost"
+                      type="number"
+                      min="0"
+                      [value]="item.unitPrice"
+                      (change)="setPrice($index, $any($event.target).value)"
+                    />
+                  </label>
+                }
                 <span class="num">${{ item.quantity * item.unitPrice }}</span>
                 @if (recording()) {
                   <button
@@ -183,22 +188,29 @@
             <dd class="grand num">${{ visit()?.total ?? estimate() }}</dd>
           </dl>
 
-          @if (submitError()) {
+          @if (!recording() && submitError()) {
             <p class="submit-error" role="alert">{{ submitError() }}</p>
-          }
-          @if (recording()) {
-            <button
-              mat-flat-button
-              type="button"
-              class="save"
-              [disabled]="saving()"
-              (click)="save()"
-            >
-              {{ saving() ? 'جاري الحفظ...' : 'حفظ الزيارة' }}
-            </button>
           }
         </section>
       }
     </div>
   </div>
+
+  @if (recording()) {
+    <div class="save-bar">
+      @if (submitError()) {
+        <p class="submit-error" role="alert">{{ submitError() }}</p>
+      }
+      <p class="sum">
+        <span>الإجمالي التقديري</span>
+        <strong class="num">${{ estimate() }}</strong>
+      </p>
+      @if (missing(); as what) {
+        <p class="missing">{{ what }}</p>
+      }
+      <button mat-flat-button type="button" class="save" [disabled]="saving()" (click)="save()">
+        {{ saving() ? 'جاري الحفظ...' : 'حفظ الزيارة' }}
+      </button>
+    </div>
+  }
 }

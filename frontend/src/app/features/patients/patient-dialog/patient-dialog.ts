@@ -37,6 +37,8 @@ import { Gender, Patient, PatientUpsertRequest } from '../patients.models';
 export interface PatientDialogData {
   patient?: Patient;
   conditions: MedicalCondition[];
+  /** Prefill for a new patient, e.g. what was typed in a search box. */
+  draft?: { fullName?: string; phone?: string };
 }
 
 export function todayIsoDate(now = new Date()): string {
@@ -97,10 +99,13 @@ export class PatientDialog {
   readonly selectedConditions = signal<Set<number>>(new Set(this.initialConditions));
 
   readonly form = inject(NonNullableFormBuilder).group({
-    fullName: [this.data.patient?.fullName ?? '', [Validators.required, nonBlankValidator]],
+    fullName: [
+      this.data.patient?.fullName ?? this.data.draft?.fullName ?? '',
+      [Validators.required, nonBlankValidator],
+    ],
     nationalId: [this.data.patient?.nationalId ?? ''],
     phone: [
-      this.data.patient?.phone ?? '',
+      this.data.patient?.phone ?? this.data.draft?.phone ?? '',
       [Validators.required, Validators.pattern(/^\d{7,15}$/)],
     ],
     birthDate: [this.data.patient?.birthDate ?? '', [Validators.required, notFutureDateValidator]],

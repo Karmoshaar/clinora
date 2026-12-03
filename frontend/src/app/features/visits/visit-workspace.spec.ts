@@ -54,8 +54,8 @@ function setup(over: Partial<VisitContext> = {}, create = vi.fn().mockReturnValu
   const el = fixture.nativeElement as HTMLElement;
   const addRootCanal = (tooth: number | null) => {
     screen.tooth.set(tooth);
-    screen.itemForm.controls.serviceId.setValue(2);
-    screen.addItem();
+    fixture.detectChanges();
+    el.querySelector<HTMLButtonElement>('.picker button')!.click();
     fixture.detectChanges();
   };
   return { fixture, screen, el, api, create, addRootCanal };
@@ -159,5 +159,27 @@ describe('VisitWorkspace', () => {
     expect(el.textContent).toContain('إجمالي الفاتورة');
     expect(el.querySelector('.save')).toBeNull();
     expect(el.textContent).not.toContain('تعديل التشخيص');
+  });
+
+  it('clears the tooth after adding, and lets quantity and price be corrected on the line', () => {
+    const { screen, addRootCanal } = setup();
+    addRootCanal(46);
+    expect(screen.tooth()).toBeNull();
+
+    screen.setQuantity(0, '3');
+    screen.setPrice(0, '50');
+    expect(screen.estimate()).toBe(170);
+    screen.setQuantity(0, '0');
+    screen.setPrice(0, '-5');
+    expect(screen.items()[0]).toMatchObject({ quantity: 1, unitPrice: 0 });
+  });
+
+  it('says next to the button what is still missing', () => {
+    const { el, screen, fixture } = setup();
+    expect(el.querySelector('.save-bar .missing')?.textContent).toContain('ينقص التشخيص');
+    screen.notesForm.controls.diagnosis.setValue('تسوس');
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(el.querySelector('.save-bar .missing')).toBeNull();
   });
 });

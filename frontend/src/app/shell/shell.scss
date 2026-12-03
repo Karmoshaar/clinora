@@ -2,8 +2,10 @@
   display: block;
 }
 
+/* A fixed height makes only the content scroll: the sidebar stays, and sticky bars can stick. */
 .shell {
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
   background: var(--enamel);
 }
 
