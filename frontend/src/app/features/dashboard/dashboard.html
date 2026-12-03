@@ -115,7 +115,7 @@
           <li>
             <span class="who">
               <b>{{ invoice.patientName }}</b>
-              <span class="muted num">{{ invoice.code }}</span>
+              <a class="num" [routerLink]="['/invoices', invoice.id]">{{ invoice.code }}</a>
               <span class="meter" aria-hidden="true">
                 <i [style.width.%]="(invoice.paid / invoice.total) * 100"></i>
               </span>

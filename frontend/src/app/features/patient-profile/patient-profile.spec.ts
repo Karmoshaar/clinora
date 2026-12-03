@@ -24,6 +24,7 @@ const visit = (id: number, diagnosis: string, toothNumber: number | null) => ({
   notes: null,
   items: [{ serviceId: 1, serviceName: 'حشوة', toothNumber, quantity: 1, unitPrice: 40 }],
   total: 60,
+  invoiceId: 1,
   invoiceCode: 'INV-1',
 });
 
@@ -55,6 +56,9 @@ const DATA: PatientProfileData = {
     {
       id: 1,
       code: 'INV-1',
+      patientId: 1,
+      patientName: 'سامر حداد',
+      doctorName: 'رنا الخطيب',
       date: '2026-09-03',
       netAmount: 60,
       paidAmount: 20,

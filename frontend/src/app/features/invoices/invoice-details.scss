@@ -1,0 +1,230 @@
+/* One centred sheet: the invoice and its balance are one thing. */
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  color: var(--teal-d);
+  text-decoration: none;
+}
+
+.sheet {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  background: var(--white);
+}
+
+header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+h2 {
+  font-size: var(--text-xl);
+}
+
+h2 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+h2 a:hover,
+h2 a:focus-visible {
+  color: var(--teal-d);
+  text-decoration: underline;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+
+.meta,
+.muted {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.balance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 28px;
+  padding: 16px 20px;
+  border-radius: var(--r-m);
+  background: var(--ink);
+  color: var(--mint);
+}
+
+.owed {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.owed strong {
+  color: var(--white);
+  font-family: var(--head);
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.progress {
+  display: grid;
+  flex: 0 1 240px;
+  gap: 6px;
+  font-size: var(--text-sm);
+}
+
+.bar-paid {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(var(--mint), var(--mint)) right /
+    calc(var(--paid) / var(--net) * 100%) 100% no-repeat
+    color-mix(in srgb, var(--mint) 22%, transparent);
+}
+
+.balance.settled {
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+.settled .owed strong {
+  color: var(--green);
+}
+
+.settled .bar-paid {
+  background: var(--green);
+}
+
+.lines li,
+.payments li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  min-width: 0;
+}
+
+.sums {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 16px;
+  margin-top: -18px;
+  padding-top: 12px;
+  border-top: 2px solid var(--ink);
+}
+
+dt {
+  color: var(--muted);
+}
+
+.net {
+  color: var(--ink);
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+/* Like the stub of a receipt: what came in, under the perforation. */
+.payments {
+  padding-top: 16px;
+  border-top: 2px dashed var(--line);
+}
+
+.payments h3 {
+  margin-bottom: 6px;
+}
+
+.amount {
+  font-weight: 600;
+}
+
+.voided .amount,
+.voided .what > span:first-child {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.reason {
+  flex-basis: 100%;
+  color: var(--coral);
+  font-size: var(--text-sm);
+}
+
+.chip {
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: var(--amber-bg);
+  color: var(--amber);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chip[data-status='Paid'] {
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+.chip[data-status='Unpaid'] {
+  background: var(--coral-bg);
+  color: var(--coral);
+}
+
+.state {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 40px 16px;
+}
+
+.skeleton {
+  height: 460px;
+  border-radius: var(--r-m);
+  background: var(--mint);
+  opacity: 0.5;
+}
+
+@media (max-width: 600px) {
+  .sheet {
+    padding: 16px;
+  }
+
+  .progress {
+    flex-basis: 100%;
+  }
+}

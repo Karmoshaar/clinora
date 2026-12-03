@@ -23,6 +23,7 @@ export interface Visit {
   consultationFee: number;
   /** Computed by the server when the invoice is created. */
   total: number;
+  invoiceId: number;
   invoiceCode: string;
 }
 
@@ -69,5 +70,6 @@ export interface VisitRecord {
   items: VisitItem[];
   /** Computed by the server. */
   total: number;
+  invoiceId: number;
   invoiceCode: string;
 }

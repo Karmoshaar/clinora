@@ -1,0 +1,288 @@
+:host {
+  display: block;
+  max-width: 1100px;
+  margin-inline: auto;
+}
+
+.panel {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  background: var(--white);
+}
+
+.bar,
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.bar {
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.search {
+  display: flex;
+  flex: 1 1 280px;
+  align-items: center;
+  gap: 8px;
+  max-width: 420px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: 999px;
+  color: var(--muted);
+}
+
+.search:focus-within {
+  border-color: var(--teal);
+  outline: 2px solid var(--teal);
+  outline-offset: -1px;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.clear {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* One control with four positions, not four separate buttons. */
+.filters {
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--enamel);
+}
+
+.filters button {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.filters button:hover {
+  color: var(--ink);
+}
+
+.filters button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--white);
+  font-weight: 600;
+}
+
+.scope {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.columns,
+.rows a {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) minmax(0, 1.2fr) 90px 120px;
+  align-items: center;
+  gap: 4px 20px;
+  padding: 10px 12px;
+}
+
+.columns {
+  padding-top: 14px;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.rows li {
+  border-top: 1px solid var(--line);
+}
+
+.rows a {
+  color: var(--text);
+  text-decoration: none;
+  transition: background var(--dur-fast) var(--ease-out);
+}
+
+.rows a:hover {
+  background: var(--enamel);
+}
+
+.rows a:focus-visible {
+  outline-offset: -3px;
+}
+
+.who,
+.collected {
+  display: grid;
+  min-width: 0;
+}
+
+.who strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+
+.meta,
+.doctor,
+.collected,
+.nothing {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.collected {
+  gap: 5px;
+}
+
+.bar-paid {
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(var(--teal), var(--teal)) right /
+    calc(var(--paid) / var(--net) * 100%) 100% no-repeat var(--line);
+}
+
+/* What is still owed is what this page is opened for. */
+.due strong {
+  color: var(--ink);
+  font-family: var(--head);
+  font-size: var(--text-lg);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.chip {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--amber-bg);
+  color: var(--amber);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chip[data-status='Paid'] {
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+.chip[data-status='Unpaid'] {
+  background: var(--coral-bg);
+  color: var(--coral);
+}
+
+.progress-line {
+  position: relative;
+  height: 0;
+}
+
+.state {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 40px 16px;
+  text-align: center;
+}
+
+.skeleton {
+  display: grid;
+  gap: 10px;
+  padding-top: 16px;
+}
+
+.skeleton span {
+  height: 48px;
+  border-radius: var(--r-s);
+  background: var(--enamel);
+}
+
+/* On a phone: who and how much first, then the rest. */
+@media (max-width: 760px) {
+  .columns {
+    display: none;
+  }
+
+  .filters {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+
+  .filters button {
+    flex: 1 0 auto;
+    padding: 0 10px;
+  }
+
+  .rows a {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'who due'
+      'doctor status'
+      'collected collected';
+    gap: 6px 12px;
+    padding: 14px 4px;
+  }
+
+  .who {
+    grid-area: who;
+  }
+
+  .due {
+    grid-area: due;
+    justify-self: end;
+  }
+
+  .doctor {
+    grid-area: doctor;
+  }
+
+  .status {
+    grid-area: status;
+    justify-self: end;
+  }
+
+  .collected {
+    grid-area: collected;
+  }
+}

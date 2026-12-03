@@ -1,0 +1,114 @@
+<a class="back" routerLink="/invoices">
+  <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+  <span>الفواتير</span>
+</a>
+
+@if (error()) {
+  <div class="state" role="alert">
+    <mat-icon aria-hidden="true">error_outline</mat-icon>
+    <p>{{ error() }}</p>
+    <button mat-stroked-button type="button" (click)="load()">إعادة المحاولة</button>
+  </div>
+} @else if (invoice(); as i) {
+  <article class="sheet">
+    <header>
+      <div>
+        <h2>
+          <a [routerLink]="['/patients', i.patientId]">{{ i.patientName }}</a>
+        </h2>
+        <p class="meta">
+          <span class="num">{{ i.code }}</span>
+          <span>{{ dayLabel(i.date) }}</span>
+          <span>د. {{ i.doctorName }}</span>
+        </p>
+      </div>
+      <span class="chip" [attr.data-status]="i.status">{{ statusLabels[i.status] }}</span>
+    </header>
+
+    <!-- The answer first: what is still owed. -->
+    <section class="balance" [class.settled]="i.remainingAmount === 0">
+      <p class="owed">
+        <span>المتبقي</span>
+        @for (amount of [i.remainingAmount]; track amount) {
+          <strong class="num tick">{{ money(amount) }}</strong>
+        }
+      </p>
+      <div class="progress">
+        <p>
+          دُفع <span class="num">{{ money(i.paidAmount) }}</span> من
+          <span class="num">{{ money(i.netAmount) }}</span>
+        </p>
+        <span
+          class="bar-paid"
+          aria-hidden="true"
+          [style.--paid]="i.paidAmount"
+          [style.--net]="i.netAmount || 1"
+        ></span>
+      </div>
+    </section>
+
+    <ul class="lines" aria-label="بنود الفاتورة">
+      <li>
+        <span class="what">رسوم الكشف</span>
+        <span class="num">{{ money(i.consultationFee) }}</span>
+      </li>
+      @for (item of i.items; track $index) {
+        <li>
+          <span class="what">
+            <span>{{ item.serviceName }}</span>
+            @if (item.toothNumber) {
+              <span class="muted"
+                >السن <span class="num">{{ item.toothNumber }}</span></span
+              >
+            }
+            @if (item.quantity > 1) {
+              <span class="num muted">{{ item.quantity }} × {{ money(item.unitPrice) }}</span>
+            }
+          </span>
+          <span class="num">{{ money(item.lineTotal) }}</span>
+        </li>
+      }
+    </ul>
+
+    <!-- Without a discount the total and the net are one number, so it is said once. -->
+    <dl class="sums">
+      @if (i.discount > 0) {
+        <dt>الإجمالي</dt>
+        <dd class="num">{{ money(i.totalAmount) }}</dd>
+        <dt>الخصم</dt>
+        <dd class="num">-{{ money(i.discount) }}</dd>
+        <dt class="net">الصافي</dt>
+        <dd class="num net">{{ money(i.netAmount) }}</dd>
+      } @else {
+        <dt class="net">الإجمالي</dt>
+        <dd class="num net">{{ money(i.netAmount) }}</dd>
+      }
+    </dl>
+
+    <section class="payments">
+      <h3>الدفعات</h3>
+      <ul>
+        @for (payment of i.payments; track payment.id) {
+          <li [class.voided]="payment.voided">
+            <span class="what">
+              <span>{{ methodLabels[payment.method] }}</span>
+              <span class="num muted">{{ date(payment.date) }}</span>
+              <span class="muted">استلمها {{ payment.receivedBy }}</span>
+              @if (payment.voided; as v) {
+                <span class="reason">
+                  ملغاة: {{ v.reason }} ألغاها {{ v.by }} في
+                  <span class="num">{{ date(v.date) }}</span>
+                </span>
+              }
+            </span>
+            <span class="num amount">{{ money(payment.amount) }}</span>
+          </li>
+        } @empty {
+          <li class="muted">لا دفعات على هذه الفاتورة بعد.</li>
+        }
+      </ul>
+    </section>
+  </article>
+} @else {
+  <div class="skeleton" role="status" aria-label="جاري تحميل الفاتورة"></div>
+}

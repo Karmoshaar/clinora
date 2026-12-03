@@ -258,3 +258,8 @@ circle[data-status] {
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+.who a {
+  justify-self: start;
+  color: var(--teal-d);
+}

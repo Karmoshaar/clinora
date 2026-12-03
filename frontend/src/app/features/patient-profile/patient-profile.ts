@@ -27,11 +27,13 @@ import {
   formatDayLabel,
 } from '@features/appointments/ui';
 import { PatientAttachments } from '@features/attachments/ui';
+import { INVOICE_STATUS_LABELS } from '@features/invoices';
 import { Patient, calculateAgeYears, formatAge, initials } from '@features/patients';
+import { formatMoney } from '@shared/format/money';
 import { PatientDialog, PatientDialogData } from '@features/patients/ui';
 import { ConditionsDialog, ConditionsDialogData } from './conditions-dialog';
 import { PatientProfileApi } from './patient-profile-api';
-import { INVOICE_STATUS_LABELS, PatientProfileData } from './patient-profile.models';
+import { PatientProfileData } from './patient-profile.models';
 import { VisitHistory } from './visit-history';
 
 const TABS = ['visits', 'appointments', 'invoices', 'files'] as const;
@@ -88,6 +90,7 @@ export class PatientProfile {
   readonly dayLabel = formatDayLabel;
   readonly formatAge = formatAge;
   readonly initials = initials;
+  readonly money = formatMoney;
 
   /** Null while the catalog is missing: "no allergies" is never said on a guess. */
   private readonly conditions = computed<MedicalCondition[] | null>(() => {

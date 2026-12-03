@@ -45,6 +45,13 @@ export const routes: Routes = [
       canActivate: [capabilityGuard('visits.view')],
       loadChildren: () => import('./features/visits/visits.routes').then((m) => m.VISITS_ROUTES),
     },
+    {
+      path: 'invoices',
+      data: nav('الفواتير', 'receipt_long', 'invoices.view'),
+      canActivate: [capabilityGuard('invoices.view')],
+      loadChildren: () =>
+        import('./features/invoices/invoices.routes').then((m) => m.INVOICES_ROUTES),
+    },
     { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   ]),
   { path: '**', redirectTo: 'dashboard' },
