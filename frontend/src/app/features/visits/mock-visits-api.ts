@@ -28,47 +28,83 @@ const SERVICES: ServiceItem[] = [
   { id: 5, name: 'تنظيف وتلميع', price: 25 },
 ];
 
-/** Visits from before today, so a patient file has something to show. */
-const EARLIER_VISITS: (VisitRecord & { patientId: number })[] = [
-  {
-    id: 901,
-    patientId: 1,
-    date: '2026-09-03',
-    doctorName: 'رنا الخطيب',
-    diagnosis: 'تسوس في الرحى السفلية اليسرى',
-    notes: 'مراجعة بعد ثلاثة أشهر.',
-    items: [
-      { serviceId: 1, serviceName: 'حشوة ضوئية', toothNumber: 36, quantity: 1, unitPrice: 40 },
-    ],
-    total: 60,
-    invoiceCode: 'INV-0981',
-  },
-  {
-    id: 902,
-    patientId: 1,
-    date: '2026-10-01',
-    doctorName: 'عمر السيد',
-    diagnosis: 'تصبغات على القواطع',
-    notes: null,
-    items: [
-      { serviceId: 5, serviceName: 'تنظيف وتلميع', toothNumber: 11, quantity: 1, unitPrice: 25 },
-    ],
-    total: 45,
-    invoiceCode: 'INV-1007',
-  },
-  {
-    id: 903,
-    patientId: 1,
-    date: '2026-11-24',
-    doctorName: 'رنا الخطيب',
-    diagnosis: 'التهاب لثة خفيف',
-    notes: 'العناية بالخيط يومياً.',
-    items: [
-      { serviceId: 5, serviceName: 'تنظيف وتلميع', toothNumber: null, quantity: 1, unitPrice: 25 },
-    ],
-    total: 45,
-    invoiceCode: 'INV-1031',
-  },
+type MockRecord = VisitRecord & { patientId: number; consultationFee: number };
+
+/** The invoice number doubles as the visit id. Each item is [service id, tooth]. */
+function earlier(
+  number: number,
+  patientId: number,
+  date: string,
+  doctorName: string,
+  diagnosis: string,
+  treatments: [number, number | null][],
+  notes: string | null = null,
+): MockRecord {
+  const items = treatments.map(([serviceId, toothNumber]) => {
+    const service = SERVICES.find((s) => s.id === serviceId)!;
+    return {
+      serviceId,
+      serviceName: service.name,
+      toothNumber,
+      quantity: 1,
+      unitPrice: service.price,
+    };
+  });
+  return {
+    id: number,
+    patientId,
+    date,
+    doctorName,
+    diagnosis,
+    notes,
+    items,
+    consultationFee: CONSULTATION_FEE,
+    total: totalOf(items),
+    invoiceId: number,
+    invoiceCode: codeOf(number),
+  };
+}
+
+const codeOf = (number: number): string => `INV-${String(number).padStart(4, '0')}`;
+
+function totalOf(items: { quantity: number; unitPrice: number }[]): number {
+  return items.reduce((sum, i) => sum + i.quantity * i.unitPrice, CONSULTATION_FEE);
+}
+
+const LAST_SAMPLE_INVOICE = 1042;
+const RANA = 'رنا الخطيب';
+const OMAR = 'عمر السيد';
+const MAYA = 'مايا درويش';
+
+/** Visits from before today, so patient files and invoices have something to show. */
+const EARLIER_VISITS: MockRecord[] = [
+  earlier(
+    981,
+    1,
+    '2026-09-03',
+    RANA,
+    'تسوس في الرحى السفلية اليسرى',
+    [[1, 36]],
+    'مراجعة بعد ثلاثة أشهر.',
+  ),
+  earlier(995, 9, '2026-09-29', MAYA, 'تسوس عميق', [[2, 46]]),
+  earlier(1007, 1, '2026-10-01', OMAR, 'تصبغات على القواطع', [[5, 11]]),
+  earlier(1012, 4, '2026-10-15', RANA, 'كسر في ضاحك علوي', [[3, 24]]),
+  earlier(1021, 10, '2026-11-05', RANA, 'تنظيف دوري', [[5, null]]),
+  earlier(1024, 8, '2026-11-11', MAYA, 'تسوس متعدد', [
+    [1, 15],
+    [1, 16],
+  ]),
+  earlier(1027, 5, '2026-11-19', OMAR, 'سن غير قابل للترميم', [[4, 38]]),
+  earlier(1028, 3, '2026-11-20', RANA, 'تسوس سطحي', [[1, 26]]),
+  earlier(1031, 1, '2026-11-24', RANA, 'التهاب لثة خفيف', [[5, null]], 'العناية بالخيط يومياً.'),
+  earlier(1034, 25, '2026-11-25', OMAR, 'التهاب لب', [
+    [2, 14],
+    [3, 14],
+  ]),
+  earlier(1038, 2, '2026-11-28', RANA, 'التهاب لب', [[2, 36]]),
+  earlier(1040, 18, '2026-11-29', MAYA, 'معاينة', []),
+  earlier(1042, 6, '2026-11-30', OMAR, 'تسوس في ناب علوي', [[1, 13]]),
 ];
 
 function problem(status: number, detail: string): HttpErrorResponse {
@@ -131,14 +167,16 @@ export class MockVisitsApi extends VisitsApi {
           ...item,
           serviceName: SERVICES.find((s) => s.id === item.serviceId)?.name ?? '',
         }));
+        const id = this.nextId++;
         const visit = {
-          id: this.nextId++,
+          id,
           diagnosis: payload.diagnosis,
           notes: payload.notes,
           items,
           consultationFee: CONSULTATION_FEE,
-          total: items.reduce((sum, i) => sum + i.quantity * i.unitPrice, CONSULTATION_FEE),
-          invoiceCode: `INV-${1042 + this.nextId}`,
+          total: totalOf(items),
+          invoiceId: LAST_SAMPLE_INVOICE + id,
+          invoiceCode: codeOf(LAST_SAMPLE_INVOICE + id),
           patientId: appointment.patientId,
           date: appointment.date,
           doctorName: appointment.doctorName,
@@ -181,11 +219,15 @@ export class MockVisitsApi extends VisitsApi {
     );
   }
 
-  /** What a patient file needs from this mock: every visit of the patient, newest first. */
+  /** For the other mocks: every visit, newest first. */
+  records(): MockRecord[] {
+    return [...EARLIER_VISITS, ...this.visits.values()].sort(
+      (a, b) => b.date.localeCompare(a.date) || b.invoiceId - a.invoiceId,
+    );
+  }
+
   recordsOf(patientId: number): VisitRecord[] {
-    return [...EARLIER_VISITS, ...this.visits.values()]
-      .filter((v) => v.patientId === patientId)
-      .sort((a, b) => b.date.localeCompare(a.date));
+    return this.records().filter((v) => v.patientId === patientId);
   }
 
   private historyOf(patientId: number): ToothProcedure[] {

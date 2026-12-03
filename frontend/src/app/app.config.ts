@@ -9,6 +9,7 @@ import { HttpLookupsApi, LookupsApi, MockLookupsApi } from '@core/lookups';
 import { AppointmentsApi, HttpAppointmentsApi, MockAppointmentsApi } from '@features/appointments';
 import { AttachmentsApi, HttpAttachmentsApi, MockAttachmentsApi } from '@features/attachments';
 import { DashboardApi, HttpDashboardApi, MockDashboardApi } from '@features/dashboard';
+import { HttpInvoicesApi, InvoicesApi, MockInvoicesApi } from '@features/invoices';
 import { HttpVisitsApi, MockVisitsApi, VisitsApi } from '@features/visits';
 import { HttpPatientsApi, MockPatientsApi, PatientsApi } from '@features/patients';
 import {
@@ -45,6 +46,7 @@ export const appConfig: ApplicationConfig = {
     { provide: LookupsApi, useClass: environment.useMock ? MockLookupsApi : HttpLookupsApi },
     { provide: PatientsApi, useClass: environment.useMock ? MockPatientsApi : HttpPatientsApi },
     { provide: VisitsApi, useClass: environment.useMock ? MockVisitsApi : HttpVisitsApi },
+    { provide: InvoicesApi, useClass: environment.useMock ? MockInvoicesApi : HttpInvoicesApi },
     { provide: DashboardApi, useClass: environment.useMock ? MockDashboardApi : HttpDashboardApi },
     {
       provide: AppointmentsApi,

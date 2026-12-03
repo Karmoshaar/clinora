@@ -42,7 +42,8 @@
 
   @if (visit(); as v) {
     <p class="note saved">
-      زيارة موثقة، الفاتورة <span class="num">{{ v.invoiceCode }}</span> بقيمة
+      زيارة موثقة، الفاتورة
+      <a class="num" [routerLink]="['/invoices', v.invoiceId]">{{ v.invoiceCode }}</a> بقيمة
       <span class="num">${{ v.total }}</span>
     </p>
   } @else if (!c.canRecord) {

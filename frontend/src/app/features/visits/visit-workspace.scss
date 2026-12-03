@@ -85,6 +85,11 @@ dl {
   color: var(--ink);
 }
 
+.note a {
+  color: inherit;
+  font-weight: 600;
+}
+
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

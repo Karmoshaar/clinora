@@ -152,10 +152,12 @@ describe('VisitWorkspace', () => {
         ],
         consultationFee: 20,
         total: 110,
+        invoiceId: 7,
         invoiceCode: 'INV-7',
       },
     });
     expect(el.textContent).toContain('INV-7');
+    expect(el.querySelector('.note.saved a')?.getAttribute('href')).toBe('/invoices/7');
     expect(el.textContent).toContain('إجمالي الفاتورة');
     expect(el.querySelector('.save')).toBeNull();
     expect(el.textContent).not.toContain('تعديل التشخيص');

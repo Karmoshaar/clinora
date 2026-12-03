@@ -202,19 +202,19 @@
                 @for (i of d.invoices; track i.id) {
                   <tr>
                     <td data-label="الفاتورة">
-                      <strong class="num">{{ i.code }}</strong>
+                      <a class="num" [routerLink]="['/invoices', i.id]">{{ i.code }}</a>
                     </td>
                     <td data-label="التاريخ">
                       <span class="num">{{ i.date }}</span>
                     </td>
                     <td data-label="الصافي">
-                      <span class="num">${{ i.netAmount }}</span>
+                      <span class="num">{{ money(i.netAmount) }}</span>
                     </td>
                     <td data-label="المدفوع">
-                      <span class="num">${{ i.paidAmount }}</span>
+                      <span class="num">{{ money(i.paidAmount) }}</span>
                     </td>
                     <td data-label="المتبقي">
-                      <strong class="num">${{ i.remainingAmount }}</strong>
+                      <strong class="num">{{ money(i.remainingAmount) }}</strong>
                     </td>
                     <td data-label="الحالة">
                       <span class="chip" [attr.data-status]="i.status">{{

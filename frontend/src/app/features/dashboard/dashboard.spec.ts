@@ -33,7 +33,9 @@ const MONEY: DashboardSummary = {
   revenueToday: 640,
   revenueMonth: 8450,
   outstanding: 400,
-  unpaidInvoices: [{ code: 'INV-1', patientName: 'سامر', total: 100, paid: 20, remaining: 80 }],
+  unpaidInvoices: [
+    { id: 1, code: 'INV-1', patientName: 'سامر', total: 100, paid: 20, remaining: 80 },
+  ],
 };
 
 function setup(role: Role, summary = of(MONEY), rows = ROWS, fullName = 'ليان مراد') {

@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 export interface UnpaidInvoice {
+  id: number;
   /** Printed invoice number, e.g. INV-1042. */
   code: string;
   patientName: string;

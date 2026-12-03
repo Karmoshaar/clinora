@@ -1,0 +1,131 @@
+<section class="panel">
+  <div class="bar">
+    <label class="search">
+      <mat-icon aria-hidden="true">search</mat-icon>
+      <input
+        type="search"
+        [formControl]="search"
+        placeholder="ابحث باسم المريض أو رقم الفاتورة"
+        aria-label="بحث عن فاتورة"
+      />
+      @if (search.value) {
+        <button type="button" class="clear" aria-label="مسح البحث" (click)="clearSearch()">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </label>
+    <div class="filters" role="group" aria-label="حالة الفاتورة">
+      @for (filter of filters; track filter.label) {
+        <button
+          type="button"
+          [attr.aria-pressed]="query().status === filter.status"
+          (click)="setStatus(filter.status)"
+        >
+          {{ filter.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (!seesAll) {
+    <p class="scope">تظهر فواتير زياراتك فقط.</p>
+  }
+
+  @if (error()) {
+    <div class="state" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <p>{{ error() }}</p>
+      <button mat-stroked-button type="button" (click)="load()">إعادة المحاولة</button>
+    </div>
+  } @else if (page(); as p) {
+    @if (refreshing()) {
+      <div class="progress-line">
+        <mat-progress-bar mode="indeterminate" aria-label="جاري تحديث الفواتير" />
+      </div>
+    }
+    <div
+      class="refreshable"
+      [class.refreshing]="refreshing()"
+      [attr.inert]="refreshing() ? '' : null"
+      [attr.aria-busy]="refreshing()"
+    >
+      @if (p.items.length) {
+        <div class="columns" aria-hidden="true">
+          <span>المريض</span>
+          <span>الطبيب</span>
+          <span>المدفوع من الصافي</span>
+          <span>المتبقي</span>
+          <span>الحالة</span>
+        </div>
+        <ul class="rows">
+          @for (invoice of p.items; track invoice.id) {
+            <li>
+              <!-- The whole row opens the invoice, not only its number. -->
+              <a [routerLink]="['/invoices', invoice.id]">
+                <span class="who">
+                  <strong>{{ invoice.patientName }}</strong>
+                  <span class="meta">
+                    <span class="num">{{ invoice.code }}</span>
+                    <span class="num">{{ date(invoice.date) }}</span>
+                  </span>
+                </span>
+                <span class="doctor">د. {{ invoice.doctorName }}</span>
+                <span class="collected">
+                  <span>
+                    <span class="sr">دُفع </span>
+                    <span class="num">{{ money(invoice.paidAmount) }}</span> من
+                    <span class="num">{{ money(invoice.netAmount) }}</span>
+                  </span>
+                  <span
+                    class="bar-paid"
+                    aria-hidden="true"
+                    [style.--paid]="invoice.paidAmount"
+                    [style.--net]="invoice.netAmount || 1"
+                  ></span>
+                </span>
+                <span class="due">
+                  @if (invoice.remainingAmount > 0) {
+                    <span class="sr">المتبقي </span>
+                    <strong class="num">{{ money(invoice.remainingAmount) }}</strong>
+                  } @else {
+                    <span class="nothing" aria-label="لا متبقي">—</span>
+                  }
+                </span>
+                <span class="status">
+                  <span class="chip" [attr.data-status]="invoice.status">{{
+                    labels[invoice.status]
+                  }}</span>
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="state">
+          <mat-icon aria-hidden="true">receipt_long</mat-icon>
+          @if (filtered()) {
+            <p>لا فواتير تطابق البحث والحالة المختارة.</p>
+            <button mat-stroked-button type="button" (click)="clearFilters()">
+              عرض كل الفواتير
+            </button>
+          } @else {
+            <p>لا فواتير بعد. تُنشأ الفاتورة عند حفظ الزيارة.</p>
+            <a mat-stroked-button routerLink="/visits">الانتقال إلى الزيارات</a>
+          }
+        </div>
+      }
+      <app-pager
+        [total]="p.total"
+        [pageIndex]="query().page - 1"
+        [pageSize]="query().size"
+        (changed)="onPage($event)"
+      />
+    </div>
+  } @else {
+    <div class="skeleton" role="status" aria-label="جاري تحميل الفواتير">
+      @for (row of [1, 2, 3, 4, 5]; track row) {
+        <span></span>
+      }
+    </div>
+  }
+</section>
