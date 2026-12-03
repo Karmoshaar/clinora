@@ -1,0 +1,95 @@
+:host {
+  display: grid;
+  gap: 16px;
+}
+
+p,
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.upload {
+  display: grid;
+  gap: 12px;
+  max-width: 520px;
+  padding: 16px;
+  border-radius: var(--r-m);
+  background: var(--enamel);
+}
+
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  overflow-wrap: anywhere;
+}
+
+.problem {
+  color: var(--coral);
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 12px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.open:hover {
+  background: var(--enamel);
+}
+
+.open mat-icon {
+  flex: none;
+  color: var(--teal);
+}
+
+.what {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.what .muted {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+
+.state {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 32px 16px;
+  color: var(--muted);
+  text-align: center;
+}

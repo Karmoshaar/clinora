@@ -1,0 +1,37 @@
+/* X-rays are read on a dark ground. */
+.film {
+  overflow: auto;
+  height: min(62vh, 620px);
+  border-radius: var(--r-m);
+  background: var(--ink);
+}
+
+.film img {
+  display: block;
+  min-width: 100%;
+  transition: width var(--dur-mid) var(--ease-out);
+}
+
+.state {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 40px 16px;
+}
+
+.state mat-icon {
+  width: 48px;
+  height: 48px;
+  color: var(--teal);
+  font-size: 48px;
+}
+
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.spacer {
+  flex: 1;
+}

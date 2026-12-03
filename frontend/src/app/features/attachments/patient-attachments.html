@@ -1,0 +1,105 @@
+@if (canUpload) {
+  <input
+    #picker
+    type="file"
+    hidden
+    accept=".jpg,.jpeg,.png,.pdf"
+    aria-label="اختيار ملف"
+    (change)="pick(picker)"
+  />
+  @if (file(); as f) {
+    <form class="upload" [formGroup]="form" (ngSubmit)="upload()" novalidate>
+      <p class="chosen">
+        <span class="num">{{ f.name }}</span>
+        <span class="num muted">{{ formatSize(f.size) }}</span>
+      </p>
+      <mat-form-field appearance="outline">
+        <mat-label>العنوان</mat-label>
+        <input matInput formControlName="title" required />
+        <mat-error>اكتب عنواناً لا يزيد على 150 حرفاً.</mat-error>
+      </mat-form-field>
+      @if (visits().length) {
+        <mat-form-field appearance="outline">
+          <mat-label>الزيارة (اختياري)</mat-label>
+          <mat-select formControlName="visitId">
+            <mat-option [value]="null">بلا زيارة</mat-option>
+            @for (visit of visits(); track visit.id) {
+              <mat-option [value]="visit.id">
+                <span class="num">{{ visit.date }}</span> {{ visit.diagnosis }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+      @if (progress() !== null) {
+        <mat-progress-bar mode="determinate" [value]="progress()" aria-label="تقدم الرفع" />
+      }
+      <div class="row">
+        <button mat-flat-button type="submit" [disabled]="progress() !== null">
+          {{ progress() === null ? 'رفع الملف' : 'جاري الرفع...' }}
+        </button>
+        <button mat-button type="button" [disabled]="progress() !== null" (click)="cancel()">
+          إلغاء
+        </button>
+      </div>
+    </form>
+  } @else {
+    <div class="row">
+      <button mat-stroked-button type="button" (click)="picker.click()">
+        <mat-icon>upload_file</mat-icon>
+        <span>رفع صورة أو تقرير</span>
+      </button>
+      <span class="muted">JPG أو PNG أو PDF، حتى <span class="num">10 MB</span></span>
+    </div>
+  }
+  @if (fileError()) {
+    <p class="problem" role="alert">{{ fileError() }}</p>
+  }
+}
+
+@if (error()) {
+  <div class="state" role="alert">
+    <p>{{ error() }}</p>
+    <button mat-stroked-button type="button" (click)="load()">إعادة المحاولة</button>
+  </div>
+} @else if (items(); as list) {
+  @if (list.length) {
+    <ul>
+      @for (item of list; track item.id) {
+        <li>
+          <button type="button" class="open" (click)="open(item)">
+            <mat-icon aria-hidden="true">{{
+              item.contentType === 'application/pdf' ? 'picture_as_pdf' : 'image'
+            }}</mat-icon>
+            <span class="what">
+              <strong>{{ item.title }}</strong>
+              <span class="muted">
+                <span class="num">{{ item.uploadedAt }}</span>
+                <span>{{ item.uploadedBy }}</span>
+                <span class="num">{{ formatSize(item.sizeBytes) }}</span>
+                @if (visitLabel(item.visitId); as label) {
+                  <span>زيارة: {{ label }}</span>
+                }
+              </span>
+            </span>
+          </button>
+          @if (canDelete) {
+            <button
+              mat-icon-button
+              type="button"
+              [attr.aria-label]="'حذف ' + item.title"
+              [disabled]="removing() !== null"
+              (click)="remove(item)"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="state">لا صور أشعة ولا تقارير لهذا المريض بعد.</p>
+  }
+} @else {
+  <mat-progress-bar mode="indeterminate" aria-label="جاري تحميل المرفقات" />
+}
