@@ -7,7 +7,7 @@ using DCMS.Application.Interfaces.Repositories;
 using DCMS.Application.Interfaces.Services;
 using DCMS.Application.Mappings;
 using FluentValidation;
-
+using DCMS.Application.Common.Models;
 namespace DCMS.Application.Services;
 
 internal sealed class PatientService : IPatientService
@@ -21,17 +21,20 @@ internal sealed class PatientService : IPatientService
 
     private readonly IValidator<UpdatePatientDto>
         _updateValidator;
-
+    private readonly IValidator<PatientSearchParameters>
+    _searchValidator;
     public PatientService(
         IPatientRepository patientRepository,
         IUnitOfWork unitOfWork,
         IValidator<CreatePatientDto> createValidator,
-        IValidator<UpdatePatientDto> updateValidator)
+        IValidator<UpdatePatientDto> updateValidator,
+        IValidator<PatientSearchParameters> searchValidator)
     {
         _patientRepository = patientRepository;
         _unitOfWork = unitOfWork;
         _createValidator = createValidator;
         _updateValidator = updateValidator;
+        _searchValidator = searchValidator;
     }
 
     // Create Patient
@@ -131,5 +134,19 @@ internal sealed class PatientService : IPatientService
             throw new ConflictException(
                 "A patient with this national ID already exists.");
         }
+    }
+    public async Task<PagedResult<PatientSummaryDto>> SearchAsync(
+    PatientSearchParameters parameters,
+    CancellationToken cancellationToken = default)
+    {
+        // Validate search and pagination parameters
+        await _searchValidator.ValidateAndThrowAsync(
+            parameters,
+            cancellationToken);
+
+        // Execute search
+        return await _patientRepository.SearchAsync(
+            parameters,
+            cancellationToken);
     }
 }

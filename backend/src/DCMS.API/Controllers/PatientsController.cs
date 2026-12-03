@@ -1,11 +1,18 @@
-﻿using DCMS.Application.DTOs.Patients;
+﻿using DCMS.API.Authorization;
+using DCMS.API.RateLimiting;
+using DCMS.Application.Common.Models;
+using DCMS.Application.DTOs.Patients;
 using DCMS.Application.Interfaces.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace DCMS.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
+[EnableRateLimiting(RateLimitPolicies.Patients)]
 public sealed class PatientsController : ControllerBase
 {
     private readonly IPatientService _patientService;
@@ -17,6 +24,7 @@ public sealed class PatientsController : ControllerBase
     }
 
     // POST: api/patients
+    [Authorize(Policy = AuthorizationPolicies.PatientWrite)]
     [HttpPost]
     public async Task<ActionResult<PatientDto>> Create(
         [FromBody] CreatePatientDto dto,
@@ -33,6 +41,7 @@ public sealed class PatientsController : ControllerBase
     }
 
     // GET: api/patients/5
+    [Authorize(Policy = AuthorizationPolicies.PatientRead)]
     [HttpGet("{id:int:min(1)}")]
     public async Task<ActionResult<PatientDto>> GetById(
         [FromRoute] int id,
@@ -56,6 +65,7 @@ public sealed class PatientsController : ControllerBase
     }
 
     // PUT: api/patients/5
+    [Authorize(Policy = AuthorizationPolicies.PatientWrite)]
     [HttpPut("{id:int:min(1)}")]
     public async Task<ActionResult<PatientDto>> Update(
         [FromRoute] int id,
@@ -78,5 +88,18 @@ public sealed class PatientsController : ControllerBase
         }
 
         return Ok(patient);
+    }
+    // GET: api/patients
+    [HttpGet]
+    [Authorize(Policy = AuthorizationPolicies.PatientRead)]
+    public async Task<ActionResult<PagedResult<PatientSummaryDto>>> Search(
+        [FromQuery] PatientSearchParameters parameters,
+        CancellationToken cancellationToken)
+    {
+        var result = await _patientService.SearchAsync(
+            parameters,
+            cancellationToken);
+
+        return Ok(result);
     }
 }

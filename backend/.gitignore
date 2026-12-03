@@ -54,38 +54,9 @@ appsettings.*.json
 # Allow configuration template
 !appsettings.example.json
 # Generated migration review script
-/
-
-InitialCreate.sql
-# Local documentation
-*.[mM][dD]
-*.[mM][aA][rR][kK][dD][oO][wW][nN]
-docs/
-.claude/
-
-# Build outputs
-bin/
-obj/
-.vs/
-TestResults/
-
-# Local configuration and secrets
-appsettings.json
-appsettings.*.json
-secrets.json
-.env
-.env.*
-*.pfx
-*.key
-*.pem
-
-# Database files and backups
-*.mdf
-*.ldf
-*.bak
-*.bundle
-*.zip
-
-# Visual Studio local files
-*.user
-*.suo
+/InitialCreate.sql
+# Local manual test scripts
+/tests/Manual/
+*.py
+*.pyc
+__pycache__/

@@ -1,34 +1,51 @@
-using DCMS.Infrastructure;
-using DCMS.Application;
+
 using DCMS.API.ExceptionHandlers;
+using DCMS.API.Extensions;
+using DCMS.Application;
+using DCMS.Infrastructure;
+using DCMS.Infrastructure.Persistence;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// OpenAPI
-builder.Services.AddOpenApi();
+// ==========================================
+// Register Services
+// ==========================================
 
-// Clean Architecture Layers
-builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddApplication();
-
-// Controllers
 builder.Services.AddControllers();
 
-// Global Exception Handling
-builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddOpenApiWithJwt();
+
 builder.Services.AddProblemDetails();
+builder.Services.AddApiRateLimiting();
+builder.Services.AddApplication();
+
+builder.Services.AddInfrastructure(
+    builder.Configuration);
+
+builder.Services.AddExceptionHandler<
+    GlobalExceptionHandler>();
+
+builder.Services.AddJwtAuthentication();
 
 var app = builder.Build();
 
-// Global Exception Handler Middleware
+
+// ==========================================
+// HTTP Request Pipeline
+// ==========================================
+
 app.UseExceptionHandler();
 
-// Development Environment
+// ==========================================
+// Swagger & OpenAPI
+// ==========================================
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 
-    // Swagger UI
     app.UseSwaggerUI(options =>
     {
         options.SwaggerEndpoint(
@@ -40,13 +57,25 @@ if (app.Environment.IsDevelopment())
         options.DocumentTitle =
             "Dental Clinic Management System";
     });
+}
 
-    // Enable Controllers for local testing
-    if (app.Configuration.GetValue<bool>(
+// ==========================================
+// Authentication & Authorization
+// ==========================================
+
+app.UseAuthentication();
+app.UseRateLimiter();
+app.UseAuthorization();
+
+// ==========================================
+// Controllers - Local Development
+// ==========================================
+
+if (app.Environment.IsDevelopment() &&
+    app.Configuration.GetValue<bool>(
         "EnableDevelopmentPatientApi"))
-    {
-        app.MapControllers();
-    }
+{
+    app.MapControllers();
 }
 
 app.Run();

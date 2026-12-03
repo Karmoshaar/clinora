@@ -6,8 +6,15 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using DCMS.Application.Interfaces.Repositories;
 using DCMS.Infrastructure.Repositories;
+using DCMS.Application.Interfaces.Services;
+using DCMS.Infrastructure.Services.Auth;
+using DCMS.Domain.Entities;
+using Microsoft.AspNetCore.Identity;
 namespace DCMS.Infrastructure;
 
+using DCMS.Application.Interfaces.Services;
+using DCMS.Infrastructure.Services.Auth;
+using DCMS.Infrastructure.Settings;
 public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(
@@ -59,7 +66,78 @@ public static class DependencyInjection
         services.AddScoped<IDoctorRepository, DoctorRepository>();
 
         services.AddScoped<IAppointmentRepository, AppointmentRepository>();
+        services.AddScoped<IUserRepository, UserRepository>();
+        // Refresh Token Repository
+        services.AddScoped<
+            IRefreshTokenRepository,
+            RefreshTokenRepository>();
+
+        // Password Hasher
+        services.AddScoped<
+            IPasswordHasher<User>,
+            PasswordHasher<User>>();
+
+        // Password Hashing Service
+        services.AddScoped<
+            IPasswordHashingService,
+            PasswordHashingService>();
+        // JWT Options
+        services.AddOptions<JwtSettings>()
+            .Bind(configuration.GetSection(
+                JwtSettings.SectionName))
+
+            .Validate(
+                settings =>
+                    !string.IsNullOrWhiteSpace(settings.Issuer),
+                "JWT Issuer is required.")
+
+            .Validate(
+                settings =>
+                    !string.IsNullOrWhiteSpace(settings.Audience),
+                "JWT Audience is required.")
+
+            .Validate(
+                settings =>
+                    IsValidJwtSecretKey(settings.SecretKey),
+                "JWT SecretKey must contain at least 32 bytes encoded in Base64.")
+
+            .Validate(
+                settings =>
+                    settings.AccessTokenExpirationMinutes
+                        is >= 1 and <= 60,
+                "Access token expiration must be between 1 and 60 minutes.")
+
+            .Validate(
+                settings =>
+                    settings.RefreshTokenExpirationDays
+                        is >= 1 and <= 30,
+                "Refresh token expiration must be between 1 and 30 days.")
+
+            .ValidateOnStart();
+
+        // Token Service
+        services.AddScoped<ITokenService, JwtTokenService>();
 
         return services;
+    }
+    private static bool IsValidJwtSecretKey(
+    string secretKey)
+    {
+        if (string.IsNullOrWhiteSpace(secretKey))
+        {
+            return false;
+        }
+
+        try
+        {
+            var keyBytes = Convert.FromBase64String(
+                secretKey);
+
+            return keyBytes.Length >= 32;
+        }
+        catch (FormatException)
+        {
+            return false;
+        }
     }
 }

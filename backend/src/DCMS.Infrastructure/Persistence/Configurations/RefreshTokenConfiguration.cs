@@ -19,8 +19,9 @@ public sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refresh
         builder.Property(token => token.ExpiresAt).HasConversion(UtcDateTimeConverter.Instance);
 
         builder.Property(token => token.RevokedAt)
-            .HasConversion(UtcDateTimeConverter.Instance)
-            .IsRequired(false);
+     .HasConversion(UtcDateTimeConverter.Instance)
+     .IsRequired(false)
+     .IsConcurrencyToken();
 
         builder.HasIndex(token => token.TokenHash)
             .HasDatabaseName("UX_RefreshTokens_TokenHash")

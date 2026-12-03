@@ -25,6 +25,15 @@ internal sealed class GlobalExceptionHandler
         {
             ValidationException validationException =>
                 CreateValidationProblem(validationException),
+            AuthenticationException authException =>
+                new ProblemDetails
+                {
+                    Status = StatusCodes.Status401Unauthorized,
+
+                    Title = "Authentication Failed",
+
+                    Detail = authException.Message
+                },
 
             NotFoundException => new ProblemDetails
             {
@@ -47,6 +56,15 @@ internal sealed class GlobalExceptionHandler
                     Title = "Invalid Request",
                     Detail = "The request could not be processed."
                 },
+            ConcurrencyException =>
+new ProblemDetails
+{
+    Status = StatusCodes.Status409Conflict,
+
+    Title = "Concurrency Conflict",
+
+    Detail = "The resource was modified by another request."
+},
 
             _ => new ProblemDetails
             {

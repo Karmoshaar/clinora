@@ -1,9 +1,12 @@
-﻿using System;
+﻿using DCMS.Application.Interfaces.Repositories;
+using DCMS.Application.Exceptions;
+using DCMS.Infrastructure.Persistence;
+using DCMS.Infrastructure.Exceptions;
+using Microsoft.EntityFrameworkCore;
+
+using System;
 using System.Collections.Generic;
 using System.Text;
-
-using DCMS.Application.Interfaces.Repositories;
-using DCMS.Infrastructure.Persistence;
 
 namespace DCMS.Infrastructure.Repositories;
 
@@ -39,9 +42,34 @@ internal sealed class UnitOfWork : IUnitOfWork
     }
 
     public async Task<int> SaveChangesAsync(
-        CancellationToken cancellationToken = default)
+    CancellationToken cancellationToken = default)
     {
-        return await _context.SaveChangesAsync(
-            cancellationToken);
+        try
+        {
+            return await _context.SaveChangesAsync(
+                cancellationToken);
+        }
+        catch (DbUpdateException exception)
+            when (SqlServerExceptionHelper
+                .IsUniqueConstraintViolation(
+                    exception,
+                    "UX_Patients_NationalId"))
+        {
+            throw new ConflictException(
+                "A patient with this national ID already exists.");
+        }
+        catch (DbUpdateException exception)
+            when (SqlServerExceptionHelper
+                .IsUniqueConstraintViolation(exception))
+        {
+            throw new ConflictException(
+                "A record with the same unique value already exists.");
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new ConcurrencyException(
+                "The resource was modified by another request.");
+        }
+
     }
 }
