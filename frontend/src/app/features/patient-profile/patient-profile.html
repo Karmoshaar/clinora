@@ -1,0 +1,243 @@
+<a class="back" routerLink="/patients">
+  <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+  <span>المرضى</span>
+</a>
+
+@if (error()) {
+  <div class="state" role="alert">
+    <mat-icon aria-hidden="true">error_outline</mat-icon>
+    <p>{{ error() }}</p>
+    <button mat-stroked-button type="button" (click)="load()">إعادة المحاولة</button>
+  </div>
+} @else if (data(); as d) {
+  <div
+    class="file refreshable"
+    [class.refreshing]="loading()"
+    [attr.inert]="loading() ? '' : null"
+    [attr.aria-busy]="loading()"
+  >
+    <header class="cover">
+      <div class="who">
+        <span class="avatar" aria-hidden="true">{{ initials(d.patient.fullName) }}</span>
+        <div>
+          <h2>{{ d.patient.fullName }}</h2>
+          <p class="muted">
+            {{ formatAge(d.patient.birthDate) }}، {{ d.patient.gender === 'M' ? 'ذكر' : 'أنثى' }}
+          </p>
+        </div>
+      </div>
+
+      <div class="actions">
+        @if (canEdit) {
+          <button mat-button type="button" (click)="editPatient(d.patient)">تعديل البيانات</button>
+        }
+        @if (canBook) {
+          @if (current()) {
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="openingBooking()"
+              (click)="book(d.patient)"
+            >
+              حجز موعد
+            </button>
+          } @else {
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="openingBooking()"
+              (click)="book(d.patient)"
+            >
+              حجز موعد
+            </button>
+          }
+        }
+        @if (current(); as now) {
+          @if (canViewVisits) {
+            <a mat-flat-button [routerLink]="['/visits', now.id]">{{
+              canRecordVisits ? 'فتح الزيارة' : 'عرض الزيارة'
+            }}</a>
+          }
+        }
+      </div>
+
+      <dl>
+        <div>
+          <dt>الهاتف</dt>
+          <dd>
+            <a class="num" [href]="'tel:' + d.patient.phone">{{ d.patient.phone }}</a>
+          </dd>
+        </div>
+        <div>
+          <dt>رقم الهوية</dt>
+          <dd>
+            <span class="num">{{ d.patient.nationalId || '—' }}</span>
+          </dd>
+        </div>
+        <div>
+          <dt>تاريخ الميلاد</dt>
+          <dd>
+            <span class="num">{{ d.patient.birthDate }}</span>
+          </dd>
+        </div>
+        <div>
+          <dt>العنوان</dt>
+          <dd>{{ d.patient.address || '—' }}</dd>
+        </div>
+        <div>
+          <dt>الموعد القادم</dt>
+          <dd>
+            @if (next(); as n) {
+              {{ dayLabel(n.date) }} <span class="num">{{ n.startTime }}</span>
+            } @else {
+              لا يوجد
+            }
+          </dd>
+        </div>
+      </dl>
+    </header>
+
+    <!-- Read before any treatment, so it sits above every record. -->
+    <section class="medical" [class.danger]="allergies().length" aria-label="التاريخ الطبي">
+      @if (conditionsKnown()) {
+        @if (allergies().length) {
+          <p class="allergy" role="alert">
+            <mat-icon aria-hidden="true">warning</mat-icon>
+            <strong>تنبيه:</strong>
+            @for (item of allergies(); track item.id) {
+              <span>{{ item.nameAr }}</span>
+            }
+          </p>
+        }
+        @if (chronic().length) {
+          <ul aria-label="أمراض مزمنة">
+            @for (item of chronic(); track item.id) {
+              <li>{{ item.nameAr }}</li>
+            }
+          </ul>
+        }
+        @if (!allergies().length && !chronic().length) {
+          <p class="muted">لا حساسية ولا أمراض مزمنة مسجلة.</p>
+        }
+      } @else if (medical.loading()) {
+        <p class="muted" role="status">جاري تحميل التاريخ الطبي</p>
+      } @else {
+        <p class="allergy" role="alert">لم يُحمَّل التاريخ الطبي. لا تعتمد على غياب التنبيه.</p>
+        <button mat-stroked-button type="button" (click)="medical.load(true)">
+          إعادة المحاولة
+        </button>
+      }
+      @if (canEditMedical && conditionsKnown()) {
+        <button mat-button class="edit" type="button" (click)="editConditions(d.patient)">
+          تعديل التاريخ الطبي
+        </button>
+      }
+    </section>
+
+    <mat-tab-group
+      class="records"
+      [selectedIndex]="tab()"
+      (selectedIndexChange)="selectTab($event)"
+      mat-stretch-tabs="false"
+      animationDuration="0ms"
+    >
+      <mat-tab label="الزيارات والأسنان" [disabled]="!canViewVisits">
+        <ng-template matTabContent>
+          <app-visit-history [visits]="d.visits" [teeth]="d.teeth" [startWith]="dentition()" />
+        </ng-template>
+      </mat-tab>
+
+      <mat-tab label="المواعيد">
+        <ng-template matTabContent>
+          @if (!seesAll) {
+            <p class="scope">تظهر مواعيد المريض معك فقط.</p>
+          }
+          @if (d.appointments.length) {
+            <ul class="rows">
+              @for (a of d.appointments; track a.id) {
+                <li>
+                  <button type="button" (click)="openAppointment(a)">
+                    <span class="when">
+                      <strong>{{ dayLabel(a.date) }}</strong>
+                      <span class="num">{{ a.startTime }}</span>
+                    </span>
+                    <span>د. {{ a.doctorName }}</span>
+                    <span class="muted">{{ a.note }}</span>
+                    <span class="chip" [attr.data-status]="a.status">{{
+                      statusLabels[a.status]
+                    }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else {
+            <div class="state">
+              <p>لا مواعيد لهذا المريض.</p>
+              @if (canBook) {
+                <button mat-stroked-button type="button" (click)="book(d.patient)">حجز موعد</button>
+              }
+            </div>
+          }
+        </ng-template>
+      </mat-tab>
+
+      <mat-tab label="الفواتير" [disabled]="!canViewInvoices">
+        <ng-template matTabContent>
+          @if (!seesAll) {
+            <p class="scope">تظهر فواتير زياراتك فقط.</p>
+          }
+          @if (d.invoices.length) {
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">الفاتورة</th>
+                  <th scope="col">التاريخ</th>
+                  <th scope="col">الصافي</th>
+                  <th scope="col">المدفوع</th>
+                  <th scope="col">المتبقي</th>
+                  <th scope="col">الحالة</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (i of d.invoices; track i.id) {
+                  <tr>
+                    <td data-label="الفاتورة">
+                      <strong class="num">{{ i.code }}</strong>
+                    </td>
+                    <td data-label="التاريخ">
+                      <span class="num">{{ i.date }}</span>
+                    </td>
+                    <td data-label="الصافي">
+                      <span class="num">${{ i.netAmount }}</span>
+                    </td>
+                    <td data-label="المدفوع">
+                      <span class="num">${{ i.paidAmount }}</span>
+                    </td>
+                    <td data-label="المتبقي">
+                      <strong class="num">${{ i.remainingAmount }}</strong>
+                    </td>
+                    <td data-label="الحالة">
+                      <span class="chip" [attr.data-status]="i.status">{{
+                        invoiceLabels[i.status]
+                      }}</span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          } @else {
+            <p class="state">لا فواتير. تُنشأ الفاتورة عند حفظ الزيارة.</p>
+          }
+        </ng-template>
+      </mat-tab>
+
+      <mat-tab label="الأشعة والمرفقات" [disabled]="!canViewFiles">
+        <ng-template matTabContent>
+          <app-patient-attachments [patientId]="patientId" [visits]="d.visits" />
+        </ng-template>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+} @else {
+  <div class="skeleton" role="status" aria-label="جاري تحميل ملف المريض"></div>
+}

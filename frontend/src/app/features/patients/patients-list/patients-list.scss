@@ -167,11 +167,6 @@
   gap: 1px;
 }
 
-.person b {
-  color: var(--ink);
-  font-weight: 600;
-}
-
 .person .sub {
   color: var(--muted);
   font-size: var(--text-xs);
@@ -398,5 +393,17 @@ app-pager {
     display: inline-flex;
     padding: 2px 0;
     vertical-align: middle;
+  }
+}
+
+.open-file {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--teal-d);
+    text-decoration: underline;
   }
 }

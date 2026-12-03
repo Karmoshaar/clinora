@@ -1,0 +1,49 @@
+<app-tooth-chart [procedures]="teeth()" [(selected)]="tooth" [(dentition)]="dentition" />
+
+<section aria-labelledby="visits-heading">
+  <header>
+    <h3 id="visits-heading" aria-live="polite">
+      @if (tooth(); as number) {
+        زيارات السن <span class="num">{{ number }}</span>
+      } @else {
+        كل الزيارات
+      }
+    </h3>
+    @if (tooth() !== null) {
+      <button mat-button type="button" (click)="tooth.set(null)">عرض كل الزيارات</button>
+    }
+  </header>
+
+  @for (visit of shown(); track visit.id) {
+    <article>
+      <h4>{{ visit.diagnosis }}</h4>
+      <p class="muted">{{ dayLabel(visit.date) }}، د. {{ visit.doctorName }}</p>
+      @if (visit.items.length) {
+        <ul>
+          @for (item of visit.items; track $index) {
+            <li [class.match]="tooth() !== null && item.toothNumber === tooth()">
+              <span>{{ item.serviceName }}</span>
+              @if (item.toothNumber) {
+                <span class="where"
+                  >السن <span class="num">{{ item.toothNumber }}</span></span
+                >
+              } @else {
+                <span class="where">إجراء عام</span>
+              }
+              @if (item.quantity > 1) {
+                <span class="num">×{{ item.quantity }}</span>
+              }
+            </li>
+          }
+        </ul>
+      }
+      @if (visit.notes) {
+        <p class="notes">{{ visit.notes }}</p>
+      }
+    </article>
+  } @empty {
+    <p class="empty">
+      {{ tooth() === null ? 'لا زيارات موثقة لهذا المريض بعد.' : 'لم يُعالَج هذا السن في أي زيارة.' }}
+    </p>
+  }
+</section>

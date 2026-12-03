@@ -1,0 +1,92 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+}
+
+p,
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+}
+
+/* A line down the visits: they are a sequence, newest first. */
+article {
+  position: relative;
+  padding: 0 0 24px;
+  padding-inline-start: 24px;
+  border-inline-start: 2px solid var(--mint);
+}
+
+article::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 7px;
+  inset-inline-start: -7px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+
+h4 {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+.muted,
+.where {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+ul {
+  margin-top: 8px;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 4px 10px;
+  border-radius: var(--r-s);
+}
+
+li.match {
+  background: var(--mint);
+}
+
+li.match .where {
+  color: var(--ink);
+}
+
+.notes {
+  margin-top: 8px;
+  padding-inline-start: 10px;
+  white-space: pre-line;
+}
+
+.empty {
+  padding: 24px 0;
+  color: var(--muted);
+}
+
+@media (max-width: 1000px) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

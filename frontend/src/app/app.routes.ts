@@ -25,6 +25,14 @@ export const routes: Routes = [
         import('./features/appointments/appointments.routes').then((m) => m.APPOINTMENTS_ROUTES),
     },
     {
+      path: 'patients/:patientId',
+      canActivate: [capabilityGuard('patients.view')],
+      loadChildren: () =>
+        import('./features/patient-profile/patient-profile.routes').then(
+          (m) => m.PATIENT_PROFILE_ROUTES,
+        ),
+    },
+    {
       path: 'patients',
       data: nav('المرضى', 'people', 'patients.view'),
       canActivate: [capabilityGuard('patients.view')],

@@ -1,5 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
 
 import { AuthService, Capability, Role, hasCapability } from '@core/auth';
@@ -49,6 +50,7 @@ function setup(role: Role, apiOverrides: Partial<PatientsApi> = {}) {
 
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
       { provide: PatientsApi, useValue: api },
       { provide: LookupsApi, useValue: lookupsApi },
       { provide: AuthService, useValue: authStub },
@@ -149,6 +151,11 @@ describe('PatientsList', () => {
 
     expect(el.textContent).toContain('نور الهدى الشامي');
     expect(el.textContent).not.toContain('سامر حداد');
+  });
+
+  it('links each name to the patient file', () => {
+    const { el } = setup('Doctor');
+    expect(el.querySelector('a.open-file')?.getAttribute('href')).toBe('/patients/1');
   });
 
   it('renders allergy (red) and chronic (amber) condition chips', () => {

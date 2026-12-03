@@ -8,7 +8,14 @@ import { Appointment, AppointmentsApi } from '@features/appointments';
 import { PatientsApi } from '@features/patients';
 import { ToothProcedure } from '@shared/ui/tooth-chart/tooth-chart';
 import { VisitsApi } from './visits-api';
-import { ServiceItem, Visit, VisitContext, VisitCreateRequest, VisitNotes } from './visits.models';
+import {
+  ServiceItem,
+  Visit,
+  VisitContext,
+  VisitCreateRequest,
+  VisitNotes,
+  VisitRecord,
+} from './visits.models';
 
 const DELAY_MS = 300;
 const CONSULTATION_FEE = 20;
@@ -21,6 +28,49 @@ const SERVICES: ServiceItem[] = [
   { id: 5, name: 'تنظيف وتلميع', price: 25 },
 ];
 
+/** Visits from before today, so a patient file has something to show. */
+const EARLIER_VISITS: (VisitRecord & { patientId: number })[] = [
+  {
+    id: 901,
+    patientId: 1,
+    date: '2026-09-03',
+    doctorName: 'رنا الخطيب',
+    diagnosis: 'تسوس في الرحى السفلية اليسرى',
+    notes: 'مراجعة بعد ثلاثة أشهر.',
+    items: [
+      { serviceId: 1, serviceName: 'حشوة ضوئية', toothNumber: 36, quantity: 1, unitPrice: 40 },
+    ],
+    total: 60,
+    invoiceCode: 'INV-0981',
+  },
+  {
+    id: 902,
+    patientId: 1,
+    date: '2026-10-01',
+    doctorName: 'عمر السيد',
+    diagnosis: 'تصبغات على القواطع',
+    notes: null,
+    items: [
+      { serviceId: 5, serviceName: 'تنظيف وتلميع', toothNumber: 11, quantity: 1, unitPrice: 25 },
+    ],
+    total: 45,
+    invoiceCode: 'INV-1007',
+  },
+  {
+    id: 903,
+    patientId: 1,
+    date: '2026-11-24',
+    doctorName: 'رنا الخطيب',
+    diagnosis: 'التهاب لثة خفيف',
+    notes: 'العناية بالخيط يومياً.',
+    items: [
+      { serviceId: 5, serviceName: 'تنظيف وتلميع', toothNumber: null, quantity: 1, unitPrice: 25 },
+    ],
+    total: 45,
+    invoiceCode: 'INV-1031',
+  },
+];
+
 function problem(status: number, detail: string): HttpErrorResponse {
   return new HttpErrorResponse({ status, error: { detail } });
 }
@@ -30,7 +80,7 @@ export class MockVisitsApi extends VisitsApi {
   private readonly auth = inject(AuthService);
   private readonly appointments = inject(AppointmentsApi);
   private readonly patients = inject(PatientsApi);
-  private readonly visits = new Map<number, Visit & { patientId: number; date: string }>();
+  private readonly visits = new Map<number, Visit & VisitRecord & { patientId: number }>();
   private nextId = 1;
 
   services(): Observable<ServiceItem[]> {
@@ -91,6 +141,7 @@ export class MockVisitsApi extends VisitsApi {
           invoiceCode: `INV-${1042 + this.nextId}`,
           patientId: appointment.patientId,
           date: appointment.date,
+          doctorName: appointment.doctorName,
         };
         // The server completes the appointment inside the same transaction.
         const start$ =
@@ -130,21 +181,18 @@ export class MockVisitsApi extends VisitsApi {
     );
   }
 
-  private historyOf(patientId: number): ToothProcedure[] {
-    const earlier: ToothProcedure[] =
-      patientId === 1
-        ? [
-            { tooth: 36, service: 'حشوة ضوئية', date: '2026-09-03' },
-            { tooth: 11, service: 'تنظيف وتلميع', date: '2026-10-01' },
-          ]
-        : [];
-    const saved = [...this.visits.values()]
+  /** What a patient file needs from this mock: every visit of the patient, newest first. */
+  recordsOf(patientId: number): VisitRecord[] {
+    return [...EARLIER_VISITS, ...this.visits.values()]
       .filter((v) => v.patientId === patientId)
-      .flatMap((v) =>
-        v.items
-          .filter((i) => i.toothNumber !== null)
-          .map((i) => ({ tooth: i.toothNumber!, service: i.serviceName, date: v.date })),
-      );
-    return [...earlier, ...saved];
+      .sort((a, b) => b.date.localeCompare(a.date));
+  }
+
+  private historyOf(patientId: number): ToothProcedure[] {
+    return this.recordsOf(patientId).flatMap((v) =>
+      v.items
+        .filter((i) => i.toothNumber !== null)
+        .map((i) => ({ tooth: i.toothNumber!, service: i.serviceName, date: v.date })),
+    );
   }
 }

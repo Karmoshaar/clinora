@@ -8,3 +8,4 @@ export type {
   PatientsQuery,
   PatientUpsertRequest,
 } from './patients.models';
+export { calculateAgeYears, formatAge, initials } from './patients.format';
