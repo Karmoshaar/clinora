@@ -7,9 +7,15 @@ import { routes } from './app.routes';
 import { AuthApi, HttpAuthApi, MockAuthApi, errorInterceptor, jwtInterceptor } from '@core/auth';
 import { HttpLookupsApi, LookupsApi, MockLookupsApi } from '@core/lookups';
 import { AppointmentsApi, HttpAppointmentsApi, MockAppointmentsApi } from '@features/appointments';
+import { AttachmentsApi, HttpAttachmentsApi, MockAttachmentsApi } from '@features/attachments';
 import { DashboardApi, HttpDashboardApi, MockDashboardApi } from '@features/dashboard';
 import { HttpVisitsApi, MockVisitsApi, VisitsApi } from '@features/visits';
 import { HttpPatientsApi, MockPatientsApi, PatientsApi } from '@features/patients';
+import {
+  HttpPatientProfileApi,
+  MockPatientProfileApi,
+  PatientProfileApi,
+} from '@features/patient-profile';
 
 /** True when the route is the login page or sits under it. */
 function onLoginPage(snapshot: ActivatedRouteSnapshot): boolean {
@@ -43,6 +49,14 @@ export const appConfig: ApplicationConfig = {
     {
       provide: AppointmentsApi,
       useClass: environment.useMock ? MockAppointmentsApi : HttpAppointmentsApi,
+    },
+    {
+      provide: PatientProfileApi,
+      useClass: environment.useMock ? MockPatientProfileApi : HttpPatientProfileApi,
+    },
+    {
+      provide: AttachmentsApi,
+      useClass: environment.useMock ? MockAttachmentsApi : HttpAttachmentsApi,
     },
   ],
 };

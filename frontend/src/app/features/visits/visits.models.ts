@@ -57,3 +57,17 @@ export interface VisitCreateRequest extends VisitNotes {
   appointmentId: number;
   items: Omit<VisitItem, 'serviceName'>[];
 }
+
+/** One past visit as it appears in a patient's file. */
+export interface VisitRecord {
+  id: number;
+  /** yyyy-MM-dd */
+  date: string;
+  doctorName: string;
+  diagnosis: string;
+  notes: string | null;
+  items: VisitItem[];
+  /** Computed by the server. */
+  total: number;
+  invoiceCode: string;
+}

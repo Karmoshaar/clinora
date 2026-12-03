@@ -42,6 +42,8 @@ export interface AppointmentDialogData {
   appointment?: Appointment;
   /** Prefill when the user clicked an empty slot. */
   doctorId?: number;
+  /** Set when booking from a patient's file: the patient is fixed. */
+  patient?: Pick<Patient, 'id' | 'fullName'>;
   date: string;
   startTime?: string;
 }
@@ -128,6 +130,9 @@ export class AppointmentDialog {
         id: existing.patientId,
         fullName: existing.patientName,
       } as Patient);
+      this.form.controls.patient.disable();
+    } else if (this.data.patient) {
+      this.form.controls.patient.setValue(this.data.patient as Patient);
       this.form.controls.patient.disable();
     }
 

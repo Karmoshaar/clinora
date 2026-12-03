@@ -1,0 +1,53 @@
+<h2 mat-dialog-title>{{ attachment.title }}</h2>
+
+<mat-dialog-content>
+  @if (error()) {
+    <div class="state" role="alert">
+      <p>{{ error() }}</p>
+      <button mat-stroked-button type="button" (click)="load()">إعادة المحاولة</button>
+    </div>
+  } @else if (!url()) {
+    <mat-progress-bar mode="indeterminate" aria-label="جاري فتح الملف" />
+  } @else if (isImage) {
+    <!-- Focusable, so the keyboard can scroll a zoomed image. -->
+    <div class="film" tabindex="0" role="region" aria-label="الصورة">
+      <img [src]="url()" [alt]="attachment.title" [style.width.%]="zoom()" />
+    </div>
+  } @else {
+    <div class="state">
+      <mat-icon aria-hidden="true">picture_as_pdf</mat-icon>
+      <a mat-flat-button [href]="url()" target="_blank" rel="noopener">فتح ملف PDF</a>
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions>
+  @if (isImage && url()) {
+    <div class="zoom">
+      <button
+        mat-icon-button
+        type="button"
+        aria-label="تصغير"
+        [disabled]="zoom() === min"
+        (click)="zoomBy(-1)"
+      >
+        <mat-icon>zoom_out</mat-icon>
+      </button>
+      <span class="num" aria-live="polite">{{ zoom() }}%</span>
+      <button
+        mat-icon-button
+        type="button"
+        aria-label="تكبير"
+        [disabled]="zoom() === max"
+        (click)="zoomBy(1)"
+      >
+        <mat-icon>zoom_in</mat-icon>
+      </button>
+    </div>
+  }
+  <span class="spacer"></span>
+  @if (url()) {
+    <a mat-button [href]="url()" [download]="fileName">تنزيل</a>
+  }
+  <button mat-button type="button" mat-dialog-close>إغلاق</button>
+</mat-dialog-actions>

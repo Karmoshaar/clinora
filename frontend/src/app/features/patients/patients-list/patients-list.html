@@ -83,7 +83,9 @@
                 <td mat-cell *matCellDef="let patient" class="name-cell">
                   <span class="avatar" aria-hidden="true">{{ initials(patient.fullName) }}</span>
                   <span class="person">
-                    <b>{{ patient.fullName }}</b>
+                    <a class="open-file" [routerLink]="['/patients', patient.id]">{{
+                      patient.fullName
+                    }}</a>
                     <span class="sub">{{ formatAge(patient.birthDate) }}</span>
                   </span>
                 </td>

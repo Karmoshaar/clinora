@@ -13,6 +13,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTableModule } from '@angular/material/table';
+import { RouterLink } from '@angular/router';
 import {
   EMPTY,
   Subject,
@@ -29,22 +30,8 @@ import { MedicalCondition, MedicalConditionsStore } from '@core/lookups';
 import { Pager, PagerChange } from '@shared/ui/pager/pager';
 import { PatientDialog, PatientDialogData } from '../patient-dialog/patient-dialog';
 import { PatientsApi } from '../patients-api';
+import { formatAge, initials } from '../patients.format';
 import { Patient } from '../patients.models';
-
-export function calculateAgeYears(birthDateIso: string, today = new Date()): number | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthDateIso);
-  if (!match) return null;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-
-  let age = today.getFullYear() - year;
-  const currentMonth = today.getMonth() + 1;
-  if (currentMonth < month || (currentMonth === month && today.getDate() < day)) {
-    age -= 1;
-  }
-  return Math.max(0, age);
-}
 
 @Component({
   selector: 'app-patients-list',
@@ -55,6 +42,7 @@ export function calculateAgeYears(birthDateIso: string, today = new Date()): num
     Pager,
     MatProgressBarModule,
     MatTableModule,
+    RouterLink,
   ],
   templateUrl: './patients-list.html',
   styleUrl: './patients-list.scss',
@@ -187,21 +175,8 @@ export class PatientsList {
     this.openDialog(patient);
   }
 
-  formatAge(birthDate: string): string {
-    const years = calculateAgeYears(birthDate);
-    if (years === null) return '—';
-    return years === 0 ? 'أقل من سنة' : `${years} سنة`;
-  }
-
-  /** First letters of the first two names, for the avatar circle. */
-  initials(fullName: string): string {
-    return fullName
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((word) => word[0])
-      .join('');
-  }
+  readonly formatAge = formatAge;
+  readonly initials = initials;
 
   moreNames(conditions: MedicalCondition[]): string {
     return conditions
