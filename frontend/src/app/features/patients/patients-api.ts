@@ -8,6 +8,8 @@ import { Patient, PatientsPage, PatientsQuery, PatientUpsertRequest } from './pa
 /** The only place that knows how patients data reaches the server: swap the implementation, not the screens. */
 export abstract class PatientsApi {
   abstract list(query: PatientsQuery): Observable<PatientsPage>;
+  /** The whole patient. List rows may lack fields, so editing always starts from this. */
+  abstract get(id: number): Observable<Patient>;
   abstract create(payload: PatientUpsertRequest): Observable<Patient>;
   abstract update(id: number, payload: PatientUpsertRequest): Observable<Patient>;
 }
@@ -57,6 +59,10 @@ export class HttpPatientsApi extends PatientsApi {
     return this.http
       .get<ServerPage>(this.url, { params })
       .pipe(map(({ items, totalCount }) => ({ items: items.map(fromServer), total: totalCount })));
+  }
+
+  get(id: number): Observable<Patient> {
+    return this.http.get<ServerPatient>(`${this.url}/${id}`).pipe(map(fromServer));
   }
 
   create(payload: PatientUpsertRequest): Observable<Patient> {

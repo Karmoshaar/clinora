@@ -143,6 +143,7 @@
                     mat-icon-button
                     type="button"
                     aria-label="تعديل بيانات المريض"
+                    [disabled]="opening() !== null"
                     (click)="openEdit(patient)"
                   >
                     <mat-icon>edit</mat-icon>

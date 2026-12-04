@@ -4,7 +4,7 @@ import { Observable, forkJoin, map } from 'rxjs';
 
 import { Appointment } from '@features/appointments';
 import { InvoicesApi } from '@features/invoices';
-import { Patient } from '@features/patients';
+import { PatientsApi } from '@features/patients';
 import { VisitRecord } from '@features/visits';
 import { ToothProcedure } from '@shared/ui/tooth-chart/tooth-chart';
 import { environment } from '../../../environments/environment';
@@ -24,12 +24,13 @@ export abstract class PatientProfileApi {
 export class HttpPatientProfileApi extends PatientProfileApi {
   private readonly http = inject(HttpClient);
   private readonly invoices = inject(InvoicesApi);
+  private readonly patients = inject(PatientsApi);
   private readonly url = environment.apiUrl;
 
   load(patientId: number): Observable<PatientProfileData> {
     const patient = `${this.url}/patients/${patientId}`;
     return forkJoin({
-      patient: this.http.get<Patient>(patient),
+      patient: this.patients.get(patientId),
       history: this.http.get<{ appointments: Appointment[]; visits: VisitRecord[] }>(
         `${patient}/history`,
       ),

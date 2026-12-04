@@ -83,6 +83,8 @@ export class PatientsList {
   readonly resultTerm = signal('');
   /** The row of the patient just added or edited. */
   readonly savedId = signal<number | null>(null);
+  /** The row whose patient is being fetched for editing. */
+  readonly opening = signal<number | null>(null);
   private changedId: number | null = null;
 
   readonly trackById = (_: number, patient: Patient): number => patient.id;
@@ -171,8 +173,23 @@ export class PatientsList {
     this.openDialog();
   }
 
-  openEdit(patient: Patient): void {
-    this.openDialog(patient);
+  /** A row is a summary: the dialog must start from the whole patient, or saving erases fields. */
+  openEdit(row: Patient): void {
+    if (this.opening() !== null) return;
+    this.opening.set(row.id);
+    this.api
+      .get(row.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (patient) => {
+          this.opening.set(null);
+          this.openDialog(patient);
+        },
+        error: (err: unknown) => {
+          this.opening.set(null);
+          this.results.error(err, 'تعذر فتح بيانات المريض. أعد المحاولة.');
+        },
+      });
   }
 
   readonly formatAge = formatAge;

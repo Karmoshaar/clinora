@@ -33,6 +33,7 @@ const SAMPLE_PAGE: PatientsPage = {
 function setup(role: Role, apiOverrides: Partial<PatientsApi> = {}) {
   const api: PatientsApi = {
     list: vi.fn().mockReturnValue(of(SAMPLE_PAGE)),
+    get: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
     ...apiOverrides,
@@ -151,6 +152,19 @@ describe('PatientsList', () => {
 
     expect(el.textContent).toContain('نور الهدى الشامي');
     expect(el.textContent).not.toContain('سامر حداد');
+  });
+
+  it('edits the whole patient, not the list row', () => {
+    const full = { ...SAMPLE_PAGE.items[0], address: 'دمشق، المزة' };
+    const get = vi.fn().mockReturnValue(of(full));
+    const { fixture } = setup('Admin', { get });
+    const opened: unknown[] = [];
+    fixture.componentInstance['openDialog'] = (patient) => void opened.push(patient);
+
+    fixture.componentInstance.openEdit({ ...SAMPLE_PAGE.items[0], address: undefined });
+
+    expect(get).toHaveBeenCalledWith(1);
+    expect(opened).toEqual([full]);
   });
 
   it('links each name to the patient file', () => {
