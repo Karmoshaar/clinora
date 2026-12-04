@@ -1,0 +1,64 @@
+<h2 mat-dialog-title>تسجيل دفعة</h2>
+<p class="head">
+  <span>{{ data.invoice.patientName }}</span>
+  <span class="num">{{ data.invoice.code }}</span>
+</p>
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-dialog-content class="dialog-content">
+    <p class="figure">
+      <span>المتبقي على الفاتورة</span>
+      <strong class="num">{{ money(data.invoice.remainingAmount) }}</strong>
+    </p>
+
+    <div class="amount-row">
+      <mat-form-field appearance="outline" class="amount-field">
+        <mat-label>المبلغ</mat-label>
+        <input matInput type="text" inputmode="decimal" class="num" formControlName="amount" />
+        @if (form.controls.amount.hasError('required')) {
+          <mat-error>أدخل مبلغ الدفعة.</mat-error>
+        } @else if (form.controls.amount.hasError('format')) {
+          <mat-error>أدخل رقماً صحيحاً أو عشرياً حتى خانتين.</mat-error>
+        } @else if (form.controls.amount.hasError('minAmount')) {
+          <mat-error>المبلغ يجب أن يكون أكبر من صفر.</mat-error>
+        } @else if (form.controls.amount.hasError('maxAmount')) {
+          <mat-error>المبلغ يتجاوز المتبقي على الفاتورة.</mat-error>
+        }
+      </mat-form-field>
+
+      <button mat-stroked-button type="button" class="full-btn" (click)="fillFull()">
+        كامل المتبقي
+      </button>
+    </div>
+
+    <div class="method-group">
+      <span class="group-label">وسيلة الدفع</span>
+      <mat-button-toggle-group
+        aria-label="وسيلة الدفع"
+        hideSingleSelectionIndicator
+        [value]="selectedMethod()"
+        (change)="selectMethod($event.value)"
+      >
+        @for (method of methods; track method) {
+          <mat-button-toggle [value]="method">{{ methodLabels[method] }}</mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+    </div>
+
+    @if (submitError()) {
+      <p class="submit-error" role="alert">{{ submitError() }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="requestClose()" [disabled]="saving()">إلغاء</button>
+    <button mat-flat-button type="submit" [disabled]="saving()">
+      @if (saving()) {
+        <mat-spinner diameter="18" />
+        <span>جاري التسجيل...</span>
+      } @else {
+        <span>تسجيل الدفعة</span>
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

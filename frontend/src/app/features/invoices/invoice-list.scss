@@ -1,4 +1,5 @@
 :host {
+  --action-width: 140px;
   display: block;
   max-width: 1100px;
   margin-inline: auto;
@@ -106,6 +107,27 @@ ul {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* One width for the action column, in the headings and in every row. */
+.columns.with-actions {
+  padding-inline-end: calc(var(--action-width) + 12px);
+}
+
+.rows.with-actions li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--action-width);
+  align-items: center;
+}
+
+.action {
+  display: flex;
+  justify-content: flex-end;
+  padding-inline-end: 12px;
+}
+
+.pay-btn {
+  white-space: nowrap;
 }
 
 .columns,
@@ -284,5 +306,22 @@ ul {
 
   .collected {
     grid-area: collected;
+  }
+
+  .rows.with-actions li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .action {
+    padding: 0 4px;
+  }
+
+  .action:empty {
+    display: none;
+  }
+
+  .pay-btn {
+    width: 100%;
+    margin-bottom: 14px;
   }
 }

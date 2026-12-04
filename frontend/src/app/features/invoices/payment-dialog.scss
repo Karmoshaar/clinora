@@ -1,0 +1,53 @@
+.amount-row {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+}
+
+.amount-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.full-btn {
+  margin-top: 10px;
+  white-space: nowrap;
+}
+
+.method-group {
+  display: grid;
+  gap: 8px;
+}
+
+.group-label {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+mat-button-toggle-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  --mat-button-toggle-selected-state-background-color: var(--mint);
+  --mat-button-toggle-selected-state-text-color: var(--ink);
+  --mat-button-toggle-shape: var(--r-s);
+}
+
+.method-group {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+mat-button-toggle {
+  min-width: 0;
+}
+
+@media (max-width: 440px) {
+  .amount-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .full-btn {
+    margin: 0;
+  }
+}

@@ -55,11 +55,13 @@ describe('InvoiceList', () => {
     expect(el.querySelector('.rows a')?.getAttribute('href')).toBe('/invoices/7');
     expect(el.querySelector('.collected')?.textContent).toContain('$100');
     expect(el.querySelector('.scope')).toBeNull();
+    expect(el.querySelector('.pay-btn')?.textContent).toContain('تسجيل دفعة');
   });
 
   it('tells a doctor the list holds only their own visits', async () => {
     const { el } = await setup('Doctor');
     expect(el.querySelector('.scope')?.textContent).toContain('فواتير زياراتك فقط');
+    expect(el.querySelector('.pay-btn')).toBeNull();
   });
 
   it('restores search, status and page from the address', async () => {

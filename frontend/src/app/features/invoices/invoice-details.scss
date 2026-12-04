@@ -122,6 +122,38 @@ h2 a:focus-visible {
   background: var(--green);
 }
 
+.balance-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-basis: 100%;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--mint) 18%, transparent);
+}
+
+/* The one action on the dark band is the light one. */
+.pay-btn {
+  --mat-button-filled-container-color: var(--mint);
+  --mat-button-filled-label-text-color: var(--ink);
+}
+
+.discount-btn {
+  --mat-button-outlined-label-text-color: var(--mint);
+  --mat-button-outlined-outline-color: color-mix(in srgb, var(--mint) 45%, transparent);
+}
+
+.payment-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.void-btn {
+  --mat-button-text-label-text-color: var(--coral);
+  font-size: var(--text-xs);
+}
+
 .lines li,
 .payments li {
   display: flex;
@@ -220,6 +252,10 @@ dt {
 }
 
 @media (max-width: 600px) {
+  .balance-actions > * {
+    flex: 1;
+  }
+
   .sheet {
     padding: 16px;
   }

@@ -1,0 +1,44 @@
+<h2 mat-dialog-title>إلغاء دفعة</h2>
+<p class="head">
+  <span class="num">{{ data.invoiceCode }}</span>
+  <span>تبقى الدفعة في السجل، ولا يمكن التراجع عن إلغائها.</span>
+</p>
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-dialog-content class="dialog-content">
+    <p class="figure">
+      <span>
+        {{ methodLabels[data.payment.method] }}،
+        <span class="num">{{ date(data.payment.date) }}</span>
+      </span>
+      <strong class="num">{{ money(data.payment.amount) }}</strong>
+    </p>
+
+    <mat-form-field appearance="outline">
+      <mat-label>سبب الإلغاء</mat-label>
+      <textarea matInput rows="3" maxlength="250" formControlName="reason"></textarea>
+      <mat-hint align="end" class="num">{{ form.controls.reason.value.length }} / 250</mat-hint>
+      @if (form.controls.reason.hasError('required') || form.controls.reason.hasError('blank')) {
+        <mat-error>أدخل سبب إلغاء الدفعة.</mat-error>
+      } @else if (form.controls.reason.hasError('maxlength')) {
+        <mat-error>السبب لا يتجاوز 250 حرفاً.</mat-error>
+      }
+    </mat-form-field>
+
+    @if (submitError()) {
+      <p class="submit-error" role="alert">{{ submitError() }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="requestClose()" [disabled]="saving()">تراجع</button>
+    <button mat-flat-button type="submit" [disabled]="saving()">
+      @if (saving()) {
+        <mat-spinner diameter="18" />
+        <span>جاري الإلغاء...</span>
+      } @else {
+        <span>إلغاء الدفعة</span>
+      }
+    </button>
+  </mat-dialog-actions>
+</form>

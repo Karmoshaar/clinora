@@ -50,14 +50,14 @@
       [attr.aria-busy]="refreshing()"
     >
       @if (p.items.length) {
-        <div class="columns" aria-hidden="true">
+        <div class="columns" [class.with-actions]="canPay" aria-hidden="true">
           <span>المريض</span>
           <span>الطبيب</span>
           <span>المدفوع من الصافي</span>
           <span>المتبقي</span>
           <span>الحالة</span>
         </div>
-        <ul class="rows">
+        <ul class="rows" [class.with-actions]="canPay">
           @for (invoice of p.items; track invoice.id) {
             <li>
               <!-- The whole row opens the invoice, not only its number. -->
@@ -97,6 +97,22 @@
                   }}</span>
                 </span>
               </a>
+              <!-- The cell stays for settled invoices too, so columns line up. -->
+              @if (canPay) {
+                <span class="action">
+                  @if (invoice.remainingAmount > 0) {
+                    <button
+                      mat-stroked-button
+                      type="button"
+                      class="pay-btn"
+                      [attr.aria-label]="'تسجيل دفعة على ' + invoice.code"
+                      (click)="openPay(invoice)"
+                    >
+                      تسجيل دفعة
+                    </button>
+                  }
+                </span>
+              }
             </li>
           }
         </ul>
