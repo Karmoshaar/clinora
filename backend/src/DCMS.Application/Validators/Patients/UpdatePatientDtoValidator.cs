@@ -1,7 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
+﻿
+using DCMS.Application.Validators.Common;
 using DCMS.Application.DTOs.Patients;
 using FluentValidation;
 
@@ -33,12 +31,12 @@ public sealed class UpdatePatientDtoValidator
             .WithMessage("Phone number format is invalid.");
 
         RuleFor(x => x.DateOfBirth)
-            .Cascade(CascadeMode.Stop)
-            .NotEmpty()
-            .WithMessage("Date of birth is required.")
-            .Must(date =>
-                date <= DateOnly.FromDateTime(DateTime.Today))
-            .WithMessage("Date of birth cannot be in the future.");
+     .Cascade(CascadeMode.Stop)
+     .NotEmpty()
+     .WithMessage("تاريخ الميلاد مطلوب.")
+     .Must(PatientValidationRules.IsValidDateOfBirth)
+     .WithMessage(
+         "يجب أن يكون تاريخ الميلاد ضمن آخر 120 سنة وألا يكون في المستقبل.");
 
         RuleFor(x => x.Gender)
             .Cascade(CascadeMode.Stop)

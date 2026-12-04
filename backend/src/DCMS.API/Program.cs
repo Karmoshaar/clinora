@@ -62,6 +62,45 @@ var app = builder.Build();
 // ==========================================
 
 app.UseExceptionHandler();
+app.UseStatusCodePages(async context =>
+{
+    var httpContext = context.HttpContext;
+    var statusCode = httpContext.Response.StatusCode;
+
+    var (title, detail) = statusCode switch
+    {
+        400 => (
+            "طلب غير صالح",
+            "يرجى التحقق من البيانات المدخلة."),
+
+        401 => (
+            "غير مصرح",
+            "يرجى تسجيل الدخول مجدداً."),
+
+        403 => (
+            "الوصول ممنوع",
+            "ليس لديك صلاحية لتنفيذ هذه العملية."),
+
+        404 => (
+            "غير موجود",
+            "المورد المطلوب غير موجود."),
+
+        405 => (
+            "طريقة غير مسموحة",
+            "طريقة الطلب غير مدعومة."),
+
+        _ => (
+            "تعذر تنفيذ الطلب",
+            "لم يتم تنفيذ الطلب بنجاح.")
+    };
+
+    await Results.Problem(
+        statusCode: statusCode,
+        title: title,
+        detail: detail,
+        instance: httpContext.Request.Path.Value
+    ).ExecuteAsync(httpContext);
+});
 
 // ==========================================
 // Swagger & OpenAPI

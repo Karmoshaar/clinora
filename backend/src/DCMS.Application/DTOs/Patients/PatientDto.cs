@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace DCMS.Application.DTOs.Patients;
+﻿namespace DCMS.Application.DTOs.Patients;
 
 public sealed class PatientDto
 {
@@ -19,4 +15,9 @@ public sealed class PatientDto
     public string Gender { get; init; } = string.Empty;
 
     public string? Address { get; init; }
+
+    public IReadOnlyList<int> Conditions { get; init; }
+        = Array.Empty<int>();
+
+    public DateOnly? LastVisitDate { get; init; }
 }

@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-namespace DCMS.Application.DTOs.Users;
+﻿namespace DCMS.Application.DTOs.Users;
 
 public sealed class CreateUserDto
 {
@@ -14,4 +11,14 @@ public sealed class CreateUserDto
     public string Password { get; init; } = string.Empty;
 
     public string Role { get; init; } = string.Empty;
+
+    // Doctor profile fields
+
+    public int? SpecialtyId { get; init; }
+
+    public string? LicenseNumber { get; init; }
+
+    public string? Phone { get; init; }
+
+    public decimal? ConsultationFee { get; init; }
 }

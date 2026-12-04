@@ -25,52 +25,52 @@ internal sealed class GlobalExceptionHandler
         {
             ValidationException validationException =>
                 CreateValidationProblem(validationException),
-            AuthenticationException authException =>
+
+            AuthenticationException =>
                 new ProblemDetails
                 {
                     Status = StatusCodes.Status401Unauthorized,
-
-                    Title = "Authentication Failed",
-
-                    Detail = authException.Message
+                    Title = "فشل المصادقة",
+                    Detail = TranslateMessage(exception.Message)
                 },
 
-            NotFoundException => new ProblemDetails
-            {
-                Status = StatusCodes.Status404NotFound,
-                Title = "Resource Not Found",
-                Detail = exception.Message
-            },
+            NotFoundException =>
+                new ProblemDetails
+                {
+                    Status = StatusCodes.Status404NotFound,
+                    Title = "العنصر غير موجود",
+                    Detail = TranslateMessage(exception.Message)
+                },
 
-            ConflictException => new ProblemDetails
-            {
-                Status = StatusCodes.Status409Conflict,
-                Title = "Conflict",
-                Detail = exception.Message
-            },
+            ConflictException =>
+                new ProblemDetails
+                {
+                    Status = StatusCodes.Status409Conflict,
+                    Title = "تعارض",
+                    Detail = TranslateMessage(exception.Message)
+                },
+
+            ConcurrencyException =>
+                new ProblemDetails
+                {
+                    Status = StatusCodes.Status409Conflict,
+                    Title = "تعارض في العمليات",
+                    Detail = "حدث تعارض مع عملية أخرى، يرجى المحاولة مجدداً."
+                },
 
             BadHttpRequestException badRequest =>
                 new ProblemDetails
                 {
                     Status = badRequest.StatusCode,
-                    Title = "Invalid Request",
-                    Detail = "The request could not be processed."
+                    Title = "طلب غير صالح",
+                    Detail = "تعذر معالجة الطلب المرسل."
                 },
-            ConcurrencyException =>
-new ProblemDetails
-{
-    Status = StatusCodes.Status409Conflict,
-
-    Title = "Concurrency Conflict",
-
-    Detail = "The resource was modified by another request."
-},
 
             _ => new ProblemDetails
             {
                 Status = StatusCodes.Status500InternalServerError,
-                Title = "Internal Server Error",
-                Detail = "An unexpected error occurred."
+                Title = "خطأ داخلي",
+                Detail = "حدث خطأ غير متوقع في الخادم."
             }
         };
 
@@ -94,13 +94,16 @@ new ProblemDetails
         }
 
         await httpContext.Response.WriteAsJsonAsync(
-               problemDetails,
-               problemDetails.GetType(),
-               options: null,
-               contentType: "application/problem+json",
-               cancellationToken: cancellationToken);
+            problemDetails,
+            problemDetails.GetType(),
+            options: null,
+            contentType: "application/problem+json",
+            cancellationToken: cancellationToken);
+
         return true;
-    }  
+    }
+
+    // Validation errors
 
     private static ValidationProblemDetails
         CreateValidationProblem(
@@ -118,8 +121,82 @@ new ProblemDetails
         return new ValidationProblemDetails(errors)
         {
             Status = StatusCodes.Status400BadRequest,
-            Title = "Validation Failed",
-            Detail = "One or more validation errors occurred."
+            Title = "بيانات غير صالحة",
+            Detail = "يرجى التحقق من البيانات المدخلة."
+        };
+    }
+
+    // Arabic error translation
+
+    private static string TranslateMessage(string message)
+    {
+        return message switch
+        {
+            // Authentication
+
+            "Invalid email or password." =>
+                "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+
+            "Invalid or expired refresh token." =>
+                "رمز تجديد الجلسة غير صالح أو منتهي الصلاحية.",
+
+            "Invalid or inactive account." =>
+                "الحساب غير صالح أو غير نشط.",
+
+            "Account is temporarily locked." =>
+                "الحساب مقفل مؤقتاً.",
+
+            "Current password is incorrect." =>
+                "كلمة المرور الحالية غير صحيحة.",
+
+            // Patients
+
+            "A patient with this national ID already exists." =>
+                "يوجد مريض مسجل بهذا الرقم الوطني مسبقاً.",
+
+            // Users
+
+            "A user with this email already exists." =>
+                "البريد الإلكتروني مستخدم مسبقاً.",
+
+            "You cannot change your own role." =>
+                "لا يمكنك تغيير دور حسابك الشخصي.",
+
+            "You cannot deactivate your own account." =>
+                "لا يمكنك تعطيل حسابك الشخصي.",
+
+            "Cannot change the role of a user linked to a doctor profile." =>
+                "لا يمكن تغيير دور مستخدم مرتبط بملف طبيب.",
+
+            "The system must have at least one active administrator." =>
+                "يجب أن يحتوي النظام على مدير نشط واحد على الأقل.",
+
+            "The administrator account is no longer authorized." =>
+                "حساب المدير لم يعد مخولاً بتنفيذ هذه العملية.",
+
+            _ when message.StartsWith("User with ID") =>
+                "المستخدم المطلوب غير موجود.",
+
+            // Doctors - NEW
+
+            "The requested specialty was not found." =>
+                "التخصص الطبي المطلوب غير موجود.",
+
+            "A doctor with this license number already exists." =>
+                "يوجد طبيب مسجل برقم الترخيص نفسه.",
+
+            "Cannot assign the Doctor role without a doctor profile." =>
+                "لا يمكن تعيين دور طبيب دون وجود ملف طبيب.",
+
+            // General errors
+
+            "A record with the same unique value already exists." =>
+                "يوجد سجل آخر يحمل القيمة نفسها.",
+
+            "The requested patient was not found." =>
+                 "المريض المطلوب غير موجود.",
+
+            _ => "تعذر تنفيذ العملية المطلوبة."
         };
     }
 }

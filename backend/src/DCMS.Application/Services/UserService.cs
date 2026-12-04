@@ -115,16 +115,16 @@ internal sealed class UserService : IUserService
                         null,
                         token);
 
+                    var role = Enum.Parse<UserRole>(
+                        dto.Role,
+                        ignoreCase: true);
+
                     var user = new User
                     {
                         FullNameAr = dto.FullNameAr.Trim(),
                         FullNameEn = dto.FullNameEn.Trim(),
                         Email = email,
-
-                        Role = Enum.Parse<UserRole>(
-                            dto.Role,
-                            ignoreCase: true),
-
+                        Role = role,
                         IsActive = true,
                         FailedLoginCount = 0,
                         LockoutEndAt = null
@@ -135,6 +135,15 @@ internal sealed class UserService : IUserService
                             user,
                             dto.Password);
 
+                    if (role == UserRole.Doctor)
+                    {
+                        user.Doctor =
+                            await CreateDoctorProfileAsync(
+                                user,
+                                dto,
+                                token);
+                    }
+
                     _userRepository.Add(user);
 
                     await _unitOfWork.SaveChangesAsync(token);
@@ -142,6 +151,58 @@ internal sealed class UserService : IUserService
                     return ToDto(user);
                 },
                 cancellationToken);
+    }
+    private async Task<Doctor> CreateDoctorProfileAsync(
+    User user,
+    CreateUserDto dto,
+    CancellationToken cancellationToken)
+    {
+        var specialtyId = dto.SpecialtyId!.Value;
+
+        var specialtyRepository =
+            _unitOfWork.GetRepository<Specialty>();
+
+        var specialtyExists =
+            await specialtyRepository.AnyAsync(
+                specialty =>
+                    specialty.SpecialtyId == specialtyId,
+                cancellationToken);
+
+        if (!specialtyExists)
+        {
+            throw new NotFoundException(
+                "The requested specialty was not found.");
+        }
+
+        var licenseNumber = dto.LicenseNumber!.Trim();
+
+        var doctorRepository =
+            _unitOfWork.GetRepository<Doctor>();
+
+        var licenseExists =
+            await doctorRepository.AnyAsync(
+                doctor =>
+                    doctor.LicenseNumber == licenseNumber,
+                cancellationToken);
+
+        if (licenseExists)
+        {
+            throw new ConflictException(
+                "A doctor with this license number already exists.");
+        }
+
+        return new Doctor
+        {
+            User = user,
+
+            SpecialtyId = specialtyId,
+
+            LicenseNumber = licenseNumber,
+
+            Phone = dto.Phone!.Trim(),
+
+            ConsultationFee = dto.ConsultationFee!.Value
+        };
     }
 
     // Update user
@@ -204,6 +265,12 @@ internal sealed class UserService : IUserService
                         {
                             throw new ConflictException(
                                 "Cannot change the role of a user linked to a doctor profile.");
+                        }
+                        if (newRole == UserRole.Doctor &&
+                                        !hasDoctorProfile)
+                        {
+                            throw new ConflictException(
+                                "Cannot assign the Doctor role without a doctor profile.");
                         }
                     }
 

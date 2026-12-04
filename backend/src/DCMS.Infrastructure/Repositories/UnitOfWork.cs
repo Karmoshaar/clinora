@@ -39,7 +39,7 @@ internal sealed class UnitOfWork : IUnitOfWork
     }
 
     public async Task<int> SaveChangesAsync(
-        CancellationToken cancellationToken = default)
+    CancellationToken cancellationToken = default)
     {
         try
         {
@@ -64,6 +64,18 @@ internal sealed class UnitOfWork : IUnitOfWork
             throw new ConflictException(
                 "A user with this email already exists.");
         }
+
+        // NEW: Doctor license number protection
+        catch (DbUpdateException exception)
+            when (SqlServerExceptionHelper
+                .IsUniqueConstraintViolation(
+                    exception,
+                    "UX_Doctors_LicenseNumber"))
+        {
+            throw new ConflictException(
+                "A doctor with this license number already exists.");
+        }
+
         catch (DbUpdateException exception)
             when (SqlServerExceptionHelper
                 .IsUniqueConstraintViolation(exception))

@@ -116,7 +116,11 @@ public static class DependencyInjection
             .ValidateOnStart();
 
         // Token Service
-        services.AddScoped<ITokenService, JwtTokenService>();
+        services.AddScoped<ITokenService,JwtTokenService>();
+
+        services.AddScoped<
+           ILookupRepository,
+           LookupRepository>();
 
         return services;
     }
