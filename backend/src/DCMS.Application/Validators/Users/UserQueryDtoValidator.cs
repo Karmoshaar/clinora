@@ -15,23 +15,23 @@ public sealed class UserQueryDtoValidator
         RuleFor(x => x.Search)
             .MaximumLength(256)
             .WithMessage(
-                "Search must not exceed 256 characters.");
+                "عبارة البحث يجب ألا تتجاوز 256 حرفاً.");
 
         RuleFor(x => x.Role)
             .Must(BeValidRole)
             .WithMessage(
-                "Role must be Admin, Receptionist or Doctor.")
+                "الدور المحدد غير صالح.")
             .When(x => x.Role is not null);
 
         RuleFor(x => x.PageNumber)
             .InclusiveBetween(1, 100_000)
             .WithMessage(
-                "Page number must be between 1 and 100000.");
+                "رقم الصفحة يجب أن يكون بين 1 و{To}.");
 
         RuleFor(x => x.PageSize)
             .InclusiveBetween(1, 100)
             .WithMessage(
-                "Page size must be between 1 and 100.");
+                "حجم الصفحة يجب أن يكون بين 1 و{To}.");
     }
 
     private static bool BeValidRole(string? role)

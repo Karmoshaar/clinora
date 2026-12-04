@@ -35,8 +35,8 @@ public static class RateLimitingExtensions
                 await Results.Problem(
                     statusCode:
                         StatusCodes.Status429TooManyRequests,
-                    title: "Too Many Requests",
-                    detail: "Request limit exceeded. Try again later."
+                    title: "طلبات كثيرة",
+                    detail: "تم تجاوز الحد المسموح للطلبات. يرجى المحاولة لاحقاً."
                 ).ExecuteAsync(context.HttpContext);
             };
 

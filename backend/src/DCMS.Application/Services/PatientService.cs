@@ -44,7 +44,9 @@ internal sealed class PatientService : IPatientService
         _conditionsValidator = conditionsValidator;
     }
 
-    // Create patient
+    // ==================================================
+    // CREATE PATIENT
+    // ==================================================
 
     public async Task<PatientDto> CreateAsync(
         CreatePatientDto dto,
@@ -54,22 +56,50 @@ internal sealed class PatientService : IPatientService
             dto,
             cancellationToken);
 
-        var patient = dto.ToEntity();
+        return await _unitOfWork
+            .ExecuteInTransactionAsync<PatientDto>(
+                async token =>
+                {
+                    var patient = dto.ToEntity();
 
-        await EnsureNationalIdIsUniqueAsync(
-            patient.NationalId,
-            null,
-            cancellationToken);
+                    await EnsureNationalIdIsUniqueAsync(
+                        patient.NationalId,
+                        null,
+                        token);
 
-        _patientRepository.Add(patient);
+                    await EnsureConditionsExistAsync(
+                        dto.ConditionIds!,
+                        token);
 
-        await _unitOfWork.SaveChangesAsync(
-            cancellationToken);
+                    foreach (var conditionId in dto.ConditionIds!)
+                    {
+                        patient.PatientConditions.Add(
+                            new PatientCondition
+                            {
+                                Patient = patient,
+                                ConditionId = conditionId
+                            });
+                    }
 
-        return patient.ToDto();
+                    _patientRepository.Add(patient);
+
+                    await _unitOfWork.SaveChangesAsync(token);
+
+                    var result =
+                        await _patientRepository.GetDetailsAsync(
+                            patient.PatientId,
+                            token);
+
+                    return result ??
+                        throw new InvalidOperationException(
+                            "Created patient could not be retrieved.");
+                },
+                cancellationToken);
     }
 
-    // Update patient
+    // ==================================================
+    // UPDATE PATIENT
+    // ==================================================
 
     public async Task<PatientDto?> UpdateAsync(
         int patientId,
@@ -80,36 +110,52 @@ internal sealed class PatientService : IPatientService
             dto,
             cancellationToken);
 
-        var patient = await _patientRepository.GetByIdAsync(
-            patientId,
-            cancellationToken);
+        return await _unitOfWork
+            .ExecuteInTransactionAsync<PatientDto?>(
+                async token =>
+                {
+                    var patient = await _patientRepository
+                        .GetWithMedicalConditionsAsync(
+                            patientId,
+                            token);
 
-        if (patient is null)
-        {
-            return null;
-        }
+                    if (patient is null)
+                    {
+                        return null;
+                    }
 
-        var nationalId =
-            string.IsNullOrWhiteSpace(dto.NationalId)
-                ? null
-                : dto.NationalId.Trim();
+                    var nationalId =
+                        string.IsNullOrWhiteSpace(dto.NationalId)
+                            ? null
+                            : dto.NationalId.Trim();
 
-        await EnsureNationalIdIsUniqueAsync(
-            nationalId,
-            patientId,
-            cancellationToken);
+                    await EnsureNationalIdIsUniqueAsync(
+                        nationalId,
+                        patientId,
+                        token);
 
-        dto.UpdateEntity(patient);
+                    if (dto.HasConditionIds)
+                    {
+                        await ApplyMedicalConditionsAsync(
+                            patient,
+                            dto.ConditionIds!,
+                            token);
+                    }
 
-        await _unitOfWork.SaveChangesAsync(
-            cancellationToken);
+                    dto.UpdateEntity(patient);
 
-        return await _patientRepository.GetDetailsAsync(
-            patientId,
-            cancellationToken);
+                    await _unitOfWork.SaveChangesAsync(token);
+
+                    return await _patientRepository.GetDetailsAsync(
+                        patientId,
+                        token);
+                },
+                cancellationToken);
     }
 
-    // Get patient details
+    // ==================================================
+    // GET PATIENT DETAILS
+    // ==================================================
 
     public async Task<PatientDto?> GetByIdAsync(
         int patientId,
@@ -120,7 +166,9 @@ internal sealed class PatientService : IPatientService
             cancellationToken);
     }
 
-    // Search patients
+    // ==================================================
+    // SEARCH PATIENTS
+    // ==================================================
 
     public async Task<PagedResult<PatientSummaryDto>> SearchAsync(
         PatientSearchParameters parameters,
@@ -135,7 +183,9 @@ internal sealed class PatientService : IPatientService
             cancellationToken);
     }
 
-    // Update patient medical conditions
+    // ==================================================
+    // UPDATE CONDITIONS ONLY
+    // ==================================================
 
     public async Task UpdateConditionsAsync(
         int patientId,
@@ -145,9 +195,6 @@ internal sealed class PatientService : IPatientService
         await _conditionsValidator.ValidateAndThrowAsync(
             dto,
             cancellationToken);
-
-        var requestedIds =
-            dto.ConditionIds!.ToHashSet();
 
         await _unitOfWork.ExecuteInTransactionAsync(
             async token =>
@@ -163,88 +210,115 @@ internal sealed class PatientService : IPatientService
                         "The requested patient was not found.");
                 }
 
-                // Validate requested condition IDs
-
-                if (requestedIds.Count > 0)
-                {
-                    var medicalConditionRepository =
-                        _unitOfWork
-                            .GetRepository<MedicalCondition>();
-
-                    var existingConditions =
-                        await medicalConditionRepository.FindAsync(
-                            condition => requestedIds.Contains(
-                                condition.ConditionId),
-                            token);
-
-                    var existingIds = existingConditions
-                        .Select(condition => condition.ConditionId)
-                        .ToHashSet();
-
-                    var invalidIds = requestedIds
-                        .Except(existingIds)
-                        .OrderBy(id => id)
-                        .ToArray();
-
-                    if (invalidIds.Length > 0)
-                    {
-                        throw new ValidationException(
-                            new[]
-                            {
-                                new ValidationFailure(
-                                    "ConditionIds",
-                                    "الحالات الطبية التالية غير موجودة: " +
-                                    string.Join(", ", invalidIds))
-                            });
-                    }
-                }
-
-                var patientConditionRepository =
-                    _unitOfWork.GetRepository<PatientCondition>();
-
-                // Get currently assigned conditions
-
-                var currentIds = patient.PatientConditions
-                    .Select(pc => pc.ConditionId)
-                    .ToHashSet();
-
-                // Remove unselected conditions
-
-                var conditionsToRemove =
-                    patient.PatientConditions
-                        .Where(pc => !requestedIds.Contains(
-                            pc.ConditionId))
-                        .ToList();
-
-                foreach (var condition in conditionsToRemove)
-                {
-                    patientConditionRepository.Remove(
-                        condition);
-                }
-
-                // Add newly selected conditions
-
-                var idsToAdd = requestedIds
-                    .Except(currentIds);
-
-                foreach (var conditionId in idsToAdd)
-                {
-                    patientConditionRepository.Add(
-                        new PatientCondition
-                        {
-                            PatientId = patientId,
-                            ConditionId = conditionId
-                        });
-                }
-
-                // Save all changes atomically
+                await ApplyMedicalConditionsAsync(
+                    patient,
+                    dto.ConditionIds!,
+                    token);
 
                 await _unitOfWork.SaveChangesAsync(token);
             },
             cancellationToken);
     }
 
-    // Ensure unique national ID
+    // ==================================================
+    // SHARED MEDICAL CONDITIONS LOGIC
+    // ==================================================
+
+    private async Task ApplyMedicalConditionsAsync(
+        Patient patient,
+        int[] conditionIds,
+        CancellationToken cancellationToken)
+    {
+        await EnsureConditionsExistAsync(
+            conditionIds,
+            cancellationToken);
+
+        var requestedIds = conditionIds.ToHashSet();
+
+        var currentIds = patient.PatientConditions
+            .Select(pc => pc.ConditionId)
+            .ToHashSet();
+
+        var repository =
+            _unitOfWork.GetRepository<PatientCondition>();
+
+        // Remove conditions that are no longer selected
+
+        var conditionsToRemove =
+            patient.PatientConditions
+                .Where(pc =>
+                    !requestedIds.Contains(pc.ConditionId))
+                .ToList();
+
+        foreach (var condition in conditionsToRemove)
+        {
+            repository.Remove(condition);
+        }
+
+        // Add newly selected conditions
+
+        var idsToAdd = requestedIds.Except(currentIds);
+
+        foreach (var conditionId in idsToAdd)
+        {
+            repository.Add(
+                new PatientCondition
+                {
+                    PatientId = patient.PatientId,
+                    ConditionId = conditionId
+                });
+        }
+    }
+
+    // ==================================================
+    // VALIDATE CONDITION IDS
+    // ==================================================
+
+    private async Task EnsureConditionsExistAsync(
+        int[] conditionIds,
+        CancellationToken cancellationToken)
+    {
+        if (conditionIds.Length == 0)
+        {
+            return;
+        }
+
+        var requestedIds = conditionIds.ToHashSet();
+
+        var repository =
+            _unitOfWork.GetRepository<MedicalCondition>();
+
+        var existingConditions =
+            await repository.FindAsync(
+                condition => requestedIds.Contains(
+                    condition.ConditionId),
+                cancellationToken);
+
+        var existingIds = existingConditions
+            .Select(condition => condition.ConditionId)
+            .ToHashSet();
+
+        var invalidIds = requestedIds
+            .Except(existingIds)
+            .OrderBy(id => id)
+            .ToArray();
+
+        if (invalidIds.Length > 0)
+        {
+            throw new ValidationException(
+                new[]
+                {
+                    new ValidationFailure(
+                        "ConditionIds",
+                        "الحالات الطبية التالية غير موجودة: " +
+                        string.Join(", ", invalidIds))
+                });
+        }
+    }
+
+    // ==================================================
+    // NATIONAL ID VALIDATION
+    // ==================================================
 
     private async Task EnsureNationalIdIsUniqueAsync(
         string? nationalId,

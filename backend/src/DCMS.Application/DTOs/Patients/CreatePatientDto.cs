@@ -1,9 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System.Text.Json.Serialization;
 
 namespace DCMS.Application.DTOs.Patients;
 
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed class CreatePatientDto
 {
     public string FullName { get; init; } = string.Empty;
@@ -17,4 +16,7 @@ public sealed class CreatePatientDto
     public string Gender { get; init; } = string.Empty;
 
     public string? Address { get; init; }
+
+    public int[]? ConditionIds { get; init; }
+        = Array.Empty<int>();
 }

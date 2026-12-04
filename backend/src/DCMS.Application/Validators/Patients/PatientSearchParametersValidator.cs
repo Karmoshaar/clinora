@@ -18,13 +18,13 @@ public sealed class PatientSearchParametersValidator
         RuleFor(x => x.Search)
             .MaximumLength(150)
             .WithMessage(
-                "Search term must not exceed 150 characters.");
+                "عبارة البحث يجب ألا تتجاوز 150 حرفاً.");
 
         RuleFor(x => x.Gender)
             .Must(gender =>
                 gender == "M" || gender == "F")
             .When(x => x.Gender is not null)
             .WithMessage(
-                "Gender must be M or F.");
+                "قيمة الجنس يجب أن تكون M أو F.");
     }
 }

@@ -15,17 +15,17 @@ public sealed class LoginRequestDtoValidator
         RuleFor(x => x.Email)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .WithMessage("Email is required.")
+            .WithMessage("البريد الإلكتروني مطلوب.")
             .MaximumLength(254)
-            .WithMessage("Email is too long.")
+            .WithMessage("البريد الإلكتروني يجب ألا يتجاوز 254 حرفاً.")
             .EmailAddress()
-            .WithMessage("Invalid email format.");
+            .WithMessage("صيغة البريد الإلكتروني غير صحيحة.");
 
         RuleFor(x => x.Password)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .WithMessage("Password is required.")
+            .WithMessage("كلمة المرور مطلوبة.")
             .MaximumLength(128)
-            .WithMessage("Password is too long.");
+            .WithMessage("كلمة المرور يجب ألا تتجاوز 128 حرفاً.");
     }
 }

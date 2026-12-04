@@ -16,13 +16,13 @@ public sealed class PaginationParametersValidator
                 1,
                 PaginationParameters.MaxPageNumber)
             .WithMessage(
-                "Page number must be between 1 and 100000.");
+                "رقم الصفحة يجب أن يكون بين 1 و{To}.");
 
         RuleFor(x => x.PageSize)
             .InclusiveBetween(
                 1,
                 PaginationParameters.MaxPageSize)
             .WithMessage(
-                "Page size must be between 1 and 100.");
+                "حجم الصفحة يجب أن يكون بين 1 و{To}.");
     }
 }

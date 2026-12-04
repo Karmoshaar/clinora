@@ -12,7 +12,9 @@ const string FrontendCorsPolicy = "FrontendCors";
 // Register Services
 // ==========================================
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .ConfigureApiBehaviorOptions(options =>
+        options.InvalidModelStateResponseFactory = ApiValidationProblem.FromModelState);
 
 builder.Services.AddOpenApiWithJwt();
 

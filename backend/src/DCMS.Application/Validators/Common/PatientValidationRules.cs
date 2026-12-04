@@ -15,4 +15,16 @@ public static class PatientValidationRules
         return date >= minimumDate
             && date <= today;
     }
+
+    public static bool HasUniqueConditionIds(int[]? ids)
+    {
+        return ids is not null &&
+               ids.Distinct().Count() == ids.Length;
+    }
+
+    public static bool HasValidConditionIds(int[]? ids)
+    {
+        return ids is not null &&
+               ids.All(id => id > 0);
+    }
 }

@@ -1,6 +1,5 @@
-﻿
+﻿using DCMS.Application.DTOs.Patients;
 using DCMS.Application.Validators.Common;
-using DCMS.Application.DTOs.Patients;
 using FluentValidation;
 
 namespace DCMS.Application.Validators.Patients;
@@ -13,40 +12,54 @@ public sealed class UpdatePatientDtoValidator
         RuleFor(x => x.FullName)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .WithMessage("Full name is required.")
+            .WithMessage("اسم المريض مطلوب.")
             .MaximumLength(150)
-            .WithMessage("Full name must not exceed 150 characters.");
+            .WithMessage("اسم المريض يجب ألا يتجاوز 150 حرفاً.");
 
         RuleFor(x => x.NationalId)
             .MaximumLength(30)
-            .WithMessage("National ID must not exceed 30 characters.");
+            .WithMessage("الرقم الوطني يجب ألا يتجاوز 30 حرفاً.");
 
         RuleFor(x => x.Phone)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .WithMessage("Phone number is required.")
+            .WithMessage("رقم الهاتف مطلوب.")
             .MaximumLength(20)
-            .WithMessage("Phone number must not exceed 20 characters.")
+            .WithMessage("رقم الهاتف يجب ألا يتجاوز 20 حرفاً.")
             .Matches(@"^\+?[0-9]{7,19}$")
-            .WithMessage("Phone number format is invalid.");
+            .WithMessage("صيغة رقم الهاتف غير صحيحة.");
 
         RuleFor(x => x.DateOfBirth)
-     .Cascade(CascadeMode.Stop)
-     .NotEmpty()
-     .WithMessage("تاريخ الميلاد مطلوب.")
-     .Must(PatientValidationRules.IsValidDateOfBirth)
-     .WithMessage(
-         "يجب أن يكون تاريخ الميلاد ضمن آخر 120 سنة وألا يكون في المستقبل.");
+            .Cascade(CascadeMode.Stop)
+            .NotEmpty()
+            .WithMessage("تاريخ الميلاد مطلوب.")
+            .Must(PatientValidationRules.IsValidDateOfBirth)
+            .WithMessage(
+                "يجب أن يكون تاريخ الميلاد ضمن آخر 120 سنة وألا يكون في المستقبل.");
 
         RuleFor(x => x.Gender)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .WithMessage("Gender is required.")
+            .WithMessage("الجنس مطلوب.")
             .Must(gender => gender == "M" || gender == "F")
-            .WithMessage("Gender must be M or F.");
+            .WithMessage("قيمة الجنس يجب أن تكون M أو F.");
 
         RuleFor(x => x.Address)
             .MaximumLength(250)
-            .WithMessage("Address must not exceed 250 characters.");
+            .WithMessage("العنوان يجب ألا يتجاوز 250 حرفاً.");
+
+        // Validate conditions only when supplied
+
+        When(x => x.HasConditionIds, () =>
+        {
+            RuleFor(x => x.ConditionIds)
+                .Cascade(CascadeMode.Stop)
+                .NotNull()
+                .WithMessage("يرجى إرسال مصفوفة للحالات الطبية أو حذف الحقل من الطلب.")
+                .Must(PatientValidationRules.HasUniqueConditionIds)
+                .WithMessage("لا يمكن تكرار الحالة الطبية.")
+                .Must(PatientValidationRules.HasValidConditionIds)
+                .WithMessage("معرفات الحالات الطبية غير صالحة.");
+        });
     }
 }

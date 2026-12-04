@@ -11,28 +11,31 @@ public sealed class UpdateUserDtoValidator
     {
         RuleFor(x => x.FullNameAr)
             .NotEmpty()
-            .WithMessage("Arabic full name is required.")
-            .MaximumLength(150);
+            .WithMessage("الاسم العربي مطلوب.")
+            .MaximumLength(150)
+            .WithMessage("الاسم العربي يجب ألا يتجاوز 150 حرفاً.");
 
         RuleFor(x => x.FullNameEn)
             .NotEmpty()
-            .WithMessage("English full name is required.")
-            .MaximumLength(150);
+            .WithMessage("الاسم الإنجليزي مطلوب.")
+            .MaximumLength(150)
+            .WithMessage("الاسم الإنجليزي يجب ألا يتجاوز 150 حرفاً.");
 
         RuleFor(x => x.Email)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .WithMessage("Email is required.")
+            .WithMessage("البريد الإلكتروني مطلوب.")
             .MaximumLength(254)
+            .WithMessage("البريد الإلكتروني يجب ألا يتجاوز 254 حرفاً.")
             .EmailAddress()
-            .WithMessage("Invalid email address.");
+            .WithMessage("صيغة البريد الإلكتروني غير صحيحة.");
 
         RuleFor(x => x.Role)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .WithMessage("Role is required.")
+            .WithMessage("الدور مطلوب.")
             .Must(BeValidRole)
-            .WithMessage("Role must be Admin, Receptionist or Doctor.");
+            .WithMessage("الدور المحدد غير صالح.");
     }
 
     private static bool BeValidRole(string role)

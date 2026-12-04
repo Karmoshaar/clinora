@@ -110,7 +110,7 @@ internal sealed class GlobalExceptionHandler
             ValidationException exception)
     {
         var errors = exception.Errors
-            .GroupBy(error => error.PropertyName)
+            .GroupBy(error => ApiValidationProblem.ToJsonFieldName(error.PropertyName))
             .ToDictionary(
                 group => group.Key,
                 group => group
@@ -118,12 +118,7 @@ internal sealed class GlobalExceptionHandler
                     .Distinct()
                     .ToArray());
 
-        return new ValidationProblemDetails(errors)
-        {
-            Status = StatusCodes.Status400BadRequest,
-            Title = "بيانات غير صالحة",
-            Detail = "يرجى التحقق من البيانات المدخلة."
-        };
+        return ApiValidationProblem.Create(errors);
     }
 
     // Arabic error translation

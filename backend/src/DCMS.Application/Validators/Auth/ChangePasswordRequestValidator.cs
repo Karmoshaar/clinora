@@ -15,24 +15,24 @@ public sealed class ChangePasswordRequestValidator
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
             .WithMessage(
-                "Current password is required.")
+                "كلمة المرور الحالية مطلوبة.")
             .MaximumLength(128)
             .WithMessage(
-                "Current password must not exceed 128 characters.");
+                "كلمة المرور الحالية يجب ألا تتجاوز 128 حرفاً.");
 
         RuleFor(x => x.NewPassword)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
             .WithMessage(
-                "New password is required.")
+                "كلمة المرور الجديدة مطلوبة.")
             .MinimumLength(12)
             .WithMessage(
-                "New password must contain at least 12 characters.")
+                "كلمة المرور الجديدة يجب ألا تقل عن 12 حرفاً.")
             .MaximumLength(128)
             .WithMessage(
-                "New password must not exceed 128 characters.")
+                "كلمة المرور الجديدة يجب ألا تتجاوز 128 حرفاً.")
             .NotEqual(x => x.CurrentPassword)
             .WithMessage(
-                "New password must be different from current password.");
+                "يجب أن تختلف كلمة المرور الجديدة عن الحالية.");
     }
 }

@@ -14,8 +14,8 @@ public sealed class RefreshTokenRequestDtoValidator
         RuleFor(x => x.RefreshToken)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .WithMessage("Refresh token is required.")
+            .WithMessage("رمز تجديد الجلسة مطلوب.")
             .MaximumLength(512)
-            .WithMessage("Refresh token is too long.");
+            .WithMessage("رمز تجديد الجلسة يجب ألا يتجاوز 512 حرفاً.");
     }
 }
