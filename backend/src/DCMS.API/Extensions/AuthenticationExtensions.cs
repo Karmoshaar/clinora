@@ -93,6 +93,16 @@ public static class AuthenticationExtensions
                     .RequireRole(
                         nameof(UserRole.Admin),
                         nameof(UserRole.Receptionist)));
+
+            options.AddPolicy(
+                AuthorizationPolicies.AppointmentRead,
+                policy => policy.RequireAuthenticatedUser().RequireRole(
+                    nameof(UserRole.Admin), nameof(UserRole.Receptionist), nameof(UserRole.Doctor)));
+
+            options.AddPolicy(
+                AuthorizationPolicies.AppointmentWrite,
+                policy => policy.RequireAuthenticatedUser().RequireRole(
+                    nameof(UserRole.Admin), nameof(UserRole.Receptionist)));
         });
 
         return services;

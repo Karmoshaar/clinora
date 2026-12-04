@@ -42,6 +42,14 @@ internal sealed class GlobalExceptionHandler
                     Detail = TranslateMessage(exception.Message)
                 },
 
+            ForbiddenException =>
+                new ProblemDetails
+                {
+                    Status = StatusCodes.Status403Forbidden,
+                    Title = "الوصول ممنوع",
+                    Detail = TranslateMessage(exception.Message)
+                },
+
             ConflictException =>
                 new ProblemDetails
                 {
@@ -190,6 +198,21 @@ internal sealed class GlobalExceptionHandler
 
             "The requested patient was not found." =>
                  "المريض المطلوب غير موجود.",
+
+            "The actor cannot book appointments." => "ليس لديك صلاحية حجز المواعيد أو تعديلها.",
+            "Appointment not found." => "الموعد المطلوب غير موجود.",
+            "Doctor not found." => "الطبيب المطلوب غير موجود.",
+            "Only scheduled appointments can be edited." => "يمكن تعديل المواعيد المجدولة فقط.",
+            "The doctor is unavailable." => "الطبيب المحدد غير متاح للحجز.",
+            "The requested period is outside working hours." => "الفترة المطلوبة خارج دوام الطبيب.",
+            "The doctor is on leave." => "الطبيب في إجازة في التاريخ المطلوب.",
+            "The doctor has an overlapping appointment." => "يوجد موعد متداخل للطبيب في الفترة المطلوبة.",
+            "The patient has an overlapping appointment." => "يوجد موعد متداخل للمريض في الفترة المطلوبة.",
+            "Invalid appointment status transition." => "لا يمكن نقل الموعد من حالته الحالية إلى الحالة المطلوبة.",
+            "Completing an appointment requires saving its visit and invoice." => "يكتمل الموعد عند حفظ الزيارة والفاتورة.",
+            "This doctor account has no doctor profile." => "لا يوجد ملف طبيب مرتبط بهذا الحساب.",
+            "Doctors can only start their own appointments." => "يسمح للطبيب ببدء الكشف لمواعيده فقط.",
+            "The appointment is outside the doctor's scope." => "يمكنك الوصول إلى مواعيدك فقط.",
 
             _ => "تعذر تنفيذ العملية المطلوبة."
         };

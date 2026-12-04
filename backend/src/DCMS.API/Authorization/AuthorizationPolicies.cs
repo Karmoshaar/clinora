@@ -10,4 +10,7 @@ public static class AuthorizationPolicies
 
     public const string PatientWrite =
         "PatientWrite";
+
+    public const string AppointmentRead = "AppointmentRead";
+    public const string AppointmentWrite = "AppointmentWrite";
 }
