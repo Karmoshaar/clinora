@@ -56,7 +56,8 @@ export class Login {
   readonly letters = 'CLINORA'.split('');
 
   /** Sample accounts are offered only while the mock is on. */
-  readonly demoAccounts: DemoAccount[] = environment.useMock ? DEMO_ACCOUNTS : [];
+  readonly demoAccounts: DemoAccount[] =
+    environment.useMock && !environment.linkAuthAndPatients ? DEMO_ACCOUNTS : [];
 
   fill(account: DemoAccount): void {
     this.form.setValue({ email: account.email, password: account.password });
