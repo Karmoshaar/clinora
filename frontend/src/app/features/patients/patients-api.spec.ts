@@ -41,6 +41,14 @@ describe('HttpPatientsApi', () => {
     expect(result).toMatchObject({ total: 11, items: [{ id: 7, birthDate: '1992-04-18' }] });
   });
 
+  it('reads one patient with every field', () => {
+    const { api, http } = setup();
+    let patient: unknown;
+    api.get(7).subscribe((p) => (patient = p));
+    http.expectOne(`${URL}/7`).flush({ ...SERVER, address: 'دمشق' });
+    expect(patient).toMatchObject({ id: 7, address: 'دمشق' });
+  });
+
   it('saves the conditions on their own route', () => {
     const { api, http } = setup();
     let saved: unknown;

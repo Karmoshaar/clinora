@@ -21,6 +21,7 @@ function setup(
 ) {
   const api: PatientsApi = {
     list: vi.fn(),
+    get: vi.fn(),
     create: vi.fn(),
     update: vi.fn(),
     ...apiOverrides,

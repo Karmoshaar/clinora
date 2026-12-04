@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
@@ -18,15 +18,9 @@ export class LinkedPatientProfileApi extends PatientProfileApi {
   private readonly patients = inject(PatientsApi);
 
   load(patientId: number): Observable<PatientProfileData> {
-    return this.patients.list({ page: 1, size: 100 }).pipe(
-      map(({ items }) => {
-        const patient = items.find((p) => p.id === patientId);
-        if (!patient) {
-          throw new HttpErrorResponse({ status: 404, error: { detail: 'المريض غير موجود.' } });
-        }
-        return { patient, appointments: [], visits: [], teeth: [], invoices: [] };
-      }),
-    );
+    return this.patients
+      .get(patientId)
+      .pipe(map((patient) => ({ patient, appointments: [], visits: [], teeth: [], invoices: [] })));
   }
 
   updateConditions(patientId: number, conditionIds: number[]): Observable<void> {

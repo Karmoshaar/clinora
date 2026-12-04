@@ -319,6 +319,19 @@ export class MockPatientsApi extends PatientsApi {
     );
   }
 
+  get(id: number): Observable<Patient> {
+    return timer(MOCK_DELAY_MS).pipe(
+      switchMap(() => {
+        const found = this.patients.find((p) => p.id === id);
+        return found
+          ? of({ ...found, conditions: [...found.conditions] })
+          : throwError(
+              () => new HttpErrorResponse({ status: 404, error: { detail: 'المريض غير موجود.' } }),
+            );
+      }),
+    );
+  }
+
   create(payload: PatientUpsertRequest): Observable<Patient> {
     return timer(MOCK_DELAY_MS).pipe(
       switchMap(() => {
