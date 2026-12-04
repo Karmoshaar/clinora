@@ -75,7 +75,7 @@ describe('Dashboard', () => {
     const { el } = setup('Receptionist');
     const text = el.textContent!;
     expect(text).toContain('$640');
-    expect(text).toContain('هذا الشهر: $8,450');
+    expect(el.querySelector('.stats small .num')?.textContent).toBe('$8,450');
     expect(text).toContain('INV-1');
     expect(text).toContain('$80');
   });
