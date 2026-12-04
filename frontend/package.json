@@ -4,6 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
+    "start:linked": "ng serve --configuration linked",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "npm run check:arch && npm run check:ui && ng test",

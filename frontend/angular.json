@@ -62,7 +62,10 @@
               "outputHashing": "all",
               "optimization": {
                 "scripts": true,
-                "styles": { "minify": true, "inlineCritical": false },
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
                 "fonts": false
               }
             },
@@ -74,6 +77,17 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.development.ts"
+                }
+              ]
+            },
+            "linked": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.linked.ts"
                 }
               ]
             }
@@ -88,6 +102,9 @@
             },
             "development": {
               "buildTarget": "frontend:build:development"
+            },
+            "linked": {
+              "buildTarget": "frontend:build:linked"
             }
           },
           "defaultConfiguration": "development"

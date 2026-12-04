@@ -5,7 +5,7 @@ import { ActivatedRouteSnapshot, provideRouter, withViewTransitions } from '@ang
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { AuthApi, HttpAuthApi, MockAuthApi, errorInterceptor, jwtInterceptor } from '@core/auth';
-import { HttpLookupsApi, LookupsApi, MockLookupsApi } from '@core/lookups';
+import { HttpLookupsApi, LinkedLookupsApi, LookupsApi, MockLookupsApi } from '@core/lookups';
 import { AppointmentsApi, HttpAppointmentsApi, MockAppointmentsApi } from '@features/appointments';
 import { AttachmentsApi, HttpAttachmentsApi, MockAttachmentsApi } from '@features/attachments';
 import { DashboardApi, HttpDashboardApi, MockDashboardApi } from '@features/dashboard';
@@ -14,9 +14,12 @@ import { HttpVisitsApi, MockVisitsApi, VisitsApi } from '@features/visits';
 import { HttpPatientsApi, MockPatientsApi, PatientsApi } from '@features/patients';
 import {
   HttpPatientProfileApi,
+  LinkedPatientProfileApi,
   MockPatientProfileApi,
   PatientProfileApi,
 } from '@features/patient-profile';
+
+const realPatients = !environment.useMock || environment.linkAuthAndPatients;
 
 /** True when the route is the login page or sits under it. */
 function onLoginPage(snapshot: ActivatedRouteSnapshot): boolean {
@@ -41,10 +44,19 @@ export const appConfig: ApplicationConfig = {
       }),
     ),
     provideHttpClient(withInterceptors([jwtInterceptor, errorInterceptor])),
-    // One switch (environment.useMock) decides whether the screens talk to the API or to sample data.
-    { provide: AuthApi, useClass: environment.useMock ? MockAuthApi : HttpAuthApi },
-    { provide: LookupsApi, useClass: environment.useMock ? MockLookupsApi : HttpLookupsApi },
-    { provide: PatientsApi, useClass: environment.useMock ? MockPatientsApi : HttpPatientsApi },
+    // environment.useMock decides whether the screens talk to the API or to sample data.
+    // linkAuthAndPatients turns on the parts the backend already serves, while the rest stays sample.
+    { provide: AuthApi, useClass: realPatients ? HttpAuthApi : MockAuthApi },
+    {
+      provide: LookupsApi,
+      useClass: !environment.useMock
+        ? HttpLookupsApi
+        : environment.linkAuthAndPatients
+          ? LinkedLookupsApi
+          : MockLookupsApi,
+    },
+    ...(environment.linkAuthAndPatients ? [HttpLookupsApi, MockLookupsApi] : []),
+    { provide: PatientsApi, useClass: realPatients ? HttpPatientsApi : MockPatientsApi },
     { provide: VisitsApi, useClass: environment.useMock ? MockVisitsApi : HttpVisitsApi },
     { provide: InvoicesApi, useClass: environment.useMock ? MockInvoicesApi : HttpInvoicesApi },
     { provide: DashboardApi, useClass: environment.useMock ? MockDashboardApi : HttpDashboardApi },
@@ -54,7 +66,11 @@ export const appConfig: ApplicationConfig = {
     },
     {
       provide: PatientProfileApi,
-      useClass: environment.useMock ? MockPatientProfileApi : HttpPatientProfileApi,
+      useClass: !environment.useMock
+        ? HttpPatientProfileApi
+        : environment.linkAuthAndPatients
+          ? LinkedPatientProfileApi
+          : MockPatientProfileApi,
     },
     {
       provide: AttachmentsApi,
