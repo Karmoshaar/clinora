@@ -15,10 +15,11 @@ public static class DependencyInjection
             CreatePatientDtoValidator>(
                 ServiceLifetime.Scoped);
 
-        services.AddScoped<
-            IPatientService,
-            PatientService>();
+        services.AddScoped<IPatientService, PatientService>();
+
         services.AddScoped<IAuthService, AuthService>();
+
+        services.AddScoped<IUserService, UserService>();
 
         return services;
     }

@@ -1,12 +1,10 @@
-﻿using DCMS.Application.Interfaces.Repositories;
+﻿using System.Data;
+using DCMS.Application.Interfaces.Repositories;
 using DCMS.Application.Exceptions;
 using DCMS.Infrastructure.Persistence;
 using DCMS.Infrastructure.Exceptions;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace DCMS.Infrastructure.Repositories;
 
@@ -14,8 +12,7 @@ internal sealed class UnitOfWork : IUnitOfWork
 {
     private readonly ApplicationDbContext _context;
 
-    private readonly Dictionary<Type, object>
-        _repositories = new();
+    private readonly Dictionary<Type, object> _repositories = new();
 
     public UnitOfWork(ApplicationDbContext context)
     {
@@ -42,7 +39,7 @@ internal sealed class UnitOfWork : IUnitOfWork
     }
 
     public async Task<int> SaveChangesAsync(
-    CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default)
     {
         try
         {
@@ -60,6 +57,15 @@ internal sealed class UnitOfWork : IUnitOfWork
         }
         catch (DbUpdateException exception)
             when (SqlServerExceptionHelper
+                .IsUniqueConstraintViolation(
+                    exception,
+                    "UX_Users_Email"))
+        {
+            throw new ConflictException(
+                "A user with this email already exists.");
+        }
+        catch (DbUpdateException exception)
+            when (SqlServerExceptionHelper
                 .IsUniqueConstraintViolation(exception))
         {
             throw new ConflictException(
@@ -70,6 +76,75 @@ internal sealed class UnitOfWork : IUnitOfWork
             throw new ConcurrencyException(
                 "The resource was modified by another request.");
         }
+    }
 
+    public async Task ExecuteInTransactionAsync(
+        Func<CancellationToken, Task> operation,
+        CancellationToken cancellationToken = default)
+    {
+        await ExecuteInTransactionAsync<bool>(
+            async token =>
+            {
+                await operation(token);
+
+                return true;
+            },
+            cancellationToken);
+    }
+
+    public async Task<TResult>
+        ExecuteInTransactionAsync<TResult>(
+            Func<CancellationToken, Task<TResult>> operation,
+            CancellationToken cancellationToken = default)
+    {
+        if (_context.Database.CurrentTransaction is not null)
+        {
+            throw new InvalidOperationException(
+                "Nested transactions are not supported.");
+        }
+
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync(
+                IsolationLevel.Serializable,
+                cancellationToken);
+
+        try
+        {
+            var result = await operation(
+                cancellationToken);
+
+            await transaction.CommitAsync(
+                cancellationToken);
+
+            return result;
+        }
+        catch (Exception exception)
+        {
+            _context.ChangeTracker.Clear();
+
+            if (IsDeadlock(exception))
+            {
+                throw new ConcurrencyException(
+                    "A concurrent operation caused a conflict. Please retry.");
+            }
+
+            throw;
+        }
+    }
+
+    private static bool IsDeadlock(Exception exception)
+    {
+        for (Exception? current = exception;
+             current is not null;
+             current = current.InnerException)
+        {
+            if (current is SqlException sqlException &&
+                sqlException.Number == 1205)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

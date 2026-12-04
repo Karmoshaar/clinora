@@ -1,16 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace DCMS.Application.Interfaces.Repositories;
 
-namespace DCMS.Application.Interfaces.Repositories
+public interface IUnitOfWork
 {
-    public interface IUnitOfWork
-    {
+    IRepository<T> GetRepository<T>()
+        where T : class;
 
-        IRepository<T> GetRepository<T>()
-            where T : class;
+    Task<int> SaveChangesAsync(
+        CancellationToken cancellationToken = default);
 
-        Task<int> SaveChangesAsync(
-            CancellationToken cancellationToken = default);
-    }
+    Task ExecuteInTransactionAsync(
+        Func<CancellationToken, Task> operation,
+        CancellationToken cancellationToken = default);
+
+    Task<TResult> ExecuteInTransactionAsync<TResult>(
+        Func<CancellationToken, Task<TResult>> operation,
+        CancellationToken cancellationToken = default);
 }

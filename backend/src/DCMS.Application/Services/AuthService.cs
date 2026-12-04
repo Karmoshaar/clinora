@@ -1,5 +1,4 @@
-﻿
-using DCMS.Application.Common.Enums;
+﻿using DCMS.Application.Common.Enums;
 using DCMS.Application.Common.Security;
 using DCMS.Application.DTOs.Auth;
 using DCMS.Application.Exceptions;
@@ -55,11 +54,86 @@ internal sealed class AuthService : IAuthService
         _logoutValidator = logoutValidator;
     }
 
+    // Transaction wrappers
+
+    public async Task<LoginResponseDto> LoginAsync(
+        LoginRequestDto request,
+        CancellationToken cancellationToken = default)
+    {
+        AuthenticationException? authenticationError = null;
+
+        var response = await _unitOfWork
+            .ExecuteInTransactionAsync<LoginResponseDto?>(
+                async token =>
+                {
+                    try
+                    {
+                        return await LoginCoreAsync(
+                            request,
+                            token);
+                    }
+                    catch (AuthenticationException exception)
+                    {
+                        authenticationError = exception;
+
+                        return null;
+                    }
+                },
+                cancellationToken);
+
+        // Throw only after committing failed login attempts
+        if (authenticationError is not null)
+        {
+            throw authenticationError;
+        }
+
+        return response
+            ?? throw new InvalidOperationException(
+                "Authentication response was not generated.");
+    }
+
+    public async Task<LoginResponseDto> RefreshAsync(
+        RefreshTokenRequestDto request,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await _unitOfWork
+                .ExecuteInTransactionAsync<LoginResponseDto>(
+                    token => RefreshCoreAsync(request, token),
+                    cancellationToken);
+        }
+        catch (ConcurrencyException)
+        {
+            throw new AuthenticationException(
+                InvalidRefreshTokenMessage);
+        }
+    }
+
+    public async Task LogoutAsync(
+        LogoutRequestDto request,
+        CancellationToken cancellationToken = default)
+    {
+        await _unitOfWork.ExecuteInTransactionAsync(
+            token => LogoutCoreAsync(request, token),
+            cancellationToken);
+    }
+
+    public async Task ChangePasswordAsync(
+        int userId,
+        ChangePasswordRequestDto request,
+        CancellationToken cancellationToken = default)
+    {
+        await _unitOfWork.ExecuteInTransactionAsync(
+            token => ChangePasswordCoreAsync(userId, request, token),
+            cancellationToken);
+    }
+
     // ==========================================
     // Login
     // ==========================================
 
-    public async Task<LoginResponseDto> LoginAsync(
+    private async Task<LoginResponseDto> LoginCoreAsync(
         LoginRequestDto request,
         CancellationToken cancellationToken = default)
     {
@@ -145,7 +219,7 @@ internal sealed class AuthService : IAuthService
     // Refresh Token Rotation
     // ==========================================
 
-    public async Task<LoginResponseDto> RefreshAsync(
+    private async Task<LoginResponseDto> RefreshCoreAsync(
         RefreshTokenRequestDto request,
         CancellationToken cancellationToken = default)
     {
@@ -216,7 +290,7 @@ internal sealed class AuthService : IAuthService
     // Logout
     // ==========================================
 
-    public async Task LogoutAsync(
+    private async Task LogoutCoreAsync(
         LogoutRequestDto request,
         CancellationToken cancellationToken = default)
     {
@@ -245,15 +319,8 @@ internal sealed class AuthService : IAuthService
         // Revoke refresh token
         storedToken.RevokedAt = DateTime.UtcNow;
 
-        try
-        {
-            await _unitOfWork.SaveChangesAsync(
-                cancellationToken);
-        }
-        catch (ConcurrencyException)
-        {
-            // Token was concurrently modified.
-        }
+        await _unitOfWork.SaveChangesAsync(
+            cancellationToken);
     }
 
     // ==========================================
@@ -330,7 +397,7 @@ internal sealed class AuthService : IAuthService
         };
     }
 
-    public async Task ChangePasswordAsync(
+    private async Task ChangePasswordCoreAsync(
         int userId,
         ChangePasswordRequestDto request,
         CancellationToken cancellationToken = default)
@@ -409,5 +476,4 @@ internal sealed class AuthService : IAuthService
         await _unitOfWork.SaveChangesAsync(
             cancellationToken);
     }
-
 }
