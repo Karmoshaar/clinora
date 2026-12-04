@@ -104,8 +104,8 @@ public static class DependencyInjection
             .Validate(
                 settings =>
                     settings.AccessTokenExpirationMinutes
-                        is >= 1 and <= 60,
-                "Access token expiration must be between 1 and 60 minutes.")
+                        == JwtSettings.RequiredAccessTokenMinutes,
+                "Access token expiration must be 60 minutes.")
 
             .Validate(
                 settings =>

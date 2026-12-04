@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -27,7 +25,8 @@ internal sealed class JwtTokenService : ITokenService
 
     public AccessTokenResult GenerateAccessToken(User user)
     {
-        var now = DateTime.UtcNow;
+        var issuedAtSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var now = DateTimeOffset.FromUnixTimeSeconds(issuedAtSeconds).UtcDateTime;
 
         var expiresAt = now.AddMinutes(
             _jwtSettings.AccessTokenExpirationMinutes);
@@ -45,9 +44,7 @@ internal sealed class JwtTokenService : ITokenService
 
             new Claim(
                 JwtRegisteredClaimNames.Iat,
-                new DateTimeOffset(now)
-                    .ToUnixTimeSeconds()
-                    .ToString(CultureInfo.InvariantCulture),
+                issuedAtSeconds.ToString(CultureInfo.InvariantCulture),
                 ClaimValueTypes.Integer64),
 
             new Claim(
