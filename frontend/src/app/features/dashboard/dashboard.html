@@ -50,7 +50,12 @@
             <b class="num tick">{{ value }}</b>
           }
           @if (stat.hint) {
-            <small>{{ stat.hint }}</small>
+            <small>
+              {{ stat.hint }}
+              @if (stat.hintAmount) {
+                <span class="num">{{ stat.hintAmount }}</span>
+              }
+            </small>
           }
         </span>
       </li>

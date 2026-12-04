@@ -43,6 +43,8 @@ interface Stat {
   label: string;
   value: string;
   hint?: string;
+  /** An amount after the hint, isolated so the sign stays before the number. */
+  hintAmount?: string;
 }
 
 /** Radius that makes the circumference 100, so each status share is its dash length. */
@@ -149,7 +151,8 @@ export class Dashboard {
         icon: 'payments',
         label: 'إيراد اليوم',
         value: money(s.revenueToday),
-        hint: s.revenueMonth !== undefined ? `هذا الشهر: ${money(s.revenueMonth)}` : undefined,
+        hint: s.revenueMonth !== undefined ? 'هذا الشهر:' : undefined,
+        hintAmount: s.revenueMonth !== undefined ? money(s.revenueMonth) : undefined,
       });
     }
     if (s.outstanding !== undefined) {
