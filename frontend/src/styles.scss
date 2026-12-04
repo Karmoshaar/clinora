@@ -98,6 +98,12 @@ h3 {
   outline-offset: 2px;
 }
 
+/* Selected text wears the clinic teal: readable on white, mint and the dark sidebar alike. */
+::selection {
+  background: var(--teal);
+  color: var(--white);
+}
+
 .num {
   direction: ltr;
   unicode-bidi: isolate;
