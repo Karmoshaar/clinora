@@ -14,6 +14,12 @@ internal sealed class LookupService : ILookupService
         _lookupRepository = lookupRepository;
     }
 
+    public Task<IReadOnlyList<SpecialtyOptionDto>> GetSpecialtiesAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return _lookupRepository.GetSpecialtiesAsync(cancellationToken);
+    }
+
     public Task<IReadOnlyList<MedicalConditionDto>>
         GetMedicalConditionsAsync(
             CancellationToken cancellationToken = default)

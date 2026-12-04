@@ -19,6 +19,13 @@ public sealed class LookupController : ControllerBase
         _lookupService = lookupService;
     }
 
+    [HttpGet("specialties")]
+    public async Task<ActionResult<IReadOnlyList<SpecialtyOptionDto>>>
+        GetSpecialties(CancellationToken cancellationToken)
+    {
+        return Ok(await _lookupService.GetSpecialtiesAsync(cancellationToken));
+    }
+
     // GET: api/medical-conditions
     [HttpGet("medical-conditions")]
     public async Task<ActionResult<

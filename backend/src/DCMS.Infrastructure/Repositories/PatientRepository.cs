@@ -131,6 +131,7 @@ internal sealed class PatientRepository
                 Phone = p.Phone,
                 DateOfBirth = p.DateOfBirth,
                 NationalId = p.NationalId,
+                Address = p.Address,
 
                 Gender = p.Gender == Gender.Male
                     ? "M"

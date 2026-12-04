@@ -4,6 +4,9 @@ namespace DCMS.Application.Interfaces.Repositories;
 
 public interface ILookupRepository
 {
+    Task<IReadOnlyList<SpecialtyOptionDto>> GetSpecialtiesAsync(
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<MedicalConditionDto>>
         GetMedicalConditionsAsync(
             CancellationToken cancellationToken = default);

@@ -14,6 +14,8 @@ public sealed class PatientSummaryDto
 
     public string? NationalId { get; init; }
 
+    public string? Address { get; init; }
+
     public IReadOnlyList<int> Conditions { get; init; }
         = Array.Empty<int>();
 

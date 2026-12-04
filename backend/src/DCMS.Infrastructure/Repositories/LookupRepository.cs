@@ -16,6 +16,22 @@ internal sealed class LookupRepository : ILookupRepository
         _context = context;
     }
 
+    public async Task<IReadOnlyList<SpecialtyOptionDto>> GetSpecialtiesAsync(
+        CancellationToken cancellationToken = default)
+    {
+        return await _context.Specialties
+            .AsNoTracking()
+            .OrderBy(specialty => specialty.NameAr)
+            .ThenBy(specialty => specialty.SpecialtyId)
+            .Select(specialty => new SpecialtyOptionDto
+            {
+                Id = specialty.SpecialtyId,
+                NameAr = specialty.NameAr,
+                NameEn = specialty.NameEn
+            })
+            .ToListAsync(cancellationToken);
+    }
+
     // Medical conditions
     public async Task<IReadOnlyList<MedicalConditionDto>>
         GetMedicalConditionsAsync(
