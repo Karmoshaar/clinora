@@ -47,6 +47,15 @@ BEGIN
         )
             THROW 51002, 'The actor cannot book appointments.', 1;
 
+        -- Competing moves must queue before either locks its original row.
+        DECLARE @DoctorDayLock nvarchar(255) =
+            CONCAT(N'DCMS.Appointments.DoctorDay:', @DoctorId, N':', CONVERT(char(8), @AppointmentDate, 112));
+        DECLARE @LockResult int;
+        EXEC @LockResult = sys.sp_getapplock
+            @Resource = @DoctorDayLock, @LockMode = 'Exclusive', @LockOwner = 'Transaction';
+        IF @LockResult < 0
+            THROW 51014, 'The doctor calendar lock could not be acquired.', 1;
+
         IF @AppointmentId IS NOT NULL
         BEGIN
             DECLARE @CurrentStatus nvarchar(20);
@@ -59,6 +68,12 @@ BEGIN
             IF @CurrentStatus <> N'Scheduled'
                 THROW 51004, 'Only scheduled appointments can be edited.', 1;
         END;
+
+        DECLARE @ClinicNow datetimeoffset(7) = SYSUTCDATETIME() AT TIME ZONE 'UTC' AT TIME ZONE 'Arab Standard Time';
+        IF @AppointmentDate < CONVERT(date, @ClinicNow)
+            THROW 51013, 'The appointment date is in the past.', 1;
+        IF @AppointmentDate = CONVERT(date, @ClinicNow) AND @StartTime < CONVERT(time(7), @ClinicNow)
+            THROW 51013, 'The appointment start time has already passed.', 2;
 
         IF NOT EXISTS (SELECT 1 FROM dbo.Patients WHERE PatientId = @PatientId)
             THROW 51005, 'Patient not found.', 1;
@@ -117,6 +132,13 @@ BEGIN
                 AND (@AppointmentId IS NULL OR AppointmentId <> @AppointmentId)
         )
             THROW 51012, 'The patient has an overlapping appointment.', 1;
+
+        -- Waiting for a booking lock can carry the request past its start time.
+        SET @ClinicNow = SYSUTCDATETIME() AT TIME ZONE 'UTC' AT TIME ZONE 'Arab Standard Time';
+        IF @AppointmentDate < CONVERT(date, @ClinicNow)
+            THROW 51013, 'The appointment date is in the past.', 1;
+        IF @AppointmentDate = CONVERT(date, @ClinicNow) AND @StartTime < CONVERT(time(7), @ClinicNow)
+            THROW 51013, 'The appointment start time has already passed.', 2;
 
         IF @AppointmentId IS NULL
         BEGIN

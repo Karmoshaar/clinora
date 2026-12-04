@@ -3,6 +3,7 @@ using System.Data;
 using System.Linq.Expressions;
 using DCMS.Application.DTOs.Appointments;
 using DCMS.Application.Exceptions;
+using DCMS.Application.Validators.Appointments;
 using DCMS.Application.Interfaces.Repositories;
 using DCMS.Domain.Entities;
 using DCMS.Domain.Enums;
@@ -108,9 +109,9 @@ internal sealed class AppointmentRepository
                 ? appointmentId
                 : throw new InvalidOperationException("The booking procedure returned no appointment ID.");
         }
-        catch (SqlException exception) when (exception.Number is 1205 or 1222 or >= 51001 and <= 51012)
+        catch (SqlException exception) when (exception.Number is 1205 or 1222 or >= 51001 and <= 51014)
         {
-            throw MapBookingError(exception.Number);
+            throw MapBookingError(exception.Number, exception.State);
         }
         finally
         {
@@ -118,7 +119,7 @@ internal sealed class AppointmentRepository
         }
     }
 
-    private static Exception MapBookingError(int number)
+    private static Exception MapBookingError(int number, byte state)
     {
         return number switch
         {
@@ -136,6 +137,9 @@ internal sealed class AppointmentRepository
             51010 => new ConflictException("The doctor is on leave."),
             51011 => new ConflictException("The doctor has an overlapping appointment."),
             51012 => new ConflictException("The patient has an overlapping appointment."),
+            51013 => new ValidationException([
+                state == 2 ? AppointmentBookingTimeErrors.ElapsedStart() : AppointmentBookingTimeErrors.PastDate()
+            ]),
             _ => new ConcurrencyException("A concurrent operation caused a conflict. Please retry.")
         };
     }

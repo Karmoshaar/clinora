@@ -1,5 +1,6 @@
 ﻿using DCMS.Application.Exceptions;
 using FluentValidation;
+using DCMS.Application.Validators.Appointments;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -126,7 +127,14 @@ internal sealed class GlobalExceptionHandler
                     .Distinct()
                     .ToArray());
 
-        return ApiValidationProblem.Create(errors);
+        var problem = ApiValidationProblem.Create(errors);
+        var bookingTimeError = exception.Errors.FirstOrDefault(error => error.ErrorCode == AppointmentBookingTimeErrors.Code);
+        if (bookingTimeError is not null)
+        {
+            problem.Detail = bookingTimeError.ErrorMessage;
+        }
+
+        return problem;
     }
 
     // Arabic error translation

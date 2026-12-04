@@ -6,7 +6,9 @@ namespace DCMS.Application.Validators.Appointments;
 
 public sealed class AppointmentUpsertDtoValidator : AbstractValidator<AppointmentUpsertDto>
 {
-    public AppointmentUpsertDtoValidator()
+    private static readonly TimeZoneInfo ClinicTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Riyadh");
+
+    public AppointmentUpsertDtoValidator(TimeProvider clock)
     {
         RuleFor(x => x.PatientId).GreaterThan(0).WithMessage("معرّف المريض يجب أن يكون أكبر من صفر.");
         RuleFor(x => x.DoctorId).GreaterThan(0).WithMessage("معرّف الطبيب يجب أن يكون أكبر من صفر.");
@@ -25,6 +27,26 @@ public sealed class AppointmentUpsertDtoValidator : AbstractValidator<Appointmen
             .WithMessage("وقت نهاية الموعد يجب أن يكون بعد وقت البداية.");
 
         RuleFor(x => x.Note).MaximumLength(500).WithMessage("ملاحظة الموعد يجب ألا تتجاوز 500 حرف.");
+
+        RuleFor(x => x).Custom((request, context) =>
+        {
+            if (request.Date is not { } date)
+            {
+                return;
+            }
+
+            var now = TimeZoneInfo.ConvertTime(clock.GetUtcNow(), ClinicTimeZone).DateTime;
+            var today = DateOnly.FromDateTime(now);
+
+            if (date < today)
+            {
+                context.AddFailure(AppointmentBookingTimeErrors.PastDate());
+            }
+            else if (date == today && TryReadTime(request.StartTime, out var start) && start < TimeOnly.FromDateTime(now))
+            {
+                context.AddFailure(AppointmentBookingTimeErrors.ElapsedStart());
+            }
+        });
     }
 
     private static bool TryReadTime(string? value, out TimeOnly time)
