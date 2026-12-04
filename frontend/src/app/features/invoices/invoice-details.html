@@ -45,6 +45,20 @@
           [style.--net]="i.netAmount || 1"
         ></span>
       </div>
+      @if (i.remainingAmount > 0 && (canPay || canDiscount)) {
+        <div class="balance-actions">
+          @if (canPay) {
+            <button mat-flat-button type="button" class="pay-btn" (click)="openPay(i)">
+              تسجيل دفعة
+            </button>
+          }
+          @if (canDiscount) {
+            <button mat-stroked-button type="button" class="discount-btn" (click)="openDiscount(i)">
+              خصم
+            </button>
+          }
+        </div>
+      }
     </section>
 
     <ul class="lines" aria-label="بنود الفاتورة">
@@ -101,7 +115,19 @@
                 </span>
               }
             </span>
-            <span class="num amount">{{ money(payment.amount) }}</span>
+            <span class="payment-end">
+              <span class="num amount">{{ money(payment.amount) }}</span>
+              @if (canVoid && !payment.voided) {
+                <button
+                  mat-button
+                  type="button"
+                  class="void-btn"
+                  (click)="openVoid(payment, i.code)"
+                >
+                  إلغاء الدفعة
+                </button>
+              }
+            </span>
           </li>
         } @empty {
           <li class="muted">لا دفعات على هذه الفاتورة بعد.</li>

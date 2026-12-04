@@ -1,0 +1,9 @@
+mat-form-field {
+  width: 100%;
+}
+
+/* Undoing money is the one dangerous action here. */
+mat-dialog-actions button[type='submit']:not([disabled]) {
+  --mat-button-filled-container-color: var(--coral);
+  --mat-button-filled-label-text-color: var(--white);
+}

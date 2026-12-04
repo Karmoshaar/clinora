@@ -55,7 +55,21 @@ export interface InvoiceDetails extends InvoiceSummary {
   items: InvoiceItem[];
   totalAmount: number;
   discount: number;
+  maxDiscount: number;
   payments: Payment[];
+}
+
+export interface PayRequest {
+  amount: number;
+  method: PaymentMethod;
+}
+
+export interface DiscountRequest {
+  discount: number;
+}
+
+export interface VoidPaymentRequest {
+  reason: string;
 }
 
 export interface InvoicesQuery {

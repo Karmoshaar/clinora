@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 
+import { AuthService, Capability, Role, hasCapability } from '@core/auth';
 import { InvoiceDetailsPage } from './invoice-details';
 import { InvoicesApi } from './invoices-api';
 import { InvoiceDetails } from './invoices.models';
@@ -18,6 +19,7 @@ const INVOICE: InvoiceDetails = {
   items: [{ serviceName: 'حشوة', toothNumber: 36, quantity: 2, unitPrice: 40, lineTotal: 80 }],
   totalAmount: 100,
   discount: 10,
+  maxDiscount: 10,
   netAmount: 90,
   paidAmount: 30.5,
   remainingAmount: 59.5,
@@ -34,12 +36,13 @@ const INVOICE: InvoiceDetails = {
   ],
 };
 
-function setup(get: () => Observable<InvoiceDetails>) {
+function setup(get: () => Observable<InvoiceDetails>, role: Role = 'Admin') {
   const spy = vi.fn(get);
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
       { provide: InvoicesApi, useValue: { get: spy } },
+      { provide: AuthService, useValue: { can: (c: Capability) => hasCapability(role, c) } },
       {
         provide: ActivatedRoute,
         useValue: { snapshot: { paramMap: convertToParamMap({ invoiceId: '7' }) } },
@@ -89,5 +92,22 @@ describe('InvoiceDetailsPage', () => {
       ),
     );
     expect(el.querySelector('[role=alert]')?.textContent).toContain('الفاتورة غير موجودة.');
+  });
+
+  it('shows pay/discount/void buttons by role', () => {
+    const withActivePayment: InvoiceDetails = {
+      ...INVOICE,
+      payments: [{ ...INVOICE.payments[0], id: 2, voided: null }],
+    };
+
+    const admin = setup(() => of(withActivePayment), 'Admin');
+    expect(admin.el.querySelector('.balance-actions')?.textContent).toContain('تسجيل دفعة');
+    expect(admin.el.querySelector('.balance-actions')?.textContent).toContain('خصم');
+    expect(admin.el.querySelector('.void-btn')?.textContent).toContain('إلغاء الدفعة');
+
+    TestBed.resetTestingModule();
+    const doctor = setup(() => of(withActivePayment), 'Doctor');
+    expect(doctor.el.querySelector('.balance-actions')).toBeNull();
+    expect(doctor.el.querySelector('.void-btn')).toBeNull();
   });
 });

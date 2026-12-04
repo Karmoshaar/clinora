@@ -9,6 +9,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { ActivatedRoute, ParamMap, Params, Router, RouterLink } from '@angular/router';
@@ -31,10 +32,13 @@ import { Pager, PagerChange } from '@shared/ui/pager/pager';
 import { InvoicesApi } from './invoices-api';
 import {
   INVOICE_STATUS_LABELS,
+  InvoiceDetails,
   InvoicesPage,
   InvoicesQuery,
   InvoiceStatus,
+  InvoiceSummary,
 } from './invoices.models';
+import { PaymentDialog, PaymentDialogData } from './payment-dialog';
 
 const DEFAULT_SIZE = 10;
 
@@ -66,12 +70,14 @@ function readQuery(params: ParamMap): InvoicesQuery {
 export class InvoiceList {
   private readonly api = inject(InvoicesApi);
   private readonly auth = inject(AuthService);
+  private readonly dialog = inject(MatDialog);
   private readonly results = inject(ResultHandler);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly retry = new BehaviorSubject<void>(undefined);
 
   readonly seesAll = this.auth.can('appointments.view_all');
+  readonly canPay = this.auth.can('invoices.pay');
   readonly labels = INVOICE_STATUS_LABELS;
   readonly filters: { label: string; status?: InvoiceStatus }[] = [
     { label: 'الكل' },
@@ -146,6 +152,19 @@ export class InvoiceList {
 
   clearSearch(): void {
     this.search.setValue('');
+  }
+
+  openPay(invoice: InvoiceSummary): void {
+    this.dialog
+      .open<PaymentDialog, PaymentDialogData, InvoiceDetails | undefined>(PaymentDialog, {
+        width: '440px',
+        maxWidth: '95vw',
+        data: { invoice },
+      })
+      .afterClosed()
+      .subscribe((updated) => {
+        if (updated) this.load();
+      });
   }
 
   private go(queryParams: Params): void {
