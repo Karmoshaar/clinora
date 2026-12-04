@@ -1,13 +1,12 @@
-
 using DCMS.API.ExceptionHandlers;
 using DCMS.API.Extensions;
 using DCMS.Application;
 using DCMS.Infrastructure;
-using DCMS.Infrastructure.Persistence;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+const string FrontendCorsPolicy = "FrontendCors";
 
 // ==========================================
 // Register Services
@@ -18,7 +17,9 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApiWithJwt();
 
 builder.Services.AddProblemDetails();
+
 builder.Services.AddApiRateLimiting();
+
 builder.Services.AddApplication();
 
 builder.Services.AddInfrastructure(
@@ -29,8 +30,32 @@ builder.Services.AddExceptionHandler<
 
 builder.Services.AddJwtAuthentication();
 
-var app = builder.Build();
+// ==========================================
+// CORS
+// ==========================================
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(
+        FrontendCorsPolicy,
+        policy =>
+        {
+            policy
+                .WithOrigins("http://localhost:4200")
+                .WithHeaders(
+                    "Authorization",
+                    "Content-Type")
+                .WithMethods(
+                    "GET",
+                    "POST",
+                    "PUT",
+                    "PATCH",
+                    "DELETE",
+                    "OPTIONS");
+        });
+});
+
+var app = builder.Build();
 
 // ==========================================
 // HTTP Request Pipeline
@@ -60,22 +85,27 @@ if (app.Environment.IsDevelopment())
 }
 
 // ==========================================
+// Routing & CORS
+// ==========================================
+
+app.UseRouting();
+
+app.UseCors(FrontendCorsPolicy);
+
+// ==========================================
 // Authentication & Authorization
 // ==========================================
 
 app.UseAuthentication();
+
 app.UseRateLimiter();
+
 app.UseAuthorization();
 
 // ==========================================
-// Controllers - Local Development
+// Controllers
 // ==========================================
 
-if (app.Environment.IsDevelopment() &&
-    app.Configuration.GetValue<bool>(
-        "EnableDevelopmentPatientApi"))
-{
-    app.MapControllers();
-}
+app.MapControllers();
 
 app.Run();
