@@ -1,7 +1,4 @@
 ﻿using Microsoft.Extensions.Configuration;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace DCMS.Infrastructure.Persistence.Seed;
 
@@ -13,15 +10,27 @@ internal static class DatabaseSeeder
         CancellationToken cancellationToken = default)
     {
         await SpecialtySeeder.SeedAsync(
-            context, cancellationToken);
+            context,
+            cancellationToken);
 
         await MedicalConditionSeeder.SeedAsync(
-            context, cancellationToken);
+            context,
+            cancellationToken);
 
         await ServiceSeeder.SeedAsync(
-            context, cancellationToken);
+            context,
+            cancellationToken);
 
         await AdminSeeder.SeedAsync(
-            context, configuration, cancellationToken);
+            context,
+            configuration,
+            cancellationToken);
+
+        // Optional demo data
+
+        await DemoDataSeeder.SeedAsync(
+            context,
+            configuration,
+            cancellationToken);
     }
 }

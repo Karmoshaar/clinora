@@ -12,7 +12,20 @@ internal static class ServiceSeeder
         ApplicationDbContext context,
         CancellationToken cancellationToken = default)
     {
-        var services = new List<Service>
+        var existingCodes = (await context.Services
+                .Select(service => service.Code)
+                .ToListAsync(cancellationToken))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        context.Services.AddRange(
+            CreateBaseServices().Where(service => !existingCodes.Contains(service.Code)));
+
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
+    internal static Service[] CreateBaseServices()
+    {
+        return new[]
         {
             CreateService(
                 "SRV001", "الفحص العام",
@@ -62,21 +75,6 @@ internal static class ServiceSeeder
                 "SRV012", "تبييض الأسنان",
                 "Teeth Whitening", "Cosmetic", 60)
         };
-
-        foreach (var service in services)
-        {
-            var exists = await context.Services
-                .AnyAsync(
-                    s => s.Code == service.Code,
-                    cancellationToken);
-
-            if (!exists)
-            {
-                context.Services.Add(service);
-            }
-        }
-
-        await context.SaveChangesAsync(cancellationToken);
     }
 
     private static Service CreateService(
