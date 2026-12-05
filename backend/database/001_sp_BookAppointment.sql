@@ -69,7 +69,7 @@ BEGIN
                 THROW 51004, 'Only scheduled appointments can be edited.', 1;
         END;
 
-        DECLARE @ClinicNow datetimeoffset(7) = SYSUTCDATETIME() AT TIME ZONE 'UTC' AT TIME ZONE 'Arab Standard Time';
+        DECLARE @ClinicNow datetime2(7) = DATEADD(HOUR, 3, SYSUTCDATETIME());
         IF @AppointmentDate < CONVERT(date, @ClinicNow)
             THROW 51013, 'The appointment date is in the past.', 1;
         IF @AppointmentDate = CONVERT(date, @ClinicNow) AND @StartTime < CONVERT(time(7), @ClinicNow)
@@ -134,7 +134,7 @@ BEGIN
             THROW 51012, 'The patient has an overlapping appointment.', 1;
 
         -- Waiting for a booking lock can carry the request past its start time.
-        SET @ClinicNow = SYSUTCDATETIME() AT TIME ZONE 'UTC' AT TIME ZONE 'Arab Standard Time';
+        SET @ClinicNow = DATEADD(HOUR, 3, SYSUTCDATETIME());
         IF @AppointmentDate < CONVERT(date, @ClinicNow)
             THROW 51013, 'The appointment date is in the past.', 1;
         IF @AppointmentDate = CONVERT(date, @ClinicNow) AND @StartTime < CONVERT(time(7), @ClinicNow)
